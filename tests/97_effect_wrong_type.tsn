@@ -1,0 +1,4 @@
+# expect error
+print "[T] effect_wrong_type start"
+look "up", 0
+print "wrong: looked at a string"

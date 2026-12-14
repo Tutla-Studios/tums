@@ -1,0 +1,4 @@
+# expect error
+print "[T] effect_missing_to start"
+send "hi" "Steve"
+print "wrong: sent without to"

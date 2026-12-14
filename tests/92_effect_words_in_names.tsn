@@ -1,0 +1,21 @@
+# an effect's name is reserved, but not as a property or as a part of a longer name
+print "[T] effect_words_in_names start"
+set box to 1
+set box's damage to 4
+set box's title to "t"
+if box's damage != 4 then
+    print "wrong: property damage"
+end
+if box's title != "t" then
+    print "wrong: property title"
+end
+set my_title to "x"
+set event_damage to 2
+set healed to 3
+if my_title != "x" then
+    print "wrong: my_title"
+end
+if event_damage + healed != 5 then
+    print "wrong: event_damage, healed"
+end
+print "[T] effect_words_in_names ok"

@@ -1,0 +1,39 @@
+# names of things in the game, written without quotes
+print "[T] constants start"
+if ITEM_DIAMOND != "minecraft:diamond" then
+    print "wrong: item"
+end
+if BLOCK_OAK_PLANKS != "minecraft:oak_planks" then
+    print "wrong: block"
+end
+if EFFECT_SPEED != "minecraft:speed" then
+    print "wrong: effect"
+end
+if ENTITY_ZOMBIE != "minecraft:zombie" then
+    print "wrong: entity"
+end
+if ENCHANTMENT_SHARPNESS != "minecraft:sharpness" then
+    print "wrong: enchantment"
+end
+if ATTRIBUTE_MAX_HEALTH != "minecraft:max_health" then
+    print "wrong: attribute"
+end
+if WORLD_OVERWORLD != "minecraft:overworld" then
+    print "wrong: world"
+end
+if GAMEMODE_CREATIVE != "creative" then
+    print "wrong: gamemode"
+end
+set effects to {EFFECT_SPEED: 2}
+if 1st item in effects != 2 then
+    print "wrong: key"
+end
+if not [ITEM_DIAMOND, ITEM_STONE] contains ITEM_STONE then
+    print "wrong: contains"
+end
+# events can be written in capitals too, and are no items
+on ITEM_USE
+    print event_item
+end
+set my_ITEM_DIAMOND to 1
+print "[T] constants ok"

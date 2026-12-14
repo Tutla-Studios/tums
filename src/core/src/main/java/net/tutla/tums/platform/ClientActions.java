@@ -1,0 +1,25 @@
+package net.tutla.tums.platform;
+
+/**
+ * What the client effects do, on the player whose game this is. Only there on a game client. The same rules
+ * as {@link ServerActions} apply, with the client's thread in place of the server's.
+ */
+public interface ClientActions {
+    /** @param text a chat message, or a command when it starts with a slash */
+    void say(String text);
+
+    void show(String text);
+
+    void toast(String title, String text);
+
+    void playSound(String sound);
+
+    void copy(String text);
+
+    void look(double yaw, double pitch);
+
+    /** @param slot 1 to 9 */
+    void selectSlot(int slot);
+
+    void swing();
+}

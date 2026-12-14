@@ -1,0 +1,4 @@
+# expect error
+print "[T] constant_unknown start"
+print ITEM_DIAMNOD
+print "wrong: there is no such item"

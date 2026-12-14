@@ -1,0 +1,157 @@
+# paper
+# a server without players, so it changes a husk: every property an entity has, and the items it holds.
+# Events wait for every script to load, so the test starts in its event, once those of the other tests are done
+function check(what: STRING, got: ANY, wanted: ANY):
+    if got != wanted then
+        print "wrong: " + what
+        print got
+    end
+end
+function rename(who: ANY):
+    change who's name to "Renamed"
+end
+on entity_damage
+    if event_entity == ENTITY_HUSK and event_cause == "magic" then
+        wait 4
+        print "[T] change_effect start"
+        set z to event_entity
+        change z's max_health to 40
+        change z's health to 35
+        check("max_health", z's max_health, 40)
+        check("health", z's health, 35)
+        check("attribute", z's ATTRIBUTE_MAX_HEALTH, 40)
+        change z's max_health to 30
+        check("health follows max_health", z's health, 30)
+        change z's absorption to 6
+        check("absorption", z's absorption, 6)
+        change z's armor to 5
+        check("armor", z's armor, 5)
+        change z's attack_damage to 7
+        check("attack_damage", z's attack_damage, 7)
+        change z's movement_speed to 0.3
+        check("movement_speed", z's movement_speed, 0.3)
+        change z's scale to 2
+        check("scale", z's scale, 2)
+        change z's ATTRIBUTE_FOLLOW_RANGE to 12
+        check("ATTRIBUTE_FOLLOW_RANGE", z's ATTRIBUTE_FOLLOW_RANGE, 12)
+
+        rename(z)
+        check("name in a function", z's name, "Renamed")
+        change z's nametag to "Bob"
+        change z's nametag_visible to true
+        check("nametag", z's name, "Bob")
+        check("nametag_visible", z's nametag_visible, true)
+        change z's nametag to nothing
+        check("no nametag", z's nametag, nothing)
+        change z's tags to ["a", "b"]
+        if not z's tags contains "b" then
+            print "wrong: tags"
+        end
+
+        change z's x to 2.5
+        change z's y to 101
+        change z's yaw to 90
+        change z's pitch to 10
+        check("x", z's x, 2.5)
+        check("y", z's y, 101)
+        check("yaw", z's yaw, 90)
+        check("pitch", z's pitch, 10)
+        change z's velocity_y to 0.5
+        check("velocity_y", z's velocity_y, 0.5)
+
+        change z's burn_time to 3 seconds
+        check("burn_time", z's burn_time, 3)
+        change z's burn_time to 0
+        change z's freeze_time to 2
+        check("freeze_time", z's freeze_time, 2)
+        change z's air to 5
+        check("air", z's air, 5)
+        change z's glowing to true
+        check("glowing", z's glowing, true)
+        change z's invisible to true
+        check("invisible", z's invisible, true)
+        change z's invulnerable to true
+        check("invulnerable", z's invulnerable, true)
+        change z's silent to true
+        check("silent", z's silent, true)
+        change z's gravity to false
+        check("gravity", z's gravity, false)
+        change z's ai to false
+        check("ai", z's ai, false)
+        change z's baby to true
+        check("baby", z's baby, true)
+        change z's baby to false
+        check("grown up", z's baby, false)
+
+        change z's EFFECT_SPEED to 2
+        check("EFFECT_SPEED", z's EFFECT_SPEED, 2)
+        change z's EFFECT_SPEED to 1
+        check("a weaker effect", z's EFFECT_SPEED, 1)
+        change z's effects to {EFFECT_STRENGTH: {level: 3, duration: 1 minute, hidden: true}, EFFECT_HASTE: 1}
+        check("effects replaced", z's EFFECT_SPEED, nothing)
+        check("EFFECT_STRENGTH", z's EFFECT_STRENGTH, 3)
+        check("EFFECT_HASTE", z's EFFECT_HASTE, 1)
+        change z's EFFECT_HASTE to nothing
+        check("no EFFECT_HASTE", z's EFFECT_HASTE, nothing)
+        change z's effects to nothing
+        check("no effects", z's EFFECT_STRENGTH, nothing)
+
+        change z's held_item to ITEM_DIAMOND_SWORD
+        set sword to z's held_item
+        if sword != ITEM_DIAMOND_SWORD then
+            print "wrong: held_item"
+        end
+        change sword's ENCHANTMENT_SHARPNESS to 5
+        check("ENCHANTMENT_SHARPNESS", sword's ENCHANTMENT_SHARPNESS, 5)
+        change sword's enchantments to {ENCHANTMENT_LOOTING: 3}
+        check("enchantments replaced", sword's ENCHANTMENT_SHARPNESS, nothing)
+        check("ENCHANTMENT_LOOTING", sword's ENCHANTMENT_LOOTING, 3)
+        change sword's name to "Excalibur"
+        check("item name", sword's name, "Excalibur")
+        change sword's lore to ["one", "two"]
+        check("lore", 2nd item in sword's lore, "two")
+        change sword's damage to 10
+        check("damage", sword's damage, 10)
+        change sword's max_damage to 500
+        check("max_damage", sword's max_damage, 500)
+        change sword's unbreakable to true
+        check("unbreakable", sword's unbreakable, true)
+        change sword's glint to false
+        check("glint", sword's glint, false)
+        change sword's type to "golden_sword"
+        check("type", sword's type, ITEM_GOLDEN_SWORD)
+        check("name kept", sword's name, "Excalibur")
+        # still the same item, seen through the zombie: the changes are in the game
+        change z's silent to false
+        check("held item in the game", z's held_item's name, "Excalibur")
+        change z's offhand_item to z's held_item
+        check("copied item", z's offhand_item's ENCHANTMENT_LOOTING, 3)
+
+        change z's helmet to ITEM_DIRT
+        change z's helmet's amount to 5
+        check("amount", z's helmet's amount, 5)
+        change z's helmet's max_amount to 16
+        check("max_amount", z's helmet's max_amount, 16)
+        change z's helmet's amount to 0
+        change z's silent to false
+        check("removed item", z's helmet, nothing)
+        change z's chestplate to ITEM_IRON_CHESTPLATE
+        change z's leggings to ITEM_IRON_LEGGINGS
+        change z's boots to ITEM_IRON_BOOTS
+        print "change_effect armor: " + z's chestplate + " " + z's leggings + " " + z's boots
+        change z's held_item to nothing
+        check("empty hand", z's held_item, nothing)
+
+        change z's world to WORLD_THE_NETHER
+        check("world", z's world, WORLD_THE_NETHER)
+        kill z
+        print "[T] change_effect ok"
+    end
+end
+run_command "forceload add 0 0"
+run_command "kill @e[tag=change_effect]"
+run_command "execute in minecraft:the_nether run forceload add 0 0"
+run_command "fill -3 99 -3 3 99 3 stone"
+run_command "summon husk 0 100 0 {PersistenceRequired:1b,NoAI:1b,Tags:[change_effect]}"
+wait 1
+run_command "damage @e[type=husk,tag=change_effect,limit=1] 1 minecraft:magic"

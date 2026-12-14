@@ -1,0 +1,74 @@
+print "[T] server_events_register start"
+on player_join
+    print "[T] player_join fired"
+end
+on player_quit
+    print "[T] player_quit fired"
+end
+on player_chat
+    print "[T] player_chat fired"
+end
+on player_command
+    print "[T] player_command fired"
+end
+on player_death
+    print "[T] player_death fired"
+end
+on player_respawn
+    print "[T] player_respawn fired"
+end
+on player_jump
+    print "[T] player_jump fired"
+end
+on player_sneak
+    print "[T] player_sneak fired"
+end
+on player_sprint
+    print "[T] player_sprint fired"
+end
+on player_sleep
+    print "[T] player_sleep fired"
+end
+on player_wake
+    print "[T] player_wake fired"
+end
+on world_change
+    print "[T] world_change fired"
+end
+on gamemode_change
+    print "[T] gamemode_change fired"
+end
+on level_change
+    print "[T] level_change fired"
+end
+on block_break
+    print "[T] block_break fired"
+end
+on block_place
+    print "[T] block_place fired"
+end
+on block_use
+    print "[T] block_use fired"
+end
+on item_use
+    print "[T] item_use fired"
+end
+on item_drop
+    print "[T] item_drop fired"
+end
+on item_pickup
+    print "[T] item_pickup fired"
+end
+on entity_use
+    print "[T] entity_use fired"
+end
+on entity_damage
+    print "[T] entity_damage fired"
+end
+on entity_death
+    print "[T] entity_death fired"
+end
+on weather_change
+    print "[T] weather_change fired"
+end
+print "[T] server_events_register ok"

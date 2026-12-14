@@ -1,0 +1,5 @@
+# paper
+# expect error
+print "[T] effect_player_offline start"
+send "hi" to "Nobody_Here"
+print "wrong: sent to a player who is not online"

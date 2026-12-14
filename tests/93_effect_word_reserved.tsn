@@ -1,0 +1,5 @@
+# expect error
+print "[T] effect_word_reserved start"
+set title to "x"
+print title
+print "wrong: title was a variable"

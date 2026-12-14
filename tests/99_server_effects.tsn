@@ -1,0 +1,32 @@
+# paper
+# a server without players, so only what needs none. Everything here happens before the ok line
+print "[T] server_effects start"
+on weather_change
+    print "[T] server_effects weather: " + event_weather + " in " + event_world
+end
+on entity_damage
+    print "[T] server_effects hurt: " + event_entity's type + " by " + event_cause
+    print event_damage
+    if event_cause == "cactus" then
+        heal event_entity
+        teleport event_entity to 2, 101, -2
+        damage event_entity by 1
+        wait 1
+        kill event_entity
+    end
+end
+on entity_death
+    print "[T] server_effects died: " + event_entity's type + " by " + event_cause
+    print event_attacker
+end
+broadcast "server_effects broadcast"
+run_command "/forceload add 0 0"
+run_command "weather clear"
+wait 1
+run_command "weather thunder"
+run_command "fill -3 99 -3 3 99 3 stone"
+run_command "summon pig 0 100 0 {NoAI:1b}"
+wait 1
+run_command "damage @e[type=pig,limit=1] 2 minecraft:cactus"
+wait 2
+print "[T] server_effects ok"

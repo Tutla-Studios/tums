@@ -1,0 +1,111 @@
+package net.tutla.tums.common;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.tutla.tums.Tums;
+import net.tutla.tums.platform.ClientActions;
+import net.tutla.tums.platform.GameThread;
+
+import java.util.Locale;
+import java.util.function.Consumer;
+
+/**
+ * The client effects on Fabric and NeoForge. Uses client-only Minecraft classes, so nothing may touch this class
+ * on a dedicated server.
+ */
+final class TumsClientActions implements ClientActions {
+    private static final int MAX_CHAT_LENGTH = 256; // a server kicks for anything longer
+
+    private TumsClientActions() {}
+
+    static void install() {
+        Tums.setClientActions(new TumsClientActions());
+    }
+
+    private static void client(Consumer<Minecraft> action) {
+        Minecraft client = Minecraft.getInstance();
+        if (client == null) throw new IllegalStateException("The game is still starting");
+        GameThread.run(client, () -> action.accept(client));
+    }
+
+    private static void player(Consumer<LocalPlayer> action) {
+        client(client -> {
+            if (client.player == null) throw new IllegalArgumentException("You are not in a world");
+            action.accept(client.player);
+        });
+    }
+
+    @Override
+    public void say(String text) {
+        String message = text.strip();
+        if (message.isEmpty() || message.equals("/")) throw new IllegalArgumentException("There is nothing to say");
+        if (message.length() > MAX_CHAT_LENGTH) {
+            throw new IllegalArgumentException("A chat message can be at most " + MAX_CHAT_LENGTH + " characters long");
+        }
+        player(player -> {
+            if (message.startsWith("/")) {
+                player.connection.sendCommand(message.substring(1));
+            } else {
+                player.connection.sendChat(message);
+            }
+        });
+    }
+
+    @Override
+    public void show(String text) {
+        player(player -> player.sendSystemMessage(Component.literal(text)));
+    }
+
+    @Override
+    public void toast(String title, String text) {
+        client(client -> SystemToast.add(client.gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+                Component.literal(title), text.isEmpty() ? null : Component.literal(text)));
+    }
+
+    @Override
+    public void playSound(String sound) {
+        client(client -> {
+            Identifier id = Identifier.tryParse(sound.toLowerCase(Locale.ROOT));
+            // asked of the sound manager, so sounds a resource pack adds work too
+            if (id == null || client.getSoundManager().getSoundEvent(id) == null) {
+                throw new IllegalArgumentException("There is no sound called " + sound);
+            }
+            client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), 1.0F, 1.0F));
+        });
+    }
+
+    @Override
+    public void copy(String text) {
+        client(client -> client.keyboardHandler.setClipboard(text));
+    }
+
+    @Override
+    public void look(double yaw, double pitch) {
+        player(player -> {
+            player.setYRot(Mth.wrapDegrees((float) yaw));
+            player.setXRot(Mth.clamp((float) pitch, -90.0F, 90.0F));
+        });
+    }
+
+    @Override
+    public void selectSlot(int slot) {
+        if (slot < 1 || slot > 9) throw new IllegalArgumentException("There is no hotbar slot " + slot + ", only 1 to 9");
+        player(player -> player.getInventory().setSelectedSlot(slot - 1));
+    }
+
+    @Override
+    public void swing() {
+        player(player -> {
+            player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
+            player.connection.send(ServerboundPunchPacket.INSTANCE); // so other players see it
+        });
+    }
+}

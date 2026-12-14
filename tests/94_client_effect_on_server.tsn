@@ -1,0 +1,5 @@
+# paper
+# expect error
+print "[T] client_effect_on_server start"
+toast "hi"
+print "wrong: ran after a client effect on a server"

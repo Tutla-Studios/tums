@@ -1,0 +1,5 @@
+# expect error
+print "[T] change_without_property start"
+set box to 1
+change box to 4
+print "wrong: changed a variable"

@@ -1,0 +1,16 @@
+# paper
+# expect error
+# max_health is 10 here, so this has to stop with an error. Waits for change_effect, as events run at the same time
+on entity_damage
+    if event_entity == ENTITY_COW then
+        wait 12
+        print "[T] change_mistakes start"
+        change event_entity's health to 500
+        print "wrong: health went above max_health"
+    end
+end
+run_command "forceload add 0 0"
+run_command "kill @e[tag=change_mistakes]"
+run_command "summon cow 2 100 2 {NoAI:1b,Tags:[change_mistakes]}"
+wait 1
+run_command "damage @e[type=cow,tag=change_mistakes,limit=1] 1 minecraft:magic"
