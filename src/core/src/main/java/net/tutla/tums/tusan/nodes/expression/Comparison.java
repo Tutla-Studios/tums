@@ -1,5 +1,6 @@
 package net.tutla.tums.tusan.nodes.expression;
 
+import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
@@ -41,12 +42,15 @@ public class Comparison extends Node {
             interpreter.error("TypeError", "Expected list for '" + op + "'", null);
             return null;
         }
-        return list.contains(item);
+        return list.stream().anyMatch(i -> same(i, item));
     }
 
     // 0 (an Integer loop counter) and 0.0 (a number written in a script) are the same number
     private static boolean same(Object a, Object b){
         if (a instanceof Number x && b instanceof Number y) return x.doubleValue() == y.doubleValue();
+        // an item, entity or block is the same as the name of its type: event_item == ITEM_DIAMOND
+        if (a instanceof TumsObject x && b instanceof String y) return x.isType(y);
+        if (a instanceof String x && b instanceof TumsObject y) return y.isType(x);
         return Objects.equals(a, b);
     }
 

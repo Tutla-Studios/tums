@@ -10,6 +10,7 @@ public enum PrebuiltTusanTokenType implements TokenType { // these are currently
     NOTHING,
     TYPE,
     EVENT,
+    CONSTANT, // a name the language gives a value, like ITEM_DIAMOND in Tums
 
     PROPERTY,
     OPERATOR,

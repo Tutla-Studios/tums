@@ -37,8 +37,8 @@
 #
 #   <!-- include Print -->   is replaced with the javadoc of the class Print, found by name under src/,
 #                            so one page can be put together from several nodes
-#   <!-- properties -->      is replaced with the script properties a type sets, read from its
-#                            updateProperty("name", ...) calls and the /// comment above each one:
+#   <!-- properties -->      is replaced with the script properties a type has, read from its
+#                            all.number("name", ...) and such calls and the /// comment above each one:
 #
 #   - `health` - The player's health
 #
@@ -115,6 +115,8 @@ Scripting/Basics	If Statements	scripting/basic/if
 Scripting	Events	scripting/events
 Scripting/Types	Player	scripting/types/player
 Scripting/Types	Entity	scripting/types/entity
+Scripting/Types	Item	scripting/types/item
+Scripting/Types	Block	scripting/types/block
 Developer	Getting started	developer/index
 Developer	Spigot / Paper	developer/paper
 Developer/Nodes	Node	developer/node/index
@@ -145,8 +147,10 @@ scripting/basic/effects	core/src/main/java/net/tutla/tums/tusan/nodes/base/Effec
 scripting/basic/functions	core/src/main/java/net/tutla/tums/tusan/nodes/base/function/FunctionNode.java
 scripting/basic/loops	core/src/main/java/net/tutla/tums/tusan/nodes/base/loops/Loop.java
 scripting/basic/if	core/src/main/java/net/tutla/tums/tusan/nodes/base/If.java
-scripting/types/player	common/src/main/java/net/tutla/tums/tums/objects/TumsPlayer.java
-scripting/types/entity	common/src/main/java/net/tutla/tums/tums/objects/TumsEntity.java
+scripting/types/player	core/src/main/java/net/tutla/tums/platform/object/PlayerProperties.java
+scripting/types/entity	core/src/main/java/net/tutla/tums/platform/object/EntityProperties.java
+scripting/types/item	core/src/main/java/net/tutla/tums/platform/object/ItemProperties.java
+scripting/types/block	core/src/main/java/net/tutla/tums/platform/object/BlockProperties.java
 scripting/events	core/src/main/java/net/tutla/tums/tums/EventType.java"
 
 # ---------------------------------------------------------------------------- writing
@@ -318,12 +322,18 @@ jdoc_fields(){
     ' "$1"
 }
 
-# Every script property a type sets, as "<name><tab><comment>": an updateProperty("name", ...) call with
-# a /// comment right above it
+# Every script property a type has, as "<name><tab><comment>": a call like all.number("name", ...) with a ///
+# comment right above it. One made with all.readOnly is marked so, and all.family makes a name ending in ...
 jdoc_properties(){
     awk '
     /^[ \t]*\/\/\/( |$)/ { line = $0; sub(/^[ \t]*\/\/\/ ?/, "", line); doc = (n++ ? doc " " line : line); next }
-    n && match($0, /updateProperty\("[^"]+"/) { print substr($0, RSTART + 16, RLENGTH - 17) "\t" doc }
+    n && match($0, /all\.[A-Za-z]+\("[^"]+"/) {
+        call = substr($0, RSTART + 4, RLENGTH - 5)
+        kind = call; sub(/\(.*/, "", kind)
+        name = call; sub(/^[^"]*"/, "", name)
+        if (kind == "family") name = name "..."
+        print name "\t" doc (kind == "readOnly" ? " *(read only)*" : "")
+    }
     { n = 0; doc = "" }
     ' "$1"
 }

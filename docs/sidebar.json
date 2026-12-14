@@ -22,7 +22,9 @@
         "Events": "/tums/scripting/events",
         "Types": {
             "Player": "/tums/scripting/types/player",
-            "Entity": "/tums/scripting/types/entity"
+            "Entity": "/tums/scripting/types/entity",
+            "Item": "/tums/scripting/types/item",
+            "Block": "/tums/scripting/types/block"
         }
     },
     "Developer": {

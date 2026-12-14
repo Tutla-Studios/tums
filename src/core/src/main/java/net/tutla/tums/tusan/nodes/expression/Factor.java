@@ -2,6 +2,7 @@ package net.tutla.tums.tusan.nodes.expression;
 
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.node.Node;
+import net.tutla.tums.tums.GameConstants;
 import net.tutla.tums.tusan.Types;
 import net.tutla.tums.tusan.Utils;
 import net.tutla.tums.tusan.lexer.Token;
@@ -31,7 +32,12 @@ import java.util.*;
 /// - A List
 ///   - Expressions seperated by commas inside square brackets make a list
 ///   - For example: `["bats", "balls", "wickets"]` makes a list
+/// - A name of something in the game, read below
 /// - A function (effects/functions that return variables, you could make your own or read the [effects list](https://wiki.tutla.net/tums/scripting/basic/effects)
+///
+/// ### Names in the game
+///
+/// <!-- include GameConstants -->
 public class Factor extends Node {
     public Object value;
     private final Utils util = new Utils();
@@ -71,6 +77,8 @@ public class Factor extends Node {
             value = Objects.equals(token.value, "true");
         } else if (token.type == PrebuiltTusanTokenType.NOTHING) {
             value = null;
+        } else if (token.type == PrebuiltTusanTokenType.CONSTANT) {
+            value = constant(token);
         } else if (token.type == PrebuiltTusanTokenType.TYPE){
             switch (token.value) {
                 case "NUMBER" -> value = Types.NUMBER;
@@ -120,8 +128,9 @@ public class Factor extends Node {
             LinkedHashMap<String, Object> dict = new LinkedHashMap<>();
             while (interpreter.tokenManager.getNextToken().type != PrebuiltTusanTokenType.RIGHT_CURLY){
                 Token e = interpreter.tokenManager.nextToken();
-                if (e.type == PrebuiltTusanTokenType.STRING || e.type == PrebuiltTusanTokenType.IDENTIFIER){
-                    String key = e.type == PrebuiltTusanTokenType.STRING ? Utils.unquote(e.value) : e.value;
+                if (e.type == PrebuiltTusanTokenType.STRING || e.type == PrebuiltTusanTokenType.IDENTIFIER || e.type == PrebuiltTusanTokenType.CONSTANT){
+                    String key = e.type == PrebuiltTusanTokenType.STRING ? Utils.unquote(e.value)
+                            : e.type == PrebuiltTusanTokenType.CONSTANT ? constant(e) : e.value;
                     interpreter.tokenManager.expectTokenType(PrebuiltTusanTokenType.COLON);
                     interpreter.tokenManager.nextToken();
                     Object val = new Expression(ctx).create().value;
@@ -162,5 +171,12 @@ public class Factor extends Node {
 
 
         return this;
+    }
+
+    // the value of a name like ITEM_DIAMOND
+    private String constant(Token name){
+        String id = GameConstants.value(name.value);
+        if (id == null) interpreter.error("UndefinedName", "The game has no " + name.value, null);
+        return id;
     }
 }

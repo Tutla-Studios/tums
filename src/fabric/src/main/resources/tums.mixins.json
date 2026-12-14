@@ -4,6 +4,10 @@
   "package": "net.tutla.tums.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BlockItemMixin",
+    "CommandsMixin",
+    "ItemEntityMixin",
+    "ServerPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

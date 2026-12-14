@@ -18,6 +18,8 @@ import java.util.Map;
 public class Name extends Node {
     public String name;
     public Object value;
+    /// What the property belongs to, or `null` for a variable
+    public Variable holder;
     public Map<String, Variable> location = interpreter.data.vars;
     public Name(TusanContext ctx){
         super(ctx);
@@ -29,7 +31,8 @@ public class Name extends Node {
         Map<String, Variable> scope = interpreter.data.scopeOf(name);
         if (scope != null) location = scope;
         if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.PROPERTY) {
-            if (!(location.get(name) instanceof Variable holder)) {
+            holder = owner(location.get(name));
+            if (holder == null || holder.properties == null) {
                 interpreter.error("UndefinedVariable", name + " was not defined, so it has no properties", null);
                 return this;
             }
@@ -41,7 +44,13 @@ public class Name extends Node {
                 if (!location.containsKey(name)) break;
 
                 if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.PROPERTY) {
-                    location = ((Variable) location.get(name)).properties;
+                    Variable next = owner(location.get(name));
+                    if (next == null || next.properties == null) {
+                        interpreter.error("UndefinedVariable", name + " has no properties", null);
+                        return this;
+                    }
+                    holder = next;
+                    location = holder.properties;
                 } else {
                     break;
                 }
@@ -59,6 +68,11 @@ public class Name extends Node {
         }
 
         return this;
+    }
+
+    // a loop's or a function's variable holds a player or an entity as its value: the properties are that one's
+    private static Variable owner(Variable variable) {
+        return variable != null && variable.value instanceof Variable inner ? inner : variable;
     }
 
     public Object getValue() {

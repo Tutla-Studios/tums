@@ -19,6 +19,7 @@ import java.util.Map;
 ///
 /// - Variable Name could be a variable or a property (read Variable)
 /// - This sets the variable name to the expression to be used later on
+/// - To change a player, an entity, an item or a block in the game, use `change`
 /// - Read about it in [Variables](https://wiki.tutla.net/tums/scripting/basic/variable)
 public class Set extends Node {
     private Utils utils = new Utils();

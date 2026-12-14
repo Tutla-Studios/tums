@@ -25,7 +25,7 @@ public class Lexer {
 
     public final List<String> structures = Arrays.asList("if","on","loop","while", "function");
     public final List<String> effects = Arrays.asList("print", "set", "wait");
-    public final List<String> keywords = Arrays.asList("of", "else", "elseif", "then", "to", "do", "as", "times", "items", "characters", "all");
+    public final List<String> keywords = Arrays.asList("of", "else", "elseif", "then", "to", "do", "as", "times", "items", "characters", "all", "by");
     public final List<String> timeReprs = Arrays.asList("milliseconds","seconds","minutes","hours","days","weeks","months","years","millisecond","second","minute","hour","day","week","month","year");
     public final List<String> types = Utils.getTypeNames();
 

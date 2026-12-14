@@ -67,17 +67,20 @@ public final class TumsPaper extends JavaPlugin {
     /// Called by the server when Tums is enabled. Runs the scripts on the first server tick, then fires `SERVER_START`, and starts listening for the other events
     @Override
     public void onEnable() {
+        Tums.setGameNames(new TumsPaperNames());
+        Tums.setServerActions(new TumsPaperActions(this));
         // Defer script execution so dependent plugins can register syntax in their onEnable first.
         getServer().getScheduler().runTask(this, () -> {
             Tums.runScripts(MinecraftEnvironment.SERVER);
             TumsAPI.executeEvent("SERVER_START", null, MinecraftEnvironment.SERVER);
         });
-        getServer().getPluginManager().registerEvents(new TumsPaperEvents(), this);
+        getServer().getPluginManager().registerEvents(new TumsPaperEvents(this), this);
     }
 
     /// Called by the server when Tums is disabled
     @Override
     public void onDisable() {
+        Tums.setServerActions(null);
         instance = null;
     }
 

@@ -2,7 +2,7 @@
 title: "Events"
 summary: "How to react to events in tums"
 created: "2026-05-23"
-updated: "2026-11-09"
+updated: "2026-12-14"
 isdoc: true
 ---
 
@@ -48,6 +48,10 @@ This will print "You are low!" if the player's health is less than or equal to 2
 
 ### Event Types
 
+Events marked *Fabric and NeoForge* are about your own mouse and keyboard. The ones from `server_start` on happen on the server, so they work on Spigot/Paper, on a modded server and in your own singleplayer world, but not while you are playing on someone else's server.
+
+Events are told to scripts after they happen, so a script cannot cancel one.
+
 - `key_press` - When a key is pressed, in menus too. Held-down repeats don't count. *Fabric and NeoForge.*
     - `event_key` - The key, like `a`, `space` or `left.shift`
 - `left_click` - On every left click. Including menus, holding down the button, etc. On Spigot/Paper: when a player left clicks the air or a block.
@@ -64,3 +68,81 @@ This will print "You are low!" if the player's health is less than or equal to 2
     - `event_player` - You, the [player](/tums/scripting/types/player) (on Spigot/Paper, the player attacking)
     - `event_entity` - The [entity](/tums/scripting/types/entity) that was attacked
 - `server_start` - When the server has started: a dedicated server, or the one inside a singleplayer game. On Spigot/Paper, right after every script has been loaded.
+- `player_join` - When a player joins the server.
+    - `event_player` - The [player](/tums/scripting/types/player)
+- `player_quit` - When a player leaves the server.
+    - `event_player` - The [player](/tums/scripting/types/player)
+- `player_chat` - When a player sends a chat message.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_message` - What they said
+- `player_command` - When a player runs a command.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_command` - The command, without the `/`
+- `player_death` - When a player dies.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_cause` - What did it, like `fall`, `player_attack` or `lava`
+    - `event_attacker` - The [entity](/tums/scripting/types/entity) that did it, or `nothing`
+- `player_respawn` - When a player respawns after dying.
+    - `event_player` - The [player](/tums/scripting/types/player)
+- `player_jump` - When a player jumps.
+    - `event_player` - The [player](/tums/scripting/types/player)
+- `player_sneak` - When a player starts or stops sneaking.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_sneaking` - `true` if they started, `false` if they stopped
+- `player_sprint` - When a player starts or stops sprinting.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_sprinting` - `true` if they started, `false` if they stopped
+- `player_sleep` - When a player gets into a bed.
+    - `event_player` - The [player](/tums/scripting/types/player)
+- `player_wake` - When a player gets out of a bed.
+    - `event_player` - The [player](/tums/scripting/types/player)
+- `world_change` - When a player goes to another world, like the nether.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_from` - The world they left, like `minecraft:overworld`
+    - `event_to` - The world they are in now
+- `gamemode_change` - When a player's gamemode changes.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_old_gamemode` - The gamemode before, like `survival`
+    - `event_gamemode` - The gamemode now
+- `level_change` - When a player's experience level changes.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_old_level` - The level before
+    - `event_level` - The level now
+- `block_break` - When a player breaks a block.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_block` - The [block](/tums/scripting/types/block), like `minecraft:stone`
+    - `event_x`, `event_y`, `event_z` - Where the block is
+- `block_place` - When a player places a block.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_block` - The [block](/tums/scripting/types/block), like `minecraft:stone`
+    - `event_x`, `event_y`, `event_z` - Where the block is
+- `block_use` - When a player right clicks a block.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_block` - The [block](/tums/scripting/types/block), like `minecraft:chest`
+    - `event_x`, `event_y`, `event_z` - Where the block is
+- `item_use` - When a player right clicks with an item in their main hand. If they are aiming at a block that reacts to the click there is only `block_use`. On Spigot/Paper, only when they are not aiming at a block at all.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_item` - The [item](/tums/scripting/types/item), like `minecraft:ender_pearl`
+- `item_drop` - When a player drops an item.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_item` - The [item](/tums/scripting/types/item), like `minecraft:dirt`
+    - `event_amount` - How many
+- `item_pickup` - When a player picks up an item.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_item` - The [item](/tums/scripting/types/item), like `minecraft:dirt`
+    - `event_amount` - How many
+- `entity_use` - When a player right clicks an entity.
+    - `event_player` - The [player](/tums/scripting/types/player)
+    - `event_entity` - The [entity](/tums/scripting/types/entity)
+- `entity_damage` - When a player, mob or other living entity is hurt and survives it. A hit that kills is `player_death` or `entity_death`.
+    - `event_entity` - The [entity](/tums/scripting/types/entity) that was hurt
+    - `event_damage` - How much health it lost, 2 is one heart
+    - `event_cause` - What did it, like `fall`, `player_attack` or `lava`
+    - `event_attacker` - The [entity](/tums/scripting/types/entity) that did it, or `nothing`
+- `entity_death` - When a mob or other living entity dies. For players there is `player_death`.
+    - `event_entity` - The [entity](/tums/scripting/types/entity) that died
+    - `event_cause` - What did it, like `fall`, `player_attack` or `lava`
+    - `event_attacker` - The [entity](/tums/scripting/types/entity) that did it, or `nothing`
+- `weather_change` - When the weather in a world changes.
+    - `event_weather` - The weather now: `clear`, `rain` or `thunder`
+    - `event_world` - The world, like `minecraft:overworld`

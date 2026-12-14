@@ -1,5 +1,6 @@
 package net.tutla.tums.tusan.nodes.expression;
 
+import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
@@ -27,6 +28,9 @@ public class Sum extends Node {
             interpreter.tokenManager.nextToken(); // the first token of the right side
             Object right = new Term(ctx).create().value;
             if (op.value.equals("+")){
+                // a player, entity, item or block joins text as it prints
+                if (value instanceof TumsObject a && right instanceof String) value = a.toString();
+                if (right instanceof TumsObject b && value instanceof String) right = b.toString();
                 if (value instanceof String a && right instanceof String b){
                     value = a + b;
                 } else if (value instanceof Number a && right instanceof Number b){

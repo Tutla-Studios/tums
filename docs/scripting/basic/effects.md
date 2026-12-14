@@ -2,7 +2,7 @@
 title: "Effects"
 summary: "How to use effects in tums"
 created: "2026-05-23"
-updated: "2026-11-09"
+updated: "2026-12-14"
 isdoc: true
 ---
 
@@ -20,6 +20,7 @@ This prints the expression to the console
 
 - Variable Name could be a variable or a property (read Variable)
 - This sets the variable name to the expression to be used later on
+- To change a player, an entity, an item or a block in the game, use `change`
 - Read about it in [Variables](/tums/scripting/basic/variable)
 
 ### wait
@@ -28,3 +29,134 @@ This prints the expression to the console
 - Expression must be a number
 - Waits [expression] seconds, decimals too: `wait 0.5`
 - Only this script, or this run of an event, waits: the game and every other event keep running. While the scripts load, a wait holds up the scripts after it
+
+## Server effects
+
+These act on the server: on Spigot/Paper, on a modded server, or in your own singleplayer world. They do not work while you are playing on someone else's server.
+
+Where an effect takes a player or an entity, use a variable like `event_player`, or the name of an online player: `send "hi" to "Steve"`
+
+### change
+```change [thing]'s [property] to [expression]```
+
+- Changes a [player](/tums/scripting/types/player), an [entity](/tums/scripting/types/entity), an [item](/tums/scripting/types/item) or a [block](/tums/scripting/types/block) in the game. Their pages list every property
+- Example: `change event_player's max_health to 40`
+- Example: `change event_player's EFFECT_SPEED to {level: 2, duration: 30 seconds}`
+- Example: `change event_player's held_item's name to "Excalibur"`
+- `set event_player's health to 5` only changes what your script remembers, not the player. Use `set` for properties of your own
+
+### send
+```send [expression] to [player]```
+
+- Sends the player a chat message only they see
+- Example: `send "hi" to event_player`
+
+### broadcast
+```broadcast [expression]```
+
+- Sends every player a chat message
+
+### title
+```title [title], [subtitle] to [player]```
+
+- Shows big text in the middle of the player's screen
+- The subtitle can be left out: `title "Hi" to event_player`
+
+### actionbar
+```actionbar [expression] to [player]```
+
+- Shows text above the player's hotbar
+
+### teleport
+```teleport [entity] to [x], [y], [z]```
+
+- Moves the player or entity, within the world it is in
+- Example: `teleport event_player to 10, 64, -5`
+
+### give
+```give [item], [amount] to [player]```
+
+- Gives the player an item, by its name: `give ITEM_DIAMOND, 5 to event_player` or `give "diamond", 5 to event_player`
+- The amount can be left out and is 1 then. What does not fit in their inventory is dropped
+
+### heal
+```heal [entity] by [amount]```
+
+- Gives the player or entity health back. 2 is one heart
+- Without `by [amount]` it is healed fully: `heal event_player`
+
+### damage
+```damage [entity] by [amount]```
+
+- Hurts the player or entity. 2 is one heart, before armor
+
+### kill
+```kill [entity]```
+
+- Kills the player or entity
+
+### gamemode
+```gamemode [player] to [gamemode]```
+
+- Changes the player's gamemode to `"survival"`, `"creative"`, `"adventure"` or `"spectator"`, or `GAMEMODE_SURVIVAL` and so on
+
+### kick
+```kick [player], [reason]```
+
+- Disconnects the player from the server
+- The reason can be left out: `kick event_player`
+
+### run_command
+```run_command [command]```
+
+- Runs a command as the server's console, with or without the `/`: `run_command "time set day"`
+
+## Client effects
+
+These act on you, the player whose game the script runs in, on any server you join. *Fabric and NeoForge.* They do not work in scripts on a server.
+
+### say
+```say [expression]```
+
+- Sends a chat message as you
+- Text starting with `/` runs as a command: `say "/home"`
+
+### show
+```show [expression]```
+
+- Shows a message in your chat that only you see
+
+### toast
+```toast [title], [text]```
+
+- Shows a notification in the top right corner
+- The text can be left out: `toast "Done"`
+
+### play_sound
+```play_sound [sound]```
+
+- Plays a sound only you hear, by its id: `play_sound "entity.pig.ambient"`
+
+### copy
+```copy [expression]```
+
+- Copies text to your clipboard
+
+### look
+```look [yaw], [pitch]```
+
+- Turns your head. Yaw 0 is south and 90 is west, pitch -90 is straight up and 90 straight down
+
+### select_slot
+```select_slot [number]```
+
+- Switches to a hotbar slot, 1 to 9
+
+### swing
+```swing```
+
+- Swings your main hand, without hitting anything
+
+## Reserved words
+
+The name of an effect cannot be the name of a variable or a function, so `set title to "x"` followed by `print title` is an error. The same goes for `by`, the names of [events](/tums/scripting/events), and [names in the game](/tums/scripting/basic/expressions) like `ITEM_DIAMOND`. Longer names like `my_title` and properties like `box's title` are fine.

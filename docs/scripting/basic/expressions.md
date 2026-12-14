@@ -2,7 +2,7 @@
 title: "Expressions"
 summary: "How to use expressions in tums"
 created: "2026-05-23"
-updated: "2026-11-09"
+updated: "2026-12-14"
 isdoc: true
 ---
 
@@ -34,7 +34,23 @@ This is the atom of TuSK. A Factor takes in a `NUMBER`, `STRING`, `BOOL`, `TYPE`
 - A List
   - Expressions seperated by commas inside square brackets make a list
   - For example: `["bats", "balls", "wickets"]` makes a list
+- A name of something in the game, read below
 - A function (effects/functions that return variables, you could make your own or read the [effects list](/tums/scripting/basic/effects)
+
+### Names in the game
+
+The names of things in the game can be written without quotes, as their kind and their name in capitals:
+
+- `ITEM_DIAMOND` is `"minecraft:diamond"`
+- `BLOCK_OAK_PLANKS` is `"minecraft:oak_planks"`
+- `ENTITY_ZOMBIE` is `"minecraft:zombie"`
+- `EFFECT_SPEED` is `"minecraft:speed"`, a potion effect
+- `ENCHANTMENT_SHARPNESS` is `"minecraft:sharpness"`
+- `ATTRIBUTE_MAX_HEALTH` is `"minecraft:max_health"`
+- `WORLD_THE_NETHER` is `"minecraft:the_nether"`
+- `GAMEMODE_CREATIVE` is `"creative"`
+
+A misspelled one is an error. They are reserved, so no variable or function can have a name starting with one of these kinds in capitals. For things a mod or datapack added write the text: `"somemod:ruby"`.
 
 ## Term
 

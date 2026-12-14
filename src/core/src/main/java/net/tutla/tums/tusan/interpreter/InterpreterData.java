@@ -1,5 +1,6 @@
 package net.tutla.tums.tusan.interpreter;
 
+import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tusan.Variable;
 import net.tutla.tums.tusan.nodes.base.function.FunctionRegistry;
 import net.tutla.tums.tums.EventType;
@@ -55,7 +56,7 @@ public class InterpreterData {
     // copies what a script can change in place; anything else (strings, numbers, Minecraft objects) is
     // shared, which is fine as a script cannot change it. `seen` keeps shared and self references as they are
     private static Object copyValue(Object value, IdentityHashMap<Object, Object> seen) {
-        if (value == null) return null;
+        if (value == null || value instanceof TumsObject) return value;
         if (seen.containsKey(value)) return seen.get(value);
         if (value instanceof Variable v) {
             Variable copy = new Variable(v.name, null, null);

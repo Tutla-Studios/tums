@@ -6,6 +6,7 @@ license = "All-Rights-Reserved"
 modId = "tums"
 version = "${version}"
 displayName = "Tums"
+iconFile = "assets/tums/icon.png"
 authors = "TutlaMC"
 description = '''
 A Minecraft Mod that makes Minecraft Modding simpler
