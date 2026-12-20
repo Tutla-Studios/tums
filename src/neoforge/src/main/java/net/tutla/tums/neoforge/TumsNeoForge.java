@@ -64,9 +64,9 @@ public class TumsNeoForge {
         last(ServerChatEvent.class, event ->
                 TumsEvents.player("PLAYER_CHAT", event.getPlayer(), "event_message", event.getRawText()));
         last(CommandEvent.class, event -> {
-            ServerPlayer player = event.getParseResults().getContext().getSource().getPlayer();
+            ServerPlayer player = event.getExecutionContext().getPlayer();
             if (player != null) {
-                TumsEvents.player("PLAYER_COMMAND", player, "event_command", event.getParseResults().getReader().getString());
+                TumsEvents.player("PLAYER_COMMAND", player, "event_command", event.getParseResults().commandString());
             }
         });
         last(LivingEvent.LivingJumpEvent.class, event -> {

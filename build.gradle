@@ -62,7 +62,7 @@ subprojects {
     }
 }
 
-// One universal jar for Fabric, NeoForge and Spigot/Paper: build/libs/tums-<version>.jar
+// One universal jar for Fabric, NeoForge and Spigot/Paper: builds/tums-<mod version>-<mc version>.jar
 // Each loader only reads its own metadata (fabric.mod.json / META-INF/neoforge.mods.toml / plugin.yml)
 // and only loads its own entrypoint, so the other platforms' classes are never touched.
 def mergedPlatforms = ['fabric', 'neoforge', 'paper']
@@ -72,8 +72,8 @@ tasks.register('mergedJar', Jar) {
     description = 'Merges the Fabric, NeoForge and Paper jars into one universal jar.'
 
     archiveBaseName = rootProject.archives_base_name
-    archiveVersion = project.version.toString()
-    destinationDirectory = layout.buildDirectory.dir('libs')
+    archiveVersion = "${project.version}-${rootProject.minecraft_version}"
+    destinationDirectory = rootProject.layout.projectDirectory.dir('builds')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     mergedPlatforms.each { name ->

@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.resources.Identifier;
@@ -78,7 +79,7 @@ final class TumsClientActions implements ClientActions {
             if (id == null || client.getSoundManager().getSoundEvent(id) == null) {
                 throw new IllegalArgumentException("There is no sound called " + sound);
             }
-            client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), 1.0F, 1.0F));
+            client.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(id)), 1.0F, 1.0F));
         });
     }
 
@@ -91,7 +92,7 @@ final class TumsClientActions implements ClientActions {
     public void look(double yaw, double pitch) {
         player(player -> {
             player.setYRot(Mth.wrapDegrees((float) yaw));
-            player.setXRot(Mth.clamp((float) pitch, -90.0F, 90.0F));
+            player.setXRot(Math.clamp((float) pitch, -90.0F, 90.0F));
         });
     }
 
