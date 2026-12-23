@@ -5,7 +5,7 @@ import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.node.Node;
 
-/// `a or b`, also written `a || b`. The loosest operator: `a or b and c` is `a or (b and c)`. Left to right.
+/// @tums.operator or, || :: true or false :: `true` if at least one of them is :: false or true :: true
 public class Or extends Node {
     /// The result
     public Object value;

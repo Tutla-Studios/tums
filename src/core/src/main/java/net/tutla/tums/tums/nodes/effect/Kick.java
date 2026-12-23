@@ -2,11 +2,20 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### kick
-/// ```kick [player], [reason]```
+/// Disconnects a player from the server.
 ///
-/// - Disconnects the player from the server
-/// - The reason can be left out: `kick event_player`
+/// - Without a reason they see `Kicked`
+///
+/// ```lua
+/// on player_chat
+///     if event_message == "kick me" then
+///         kick event_player, "You asked for it"
+///     end
+/// end
+/// ```
+///
+/// @tums.usage kick [player]
+/// @tums.usage kick [player], [text]
 public class Kick extends PlatformEffect {
     public Kick(TusanContext ctx) {
         super(ctx);

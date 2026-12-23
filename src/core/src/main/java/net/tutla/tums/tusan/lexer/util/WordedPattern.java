@@ -2,14 +2,18 @@ package net.tutla.tums.tusan.lexer.util;
 
 import java.util.List;
 
-/// The pattern is the actual syntax that the lexer will use to identify tokens. You can either use raw regex by just providing a string or use the `WordedPattern` utility.
+/// A [lexer rule](https://wiki.tutla.net/tums/developer/lexer/rules) matches its token with a regular expression. Write one yourself, or let `WordedPattern` make it:
 ///
-/// It comes with three methods to define simple patterns:
+/// | Call | Matches | Pattern |
+/// | --- | --- | --- |
+/// | `makeOneWordPattern("hello")` | The word `hello`, but not `hello_there` | `\bhello\b` |
+/// | `makeWordedPattern(List.of("yes", "no"))` | The word `yes` or `no` | `\b(yes\|no)\b` |
+/// | `makeSpecialCharacterPattern('?')` | The sign `?` | `\?` |
 ///
 /// <!-- methods -->
 ///
 /// @tums.title Patterns
-/// @tums.summary How to create patterns for lexer rules
+/// @tums.summary Patterns for lexer rules
 public class WordedPattern {
     /// Pattern for one word tokens
     public static String makeOneWordPattern(String word){

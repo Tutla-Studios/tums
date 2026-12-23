@@ -4,10 +4,17 @@ import net.tutla.tums.platform.ClientActions;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.node.NodeConfig;
 
-/// ### swing
-/// ```swing```
+/// Swings your main hand, without hitting anything. Other players see it.
 ///
-/// - Swings your main hand, without hitting anything
+/// ```lua
+/// on key_press
+///     if event_key == "g" then
+///         swing
+///     end
+/// end
+/// ```
+///
+/// @tums.usage swing
 public class Swing extends PlatformEffect {
     public Swing(TusanContext ctx) {
         super(ctx);

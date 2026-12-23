@@ -14,13 +14,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/// ### set
-/// ```set [variable name] to [expression]```
+/// Remembers a value under a name, as a [variable](https://wiki.tutla.net/tums/scripting/basic/variable).
 ///
-/// - Variable Name could be a variable or a property (read Variable)
-/// - This sets the variable name to the expression to be used later on
-/// - To change a player, an entity, an item or a block in the game, use `change`
-/// - Read about it in [Variables](https://wiki.tutla.net/tums/scripting/basic/variable)
+/// - `set box's size to 5` gives a variable a property of its own
+/// - `set 2nd item in list to "b"` changes one item of a list, or one value of a TSON. The item has to be there already
+/// - The variables `it` and `this` hold the value of the last variable or property that was set
+/// - To change a player, an entity, an item or a block in the game use `change`: `set event_player's health to 5` only changes what your script remembers
+///
+/// ```lua
+/// set lives to 3
+/// set lives to lives - 1
+/// set names to ["Ann", "Bob"]
+/// set 2nd item in names to "Bill"
+/// ```
+///
+/// @tums.usage set [name] to [value]
+/// @tums.usage set [name]'s [property] to [value]
+/// @tums.usage set [ordinal] item in [list] to [value]
 public class Set extends Node {
     private Utils utils = new Utils();
     public Set(TusanContext ctx){

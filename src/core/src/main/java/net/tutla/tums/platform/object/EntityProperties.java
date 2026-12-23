@@ -11,7 +11,7 @@ import java.util.Set;
 ///
 /// Change one with the [change](https://wiki.tutla.net/tums/scripting/basic/effects) effect, like `change event_entity's health to 10`. The ones marked *read only* cannot be changed.
 ///
-/// Health, attributes, effects and what is worn are only there on living things. On anything else they are `nothing`.
+/// Health, attributes, potion effects and what is held or worn are only there on living things. On anything else they are `nothing`, and changing them is an error.
 ///
 /// `event_entity == ENTITY_PIG` is true when the entity is a pig.
 ///
@@ -30,8 +30,8 @@ import java.util.Set;
 ///
 /// There is a property for each [attribute](https://minecraft.wiki/w/Attribute) too, like `ATTRIBUTE_JUMP_STRENGTH` or `ATTRIBUTE_GRAVITY`. Changing one sets its base, and what the entity wears still adds to that.
 ///
-/// @tums.title TumsEntity
-/// @tums.summary The TumsEntity type documentation
+/// @tums.title Entity
+/// @tums.summary What a script can read and change about an entity
 public interface EntityProperties extends HasProperties {
     int TICKS = 20; // in a second
     int FOREVER = -1;
@@ -44,9 +44,11 @@ public interface EntityProperties extends HasProperties {
         all.text("nametag", this::getNametag, this::setNametag);
         /// Whether the nametag can be seen from afar, without looking at the entity
         all.flag("nametag_visible", this::isNametagVisible, this::setNametagVisible);
-        /// Entity's UUID
+        /// The entity's UUID. Prints as text, but is not text
+        /// @tums.value a Java object
         all.readOnly("uuid", this::getUuid);
         /// What kind of entity it is, like `minecraft:pig` or `ENTITY_PIG`
+        /// @tums.value a name
         all.readOnly("type", this::getType);
         /// The tags the `/tag` command gives, as a list
         all.texts("tags", this::getTags, this::setTags);
@@ -58,7 +60,7 @@ public interface EntityProperties extends HasProperties {
         all.number("y", () -> getPosition()[1], to -> move(1, to));
         /// The Z coordinate of the entity
         all.number("z", () -> getPosition()[2], to -> move(2, to));
-        /// The yaw of the entity
+        /// Which way it looks: 0 is south, 90 is west, 180 is north and -90 is east
         all.number("yaw", () -> getPosition()[3], to -> move(3, to));
         /// The pitch of the entity, from -90 (up) to 90 (down)
         all.number("pitch", () -> getPosition()[4], to -> move(4, Properties.between("pitch", to, -90, 90)));
@@ -71,6 +73,7 @@ public interface EntityProperties extends HasProperties {
         /// How fast the entity moves along Z
         all.number("velocity_z", () -> getVelocity()[2], to -> push(2, to));
         /// Whether it stands on the ground
+        /// @tums.value true or false
         all.readOnly("on_ground", this::isOnGround);
 
         // Health
@@ -86,7 +89,7 @@ public interface EntityProperties extends HasProperties {
         all.number("attack_damage", () -> attribute("attack_damage"), to -> changeAttribute("minecraft:attack_damage", to));
         /// How fast it walks. `0.1` for a player
         all.number("movement_speed", () -> attribute("movement_speed"), to -> changeAttribute("minecraft:movement_speed", to));
-        /// How big it is. `1` is normal, `2` twice as big
+        /// How big it is. `1` is normal, `2` is twice as big
         all.number("scale", () -> attribute("scale"), to -> changeAttribute("minecraft:scale", to));
 
         // State
@@ -113,26 +116,36 @@ public interface EntityProperties extends HasProperties {
 
         // Equipment
         /// The [item](https://wiki.tutla.net/tums/scripting/types/item) in its main hand, or `nothing`. Like the ones below, you can change it to an item or to a name, like `ITEM_DIAMOND_SWORD`
+        /// @tums.value an item
         all.any("held_item", () -> getEquipment("mainhand"), to -> setEquipment("mainhand", to));
         /// The item in its other hand
+        /// @tums.value an item
         all.any("offhand_item", () -> getEquipment("offhand"), to -> setEquipment("offhand", to));
         /// The item on its head
+        /// @tums.value an item
         all.any("helmet", () -> getEquipment("head"), to -> setEquipment("head", to));
         /// The item on its chest
+        /// @tums.value an item
         all.any("chestplate", () -> getEquipment("chest"), to -> setEquipment("chest", to));
         /// The item on its legs
+        /// @tums.value an item
         all.any("leggings", () -> getEquipment("legs"), to -> setEquipment("legs", to));
         /// The item on its feet
+        /// @tums.value an item
         all.any("boots", () -> getEquipment("feet"), to -> setEquipment("feet", to));
 
         /// All its potion effects as a TSON, like `{"minecraft:speed": {level: 2, duration: 30, hidden: false}}`. The duration is in seconds, or `nothing` for one that does not end
+        /// @tums.value a TSON
         all.any("effects", this::effects, this::changeEffects);
-        /// The level of a potion effect. Read below
+        /// The level of one potion effect, like `EFFECT_SPEED`, or `nothing` without it. Change it to a level from 0 to 255, or to a TSON with a `level`, a `duration` and `hidden`
+        /// @tums.value a whole number, or a TSON
         all.family("EFFECT_", this::effectLevels, this::changeEffect);
-        /// An attribute. Read below
+        /// One attribute, like `ATTRIBUTE_GRAVITY`
+        /// @tums.value a number
         all.family("ATTRIBUTE_", this::getAttributes, (id, to) -> changeAttribute(id, Properties.number(id, to)));
 
         /// The Minecraft entity itself, for addons working in Java
+        /// @tums.value a Java object
         all.readOnly("javaclass", this::getJavaObject);
     }
 

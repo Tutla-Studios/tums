@@ -4,8 +4,10 @@
     "website": "https://tutla.net/tums",
     "faq": {
         "What is Tums?": "Tums is a Minecraft project that simplifies Minecraft development by introducing a simple, user-friendly scripting language based on Tusan.",
-        "How do I install Tums?": "Download the latest version from Modrinth, drag the .jar file into your mods/plugins folder, and start Minecraft.",
-        "What file extension do Tums scripts use?": "Tums scripts use the .tsn extension and live in [YOUR LOADER FOLDER]/tums/scripts/.",
+        "How do I install Tums?": "Download the latest version from Modrinth, put the .jar file in your mods or plugins folder, and start Minecraft. On Fabric you also need Fabric API.",
+        "Where do scripts go?": "In tums/scripts/ in your Minecraft folder on Fabric and NeoForge, and in plugins/Tums/scripts/ on Spigot/Paper. Give them the .tsn extension.",
+        "Why does my change to a script do nothing?": "Scripts are only read when the game or the server starts, so restart it after changing one.",
+        "Does Tums work on any server?": "Client effects and events work on every server you join. Server ones need Tums on the server, or a singleplayer world of your own.",
         "Can I create my own syntax?": "Yes. Tums is fully open source and ships with API support for adding custom syntax or building your own language on top of it."
     },
     "Introduction": "/tums/",
@@ -20,11 +22,60 @@
             "If Statements": "/tums/scripting/basic/if"
         },
         "Events": "/tums/scripting/events",
+        "Making your own things": "/tums/scripting/create",
         "Types": {
             "Player": "/tums/scripting/types/player",
             "Entity": "/tums/scripting/types/entity",
             "Item": "/tums/scripting/types/item",
             "Block": "/tums/scripting/types/block"
+        }
+    },
+    "Reference": {
+        "Overview": "/tums/reference",
+        "Effects": "/tums/reference/effects",
+        "Events": "/tums/reference/events",
+        "Properties": "/tums/reference/properties",
+        "Structures": "/tums/reference/structures",
+        "Operators": "/tums/reference/operators",
+        "Names in the game": "/tums/reference/names",
+        "Reserved words": "/tums/reference/words",
+        "Errors": "/tums/reference/errors",
+        "Java API": {
+            "Overview": "/tums/reference/java",
+            "TumsAPI": "/tums/reference/java/tumsapi",
+            "Tums": "/tums/reference/java/tums",
+            "InterpreterRegistry": "/tums/reference/java/interpreterregistry",
+            "Tusan": "/tums/reference/java/tusan",
+            "TusanContext": "/tums/reference/java/tusancontext",
+            "MinecraftEnvironment": "/tums/reference/java/minecraftenvironment",
+            "Variable": "/tums/reference/java/variable",
+            "Interpreter": "/tums/reference/java/interpreter",
+            "InterpreterData": "/tums/reference/java/interpreterdata",
+            "TokenManager": "/tums/reference/java/tokenmanager",
+            "LexerRule": "/tums/reference/java/lexerrule",
+            "WordedPattern": "/tums/reference/java/wordedpattern",
+            "Token": "/tums/reference/java/token",
+            "Node": "/tums/reference/java/node",
+            "NodeConfig": "/tums/reference/java/nodeconfig",
+            "ServerActions": "/tums/reference/java/serveractions",
+            "ClientActions": "/tums/reference/java/clientactions",
+            "GameThread": "/tums/reference/java/gamethread",
+            "Walk": "/tums/reference/java/walk",
+            "TumsObject": "/tums/reference/java/tumsobject",
+            "HasProperties": "/tums/reference/java/hasproperties",
+            "Properties": "/tums/reference/java/properties",
+            "Blueprint": "/tums/reference/java/blueprint",
+            "TumsCommon": "/tums/reference/java/tumscommon",
+            "TumsObjects": "/tums/reference/java/tumsobjects",
+            "TumsEntity": "/tums/reference/java/tumsentity",
+            "TumsPlayer": "/tums/reference/java/tumsplayer",
+            "TumsItem": "/tums/reference/java/tumsitem",
+            "TumsBlock": "/tums/reference/java/tumsblock",
+            "TumsPaper": "/tums/reference/java/tumspaper",
+            "PaperEntity": "/tums/reference/java/paperentity",
+            "PaperPlayer": "/tums/reference/java/paperplayer",
+            "PaperItem": "/tums/reference/java/paperitem",
+            "PaperBlock": "/tums/reference/java/paperblock"
         }
     },
     "Developer": {
@@ -34,6 +85,7 @@
             "Node": "/tums/developer/node",
             "Parsing": "/tums/developer/node/parsing"
         },
+        "Acting on the game": "/tums/developer/game",
         "Context": "/tums/developer/context",
         "Lexer": {
             "Rules": "/tums/developer/lexer/rules",

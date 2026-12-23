@@ -8,15 +8,21 @@ import net.tutla.tums.tusan.nodes.base.Name;
 
 import java.util.List;
 
-/// ### change
-/// ```change [thing]'s [property] to [expression]```
+/// Changes a property of a player, an entity, an item or a block in the game. The [property reference](https://wiki.tutla.net/tums/reference/properties) lists all of them.
 ///
-/// - Changes a [player](https://wiki.tutla.net/tums/scripting/types/player), an [entity](https://wiki.tutla.net/tums/scripting/types/entity), an [item](https://wiki.tutla.net/tums/scripting/types/item) or a [block](https://wiki.tutla.net/tums/scripting/types/block) in the game. Their pages list every property
-/// - Example: `change event_player's max_health to 40`
-/// - Example: `change event_player's EFFECT_SPEED to {level: 2, duration: 30 seconds}`
-/// - Example: `change event_player's held_item's name to "Excalibur"`
-/// - Also changes what you made with `create`, on the client too
-/// - `set event_player's health to 5` only changes what your script remembers, not the player. Use `set` for properties of your own
+/// - It also changes what you made with `create`, on the client too
+/// - It works on the thing itself, wherever it is by now. If it is gone, the script stops with an `EffectError`
+/// - `set` is for variables and properties of your own, and never changes the game
+///
+/// ```lua
+/// on player_join
+///     change event_player's max_health to 40
+///     change event_player's EFFECT_SPEED to {level: 2, duration: 30 seconds}
+///     change event_player's held_item's name to "Excalibur"
+/// end
+/// ```
+///
+/// @tums.usage change [thing]'s [property] to [value]
 public class Change extends PlatformEffect {
     public Change(TusanContext ctx) {
         super(ctx);

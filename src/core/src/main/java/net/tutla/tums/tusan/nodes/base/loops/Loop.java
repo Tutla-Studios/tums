@@ -15,27 +15,67 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-/// Loops are things that go around and come around, similarly a loop here will be repition.
+/// A loop runs the lines inside it more than once.
 ///
-/// ## For loop
+/// ## A number of times
 ///
-/// This is a basic loop which has 2 types
+/// ```lua
+/// loop 3 times
+///     print loop_item         # 0.0, 1.0, 2.0
+/// end
+/// ```
 ///
-/// - Looping all items/characters in a list/string
-///   - `loop all (items|characters) in [expression]`
-///   - This will loop all the characters/items in [expression] which is a string or list
-/// - Looping a number of times
-///   - `loop [expression] times`
-///   - It will loop the code [expression] (as a number) times
+/// `loop_item` counts from 0. A number with decimals is rounded down.
 ///
-/// You want to access the current item on the loop?
-/// - TuSK has a default iter called `loop_item`
-/// - If you want to use your on variable for this you can use `as [variable name]` after declaring the loop for example: `loop 10 times as x` and x will be the loop iteration
+/// ## Everything in a list
 ///
-/// <!-- include While -->
+/// ```lua
+/// loop all items in ["Ann", "Bob"]
+///     print loop_item
+/// end
+///
+/// loop all characters in "hey" as letter
+///     print letter
+/// end
+/// ```
+///
+/// A TSON goes through its values. `items` and `characters` do the same, so use the one that reads best.
+///
+/// With `as [name]` at the end the item is in a variable of your own instead of `loop_item`, which is how to put one loop inside another. It works on every `loop`: `loop 10 times as x`.
+///
+/// ## While
+///
+/// ```lua
+/// set lives to 3
+/// while lives > 0 do
+///     print lives             # 3.0, 2.0, 1.0
+///     set lives to lives - 1
+/// end
+/// ```
+///
+/// Runs as long as the condition is true. It is checked before every round, so it may not run at all.
+///
+/// !((warning Endless loops)[While the scripts load they wait for each other, so a loop outside of an event that never ends stops every script after it, and every event])
+///
+/// ## Break
+///
+/// `break` stops the innermost loop it is in, and goes on after its `end`:
+///
+/// ```lua
+/// loop all items in [4, 8, 15, 16] as n
+///     if n > 10 then
+///         break
+///     end
+///     print n                 # 4.0, 8.0
+/// end
+/// ```
 ///
 /// @tums.title Loops
-/// @tums.summary How to use loops in tums
+/// @tums.summary Repeating things with loop and while
+/// @tums.structure loop [number] times as [name]\n    ...\nend
+/// @tums.structure loop all items in [list] as [name]\n    ...\nend
+/// @tums.structure loop all characters in [text] as [name]\n    ...\nend
+/// @tums.does Runs once for every number from 0, item or character. `as [name]` can be left out, and the variable is `loop_item` then
 public class Loop extends Node {
     private Integer pos;
     private int bodyEnd;

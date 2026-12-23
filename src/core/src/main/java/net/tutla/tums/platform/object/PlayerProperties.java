@@ -18,8 +18,8 @@ import java.util.List;
 /// end
 /// ```
 ///
-/// @tums.title TumsPlayer
-/// @tums.summary The TumsPlayer type documentation
+/// @tums.title Player
+/// @tums.summary What a script can read and change about a player
 public interface PlayerProperties extends EntityProperties {
     int INVENTORY_SIZE = 36;
 
@@ -27,8 +27,10 @@ public interface PlayerProperties extends EntityProperties {
     default void properties(Properties all) {
         EntityProperties.super.properties(all); // a player has everything an entity has
         /// The player's name, which is the one of their account
+        /// @tums.value text
         all.readOnly("name", this::getName);
         /// Players have no nametag to change
+        /// @tums.value text
         all.readOnly("nametag", this::getNametag);
 
         /// The gamemode: `survival`, `creative`, `adventure` or `spectator`, or `GAMEMODE_CREATIVE`
@@ -50,14 +52,19 @@ public interface PlayerProperties extends EntityProperties {
         /// The slot of the hotbar the player holds, from 1 to 9
         all.whole("selected_slot", this::getSelectedSlot, to -> setSelectedSlot((int) Properties.between("selected_slot", to, 1, 9)));
         /// The items the player carries, as a list of 36 [items](https://wiki.tutla.net/tums/scripting/types/item), with `nothing` for an empty slot. The first 9 are the hotbar. Changing it to a list empties the slots after it, so `[]` clears it. What is worn is not in it
+        /// @tums.value a list of items
         all.any("inventory", this::getInventory, this::changeInventory);
         /// Whether the player is sneaking
+        /// @tums.value true or false
         all.readOnly("sneaking", this::isSneaking);
         /// Whether the player is sprinting
+        /// @tums.value true or false
         all.readOnly("sprinting", this::isSprinting);
         /// Whether the player is in bed
+        /// @tums.value true or false
         all.readOnly("sleeping", this::isSleeping);
         /// How long the player's connection takes, in milliseconds
+        /// @tums.value a number
         all.readOnly("ping", this::getPing);
     }
 

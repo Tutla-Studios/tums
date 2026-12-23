@@ -2,10 +2,15 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### select_slot
-/// ```select_slot [number]```
+/// Switches to a slot of your hotbar, from 1 to 9.
 ///
-/// - Switches to a hotbar slot, 1 to 9
+/// ```lua
+/// on attack
+///     select_slot 1
+/// end
+/// ```
+///
+/// @tums.usage select_slot [number]
 public class SelectSlot extends PlatformEffect {
     public SelectSlot(TusanContext ctx) {
         super(ctx);

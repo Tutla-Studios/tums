@@ -17,7 +17,31 @@ import net.tutla.tums.tusan.nodes.expression.Expression;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** An effect that acts on the game. Reads its arguments, then runs it on the server or the client. */
+/// Every effect Tums has, with each way to write it. A word in square brackets is a value of your own, which can be any [expression](https://wiki.tutla.net/tums/scripting/basic/expressions):
+///
+/// - `[value]` - Anything
+/// - `[text]` - Text. Anything else is written out, and a player or an entity becomes its name
+/// - `[number]` - A number. Slots and amounts of items have to be whole
+/// - `[time]` - A number of seconds, or one with a unit: `5`, `10 seconds`, `2 minutes`
+/// - `[player]` - A player, like `event_player`, or the name of one who is online: `"Steve"`
+/// - `[entity]` - An entity, like `event_entity`, or a player. For `spawn`: one made with `create`, or a name like `ENTITY_ZOMBIE`
+/// - `[item]` - An item, like `event_item`, one made with `create`, or a name like `ITEM_DIAMOND`
+/// - `[block]` - A block made with `create`, or a name like `BLOCK_STONE`
+/// - `[type]` - What to make it from: a name like `ITEM_DIAMOND_SWORD`, `BLOCK_STONE` or `ENTITY_PIG`
+/// - `[world]` - A world, like `WORLD_THE_NETHER` or an entity's `world`
+/// - `[gamemode]` - A gamemode, like `GAMEMODE_CREATIVE`
+/// - `[list]` - A list, or a TSON
+/// - `[x]`, `[y]`, `[z]` - The coordinates of a place
+///
+/// These are written as they are, and cannot be an expression:
+///
+/// - `[name]` - The name of a variable
+/// - `[thing]` - A variable holding a player, an entity, an item or a block, or a property that holds one: `event_player's held_item`
+/// - `[property]` - The name of a property
+/// - `[ordinal]` - Which item: `1st`, `2nd`, `3rd`, `4th` and so on
+/// - `[direction]` - `forward`, `backward`, `left` or `right`
+///
+/// Where an effect works depends on the side it acts on. [Effects](https://wiki.tutla.net/tums/scripting/basic/effects#client-and-server) explains which side your script runs on.
 abstract class PlatformEffect extends Node {
     PlatformEffect(TusanContext ctx) {
         super(ctx);

@@ -17,13 +17,11 @@ import net.tutla.tums.tusan.nodes.base.Words;
 import java.util.List;
 import java.util.Map;
 
-/// ### create
-/// ```create item|block|entity [type] as [variable name]```
+/// Makes an item, a block or an entity that you can customize with `change`, and then `give`, `place` or `spawn` as often as you like. [Making your own things](https://wiki.tutla.net/tums/scripting/create) explains it step by step.
 ///
-/// - Makes an item, a block or an entity you can customize with `change`, and then `give`, `place` or `spawn` as often as you like
-/// - It has the properties of an [item](https://wiki.tutla.net/tums/scripting/types/item), a [block](https://wiki.tutla.net/tums/scripting/types/block) or an [entity](https://wiki.tutla.net/tums/scripting/types/entity). The ones you have not changed are `nothing` until it is in the game
-/// - A value that does not fit, like a level that is too high, is an error once you give, place or spawn it
-/// - Create it outside of events and every event can use it. They all share it, so a change in one is there in the others
+/// - It has the properties of an [item](https://wiki.tutla.net/tums/scripting/types/item), a [block](https://wiki.tutla.net/tums/scripting/types/block) or an [entity](https://wiki.tutla.net/tums/scripting/types/entity). The ones you have not changed are `nothing`, apart from its `type`
+/// - A value that does not fit, like a level that is too high, is only an error once you give, place or spawn it
+/// - Create it outside of events and every event can use it. They all share the same one, so a change made in one event is there in the others
 ///
 /// ```lua
 /// create item ITEM_DIAMOND_SWORD as sword
@@ -35,23 +33,23 @@ import java.util.Map;
 /// end
 /// ```
 ///
-/// ### create custom
-/// ```create custom item|block|entity [name] from [type] as [variable name]```
+/// With `custom` it is a new item, block or entity that the game did not have, called `tums:` and the name you give it. *Fabric and NeoForge.*
 ///
-/// Adds a new item, block or entity to the game itself, called `tums:[name]`, so commands like `/give` have it too. *Fabric and NeoForge.*
-///
-/// - It starts out like the thing it is made `from`, and you can `change` it like above. That is for the ones you give, place or spawn, while one from a command stays plain
-/// - An item gets everything that is a setting of the other: damage, durability, food, armor. Not what is special about it, like shooting for a bow
-/// - A block is always a plain full block, as hard as the other, that drops itself. An entity is always a living one, and looks and acts like the other
-/// - `from` can be left out for an item and a block. It has to be something of Minecraft's own
-/// - The name has to be text in quotes, with only `a-z`, `0-9` and `_`. The game reads it when it starts, so restart after adding one
-/// - To give an item or a block a look of its own, put a picture called `[name].png` in the `tums/textures/` folder, next to `scripts`
-/// - On a modded server everyone who joins needs Tums with the same `create custom` lines
+/// - The name is text in quotes, with only `a-z`, `0-9` and `_`. The game reads it from your scripts when it starts, so restart after adding one
+/// - It starts out like the thing it is made `from`, which has to be written out as a name like `ITEM_DIAMOND` or as text. An item and a block can leave it out, and are made from paper and stone then. An entity cannot
+/// - [Making your own things](https://wiki.tutla.net/tums/scripting/create#custom-things) tells what is copied, and how to give one a look of its own
 ///
 /// ```lua
 /// create custom item "ruby_sword" from ITEM_DIAMOND_SWORD as ruby_sword
 /// change ruby_sword's ENCHANTMENT_FIRE_ASPECT to 2
 /// ```
+///
+/// @tums.usage create item [type] as [name]
+/// @tums.usage create block [type] as [name]
+/// @tums.usage create entity [type] as [name]
+/// @tums.usage create custom item [text] from [type] as [name]
+/// @tums.usage create custom block [text] from [type] as [name]
+/// @tums.usage create custom entity [text] from [type] as [name]
 public class Create extends PlatformEffect {
     public Create(TusanContext ctx) {
         super(ctx);

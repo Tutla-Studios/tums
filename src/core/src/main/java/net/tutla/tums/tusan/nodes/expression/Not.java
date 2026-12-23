@@ -4,7 +4,7 @@ import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.node.Node;
 
-/// `not a`: the opposite of a boolean. Applies to the comparison right after it, so `not a and b` is `(not a) and b`.
+/// @tums.operator not :: true or false :: The opposite of what comes after it :: not true :: false
 public class Not extends Node {
     /// The result
     public Object value;

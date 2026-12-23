@@ -4,17 +4,19 @@ import net.tutla.tums.tusan.TusanContext;
 
 import java.util.List;
 
-/// ### send
-/// Sends a chat message. What it does depends on where the script runs:
+/// Sends a chat message.
 ///
-/// On the client: ```send [expression]```
+/// - On the client it is sent as you, for everyone to read. Text starting with `/` runs as a command: `send "/home"`. It can be at most 256 characters long
+/// - On the server it is a message only that player sees
 ///
-/// - Sends the message as you, for everyone to read
-/// - Text starting with `/` runs as a command: `send "/home"`
+/// ```lua
+/// on player_join
+///     send "Welcome, " + event_player to event_player
+/// end
+/// ```
 ///
-/// On a server: ```send [expression] to [player]```
-///
-/// - Sends the player a message only they see: `send "hi" to event_player`
+/// @tums.usage client: send [text]
+/// @tums.usage server: send [text] to [player]
 public class Send extends PlatformEffect {
     public Send(TusanContext ctx) {
         super(ctx);

@@ -6,6 +6,8 @@ import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 
+/// @tums.structure return [value]
+/// @tums.does Ends the function and gives the value back, or `nothing` without one. Outside of a function it ends the script, or that run of the event
 public class Return extends Node {
     public Return(TusanContext ctx){
         super(ctx);

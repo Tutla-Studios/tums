@@ -2,10 +2,15 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### gamemode
-/// ```gamemode [player] to [gamemode]```
+/// Changes a player's gamemode, to `GAMEMODE_SURVIVAL`, `GAMEMODE_CREATIVE`, `GAMEMODE_ADVENTURE` or `GAMEMODE_SPECTATOR`. Text like `"creative"` works too.
 ///
-/// - Changes the player's gamemode to `"survival"`, `"creative"`, `"adventure"` or `"spectator"`, or `GAMEMODE_SURVIVAL` and so on
+/// ```lua
+/// on player_join
+///     gamemode event_player to GAMEMODE_ADVENTURE
+/// end
+/// ```
+///
+/// @tums.usage gamemode [player] to [gamemode]
 public class Gamemode extends PlatformEffect {
     public Gamemode(TusanContext ctx) {
         super(ctx);

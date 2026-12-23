@@ -7,82 +7,59 @@ import net.tutla.tums.tusan.node.NodeConfig;
 import net.tutla.tums.tusan.nodes.effects.Print;
 import net.tutla.tums.tusan.nodes.effects.Set;
 
-/// Effects are what you want the language to do or effect. Here are some example effects to get started:
+/// An effect is a line that does something: `print "hi"`, `give ITEM_DIAMOND to event_player`. Each line of a script starts with one, or with a structure like `if`.
 ///
-/// <!-- include Print -->
+/// The tables below list them all. Click one for how to write it, what it does and an example.
 ///
-/// <!-- include Set -->
+/// ## Client and server
 ///
-/// <!-- include Wait -->
+/// Minecraft has two sides. The *client* is the game on your screen, and the *server* is what runs the world. Your own singleplayer world has a server too, inside the game.
 ///
-/// ## Effects for both
+/// | Where the code is | Runs on |
+/// | --- | --- |
+/// | A script on Spigot/Paper or a modded server | The server |
+/// | A script in your own game, outside of events | The client |
+/// | An [event](https://wiki.tutla.net/tums/scripting/events) of the client, like `key_press` | The client |
+/// | An event of the server, like `player_join`, also in singleplayer | The server |
 ///
-/// These work on the client and on a server, but not always the same way. Your script runs on the client when it is on Fabric or NeoForge in your own game, except for the [events](https://wiki.tutla.net/tums/scripting/events) that happen on the server: those run on the server, also in singleplayer.
+/// Server effects work in your own game as well, as long as you are in a singleplayer world. While you play on someone else's server they are a `NoServer` error. Client effects only work in your own game, on Fabric and NeoForge. On a server they are a `NoClient` error.
 ///
-/// <!-- include Send -->
+/// Put effects for the game inside of an event. On Fabric and NeoForge scripts are loaded while the game or the server is still starting: no server runs yet and you are not in a world, so outside of an event they are an error. On Spigot/Paper scripts are loaded once the server runs, but before anyone is on it. `print`, `set`, `wait`, `create` and changing what you created work everywhere.
 ///
-/// <!-- include Move -->
+/// ## Effects for anything
 ///
-/// <!-- include Create -->
+/// <!-- table effects-anywhere -->
+///
+/// ## Effects for both sides
+///
+/// What these do, and how they are written, depends on the side they run on.
+///
+/// <!-- table effects-both -->
 ///
 /// ## Server effects
 ///
-/// These act on the server: on Spigot/Paper, on a modded server, or in your own singleplayer world. They do not work while you are playing on someone else's server.
+/// These act on the players and the world of a server.
 ///
-/// Where an effect takes a player or an entity, use a variable like `event_player`, or the name of an online player: `send "hi" to "Steve"`
+/// <!-- table effects-server -->
 ///
-/// <!-- include Change -->
-///
-/// <!-- include Place -->
-///
-/// <!-- include Spawn -->
-///
-/// <!-- include Title -->
-///
-/// <!-- include Actionbar -->
-///
-/// <!-- include Teleport -->
-///
-/// <!-- include Give -->
-///
-/// <!-- include Heal -->
-///
-/// <!-- include Damage -->
-///
-/// <!-- include Kill -->
-///
-/// <!-- include Gamemode -->
-///
-/// <!-- include Kick -->
-///
-/// <!-- include RunCommand -->
+/// Where an effect takes a player, use a variable like `event_player`, or the name of someone who is online: `send "hi" to "Steve"`.
 ///
 /// ## Client effects
 ///
-/// These act on you, the player whose game the script runs in, on any server you join. *Fabric and NeoForge.* They do not work in scripts on a server.
+/// These act on you, the player whose game the script runs in, on any server you join. *Fabric and NeoForge.*
 ///
-/// <!-- include Show -->
+/// <!-- table effects-client -->
 ///
-/// <!-- include Toast -->
+/// ## Order and mistakes
 ///
-/// <!-- include PlaySound -->
+/// An effect is done before the next line runs. A mistake in one, like a player who is not online, stops the script or that run of the event there, and prints an [error](https://wiki.tutla.net/tums/reference/errors) that says where and why.
 ///
-/// <!-- include Copy -->
+/// The name of an effect cannot be the name of a variable or a function. The other way around, starting a line with a name that is not an effect is an `UnknownEffect` error.
 ///
-/// <!-- include Look -->
-///
-/// <!-- include SelectSlot -->
-///
-/// <!-- include Swing -->
-///
-/// ## Reserved words
-///
-/// The name of an effect cannot be the name of a variable or a function, so `set title to "x"` is a `ReservedWord` error. The same goes for the words effects are written with (`to`, `by`, `for`, `at`, `from`, `custom`, `item`, `block`, `entity`, `forward`, `backward`, `left` and `right`), the names of [events](https://wiki.tutla.net/tums/scripting/events), and [names in the game](https://wiki.tutla.net/tums/scripting/basic/expressions) like `ITEM_DIAMOND`. Longer names like `my_title` and properties like `box's title` are fine.
-///
-/// The other way around, starting a line with a name that is not an effect is an `UnknownEffect` error.
+/// Other mods and plugins can add effects. [CraftyTML](https://wiki.tutla.net/ctml/tutorial/tums) adds `ctml`, for menus and other interfaces, and [Developer](https://wiki.tutla.net/tums/developer) explains how to make one.
 ///
 /// @tums.title Effects
-/// @tums.summary How to use effects in tums
+/// @tums.summary Every effect, and the side it works on
 public class Effect extends Node {
     public Object value;
     public Effect(TusanContext ctx){

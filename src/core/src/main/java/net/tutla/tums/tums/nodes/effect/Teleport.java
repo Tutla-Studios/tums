@@ -2,11 +2,17 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### teleport
-/// ```teleport [entity] to [x], [y], [z]```
+/// Moves a player or an entity to a place in the world it is in, still looking the same way.
 ///
-/// - Moves the player or entity, within the world it is in
-/// - Example: `teleport event_player to 10, 64, -5`
+/// - To send it to another world, change its `world` property first: `change event_player's world to WORLD_THE_NETHER`
+///
+/// ```lua
+/// on player_respawn
+///     teleport event_player to 10, 64, -5
+/// end
+/// ```
+///
+/// @tums.usage teleport [entity] to [x], [y], [z]
 public class Teleport extends PlatformEffect {
     public Teleport(TusanContext ctx) {
         super(ctx);

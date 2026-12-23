@@ -1,8 +1,8 @@
 ---
-title: "TumsBlock"
-summary: "The TumsBlock type documentation"
+title: "Block"
+summary: "What a script can read and change about a block"
 created: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-23"
 isdoc: true
 ---
 

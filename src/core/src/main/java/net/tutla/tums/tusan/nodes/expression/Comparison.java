@@ -9,8 +9,14 @@ import net.tutla.tums.tusan.node.Node;
 import java.util.List;
 import java.util.Objects;
 
-/// `a == b`, `a is b`, `a != b`, `a < b`, `a > b`, `a <= b`, `a >= b`, `list contains a` and `a in list`.
-/// The maths on either side is worked out first, so `n + 1 == 3` compares `n + 1` with `3`. Left to right.
+/// @tums.operator ==, is :: anything :: `true` if they are the same :: 1 == 1.0 :: true
+/// @tums.operator != :: anything :: `true` if they are different :: "a" != "A" :: true
+/// @tums.operator < :: numbers :: `true` if the first is smaller :: 1 < 2 :: true
+/// @tums.operator > :: numbers :: `true` if the first is bigger :: 1 > 2 :: false
+/// @tums.operator <= :: numbers :: `true` if the first is smaller or the same :: 2 <= 2 :: true
+/// @tums.operator >= :: numbers :: `true` if the first is bigger or the same :: 1 >= 2 :: false
+/// @tums.operator contains :: a list, then anything :: `true` if the list has it :: [1, 2] contains 2 :: true
+/// @tums.operator in :: anything, then a list :: `true` if the list has it :: 2 in [1, 2] :: true
 public class Comparison extends Node {
     /// The result
     public Object value;

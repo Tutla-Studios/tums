@@ -11,7 +11,8 @@
 #   developer/*.md from the javadoc of the classes in DEV_PAGES below
 #   scripting/basic/*.md and scripting/types/*.md
 #                  from the javadoc of the nodes and types in SCRIPT_PAGES below
-#   sidebar.json   from LINKS, FAQ and PAGES below, for the wiki's github sync to pick up
+#   reference/*.md from the code and its comments, by scripts/reference.py, which says at its top what it reads
+#   sidebar.json   from LINKS, FAQ, PAGES and JAVA_API below, for the wiki's github sync to pick up
 #
 #   Everything else in docs/ is written by hand and never touched here; every run ends by listing
 #   those pages. A generated page carries a marker comment under its frontmatter.
@@ -42,14 +43,8 @@
 #
 #   - `health` - The player's health
 #
-#   <!-- events -->          is replaced with the constants of an enum, in lower case as scripts write
-#                            them, each with its /// comment. Lines of the comment starting with "- "
-#                            become an indented list under the event, for its variables:
-#
-#   - `attack` - When attacked. Includes both players and mobs.
-#       - `event_player` - You, the player
-#
-#                            An event without a comment stops the build, so none goes undocumented.
+#   <!-- table events-client -->  is replaced with that table, made by scripts/reference.py: events-client,
+#                            events-server, and effects-anywhere, -both, -server and -client
 #
 # The README links to the wiki with full urls (https://wiki.tutla.net/tums/...) so they work on github
 # and modrinth. On the wiki itself those are rewritten to site relative links (/tums/...), so the README
@@ -92,8 +87,10 @@ website	https://tutla.net/tums"
 # The frequently asked questions: question<tab>answer
 #
 FAQ="What is Tums?	Tums is a Minecraft project that simplifies Minecraft development by introducing a simple, user-friendly scripting language based on Tusan.
-How do I install Tums?	Download the latest version from Modrinth, drag the .jar file into your mods/plugins folder, and start Minecraft.
-What file extension do Tums scripts use?	Tums scripts use the .tsn extension and live in [YOUR LOADER FOLDER]/tums/scripts/.
+How do I install Tums?	Download the latest version from Modrinth, put the .jar file in your mods or plugins folder, and start Minecraft. On Fabric you also need Fabric API.
+Where do scripts go?	In tums/scripts/ in your Minecraft folder on Fabric and NeoForge, and in plugins/Tums/scripts/ on Spigot/Paper. Give them the .tsn extension.
+Why does my change to a script do nothing?	Scripts are only read when the game or the server starts, so restart it after changing one.
+Does Tums work on any server?	Client effects and events work on every server you join. Server ones need Tums on the server, or a singleplayer world of your own.
 Can I create my own syntax?	Yes. Tums is fully open source and ships with API support for adding custom syntax or building your own language on top of it."
 
 # The pages, in sidebar order: group<tab>label<tab>page
@@ -113,19 +110,77 @@ Scripting/Basics	Functions	scripting/basic/functions
 Scripting/Basics	Loops	scripting/basic/loops
 Scripting/Basics	If Statements	scripting/basic/if
 Scripting	Events	scripting/events
+Scripting	Making your own things	scripting/create
 Scripting/Types	Player	scripting/types/player
 Scripting/Types	Entity	scripting/types/entity
 Scripting/Types	Item	scripting/types/item
 Scripting/Types	Block	scripting/types/block
+Reference	Overview	reference/index
+Reference	Effects	reference/effects
+Reference	Events	reference/events
+Reference	Properties	reference/properties
+Reference	Structures	reference/structures
+Reference	Operators	reference/operators
+Reference	Names in the game	reference/names
+Reference	Reserved words	reference/words
+Reference	Errors	reference/errors
+Reference/Java API	Overview	reference/java/index
 Developer	Getting started	developer/index
 Developer	Spigot / Paper	developer/paper
 Developer/Nodes	Node	developer/node/index
 Developer/Nodes	Parsing	developer/node/parsing
+Developer	Acting on the game	developer/game
 Developer	Context	developer/context
 Developer/Lexer	Rules	developer/lexer/rules
 Developer/Lexer	Patterns	developer/lexer/patterns
 Developer	Interpreter	developer/interpreter
 Developer	Creating your own language	developer/creating-your-own"
+
+# The classes in the java reference, in sidebar order: source file under src/<tab>its guide, if its comment is one
+#
+JAVA_API="core/src/main/java/net/tutla/tums/TumsAPI.java	developer
+core/src/main/java/net/tutla/tums/Tums.java
+core/src/main/java/net/tutla/tums/InterpreterRegistry.java
+core/src/main/java/net/tutla/tums/tusan/lang/Tusan.java	developer/creating-your-own
+core/src/main/java/net/tutla/tums/tusan/TusanContext.java	developer/context
+core/src/main/java/net/tutla/tums/tusan/MinecraftEnvironment.java
+core/src/main/java/net/tutla/tums/tusan/Variable.java
+core/src/main/java/net/tutla/tums/tusan/interpreter/Interpreter.java	developer/interpreter
+core/src/main/java/net/tutla/tums/tusan/interpreter/InterpreterData.java
+core/src/main/java/net/tutla/tums/tusan/interpreter/TokenManager.java	developer/node/parsing
+core/src/main/java/net/tutla/tums/tusan/lexer/LexerRule.java	developer/lexer/rules
+core/src/main/java/net/tutla/tums/tusan/lexer/util/WordedPattern.java	developer/lexer/patterns
+core/src/main/java/net/tutla/tums/tusan/lexer/Token.java
+core/src/main/java/net/tutla/tums/tusan/node/Node.java	developer/node
+core/src/main/java/net/tutla/tums/tusan/node/NodeConfig.java
+core/src/main/java/net/tutla/tums/platform/ServerActions.java
+core/src/main/java/net/tutla/tums/platform/ClientActions.java
+core/src/main/java/net/tutla/tums/platform/GameThread.java
+core/src/main/java/net/tutla/tums/platform/Walk.java
+core/src/main/java/net/tutla/tums/platform/object/TumsObject.java
+core/src/main/java/net/tutla/tums/platform/object/HasProperties.java
+core/src/main/java/net/tutla/tums/platform/object/Properties.java
+core/src/main/java/net/tutla/tums/platform/object/Blueprint.java
+common/src/main/java/net/tutla/tums/common/TumsCommon.java
+common/src/main/java/net/tutla/tums/tums/objects/TumsObjects.java
+common/src/main/java/net/tutla/tums/tums/objects/TumsEntity.java
+common/src/main/java/net/tutla/tums/tums/objects/TumsPlayer.java
+common/src/main/java/net/tutla/tums/tums/objects/TumsItem.java
+common/src/main/java/net/tutla/tums/tums/objects/TumsBlock.java
+paper/src/main/java/net/tutla/tums/paper/TumsPaper.java	developer/paper
+paper/src/main/java/net/tutla/tums/paper/PaperEntity.java
+paper/src/main/java/net/tutla/tums/paper/PaperPlayer.java
+paper/src/main/java/net/tutla/tums/paper/PaperItem.java
+paper/src/main/java/net/tutla/tums/paper/PaperBlock.java"
+
+# Each of those is a page of its own in the sidebar, before the developer pages
+JAVA_PAGES="$(while IFS=$'\t' read -r file _; do
+    name="$(basename "$file" .java)"
+    printf 'Reference/Java API\t%s\treference/java/%s\n' "$name" "$(printf '%s' "$name" | tr 'A-Z' 'a-z')"
+done <<< "$JAVA_API")"
+OVERVIEW="Reference/Java API	Overview	reference/java/index"
+PAGES="${PAGES/"$OVERVIEW"/"$OVERVIEW
+$JAVA_PAGES"}"
 
 # The developer pages and the class each is built from: page<tab>source file under src/
 #
@@ -326,6 +381,7 @@ jdoc_fields(){
 # comment right above it. One made with all.readOnly is marked so, and all.family makes a name ending in ...
 jdoc_properties(){
     awk '
+    /^[ \t]*\/\/\/ @/ { next }   # a tag for the reference
     /^[ \t]*\/\/\/( |$)/ { line = $0; sub(/^[ \t]*\/\/\/ ?/, "", line); doc = (n++ ? doc " " line : line); next }
     n && match($0, /all\.[A-Za-z]+\("[^"]+"/) {
         call = substr($0, RSTART + 4, RLENGTH - 5)
@@ -335,27 +391,6 @@ jdoc_properties(){
         print name "\t" doc (kind == "readOnly" ? " *(read only)*" : "")
     }
     { n = 0; doc = "" }
-    ' "$1"
-}
-
-# Every constant of an enum, as markdown list lines: "- `name` - <comment>", with the comment's "- " lines
-# indented under it. Fails naming the constant if one has no /// comment.
-jdoc_events(){
-    awk -v f="$1" '
-    /^[ \t]*\/\/\/( |$)/ { line = $0; sub(/^[ \t]*\/\/\/ ?/, "", line); buf[n++] = line; next }
-    /^public enum / { inenum = 1; n = 0; next }
-    inenum && /^    [A-Z_][A-Z0-9_]*[ \t]*(,|;|\(|$|\/\/)/ {
-        name = $1; sub(/[,;(].*$/, "", name)
-        if (!n) { print "event " name " has no /// comment in " f > "/dev/stderr"; bad = 1; next }
-        desc = ""; sub_ = ""
-        for (i = 0; i < n; i++) {
-            if (buf[i] ~ /^- /) sub_ = sub_ "\n    " buf[i]
-            else if (buf[i] != "") desc = (desc == "" ? buf[i] : desc " " buf[i])
-        }
-        printf "- `%s` - %s%s\n", tolower(name), desc, sub_
-    }
-    { n = 0 }
-    END { exit bad }
     ' "$1"
 }
 
@@ -369,7 +404,7 @@ find_class(){
 }
 
 # The description of a class's javadoc as markdown, with every <!-- include Name --> line replaced by the
-# description of that class, in turn
+# description of that class, in turn, and every <!-- table name --> line by that table
 jdoc_body(){
     local depth="${2:-0}" line name
     [ "$depth" -lt 8 ] || { echo "includes nest too deep at $1" >&2; exit 1; }
@@ -377,6 +412,9 @@ jdoc_body(){
         if [[ "$line" =~ ^[[:space:]]*\<!--\ include\ ([A-Za-z0-9_]+)\ --\>[[:space:]]*$ ]]; then
             name="${BASH_REMATCH[1]}"
             jdoc_body "$(find_class "$name")" $((depth + 1)) || exit 1
+        elif [[ "$line" =~ ^[[:space:]]*\<!--\ table\ ([a-z-]+)\ --\>[[:space:]]*$ ]]; then
+            name="${BASH_REMATCH[1]}"
+            cat "$WORK/reference/tables/$name.md" 2>/dev/null || { echo "$1 asks for a table that is not there: $name" >&2; exit 1; }
         else
             printf '%s\n' "$line"
         fi
@@ -398,25 +436,22 @@ gen_page(){
         jdoc_fields "$file" | list_lines > "$WORK/fields"
     fi
     jdoc_properties "$file" | list_lines > "$WORK/properties"
-    if grep -q '^/// <!-- events -->' "$file"; then jdoc_events "$file" > "$WORK/events" || exit 1; else : > "$WORK/events"; fi
     title="$(awk -F'\t' '$1 == "T" && $2 == "tums.title" { print $3; exit }' "$WORK/jdoc")"
     summary="$(awk -F'\t' '$1 == "T" && $2 == "tums.summary" { print $3; exit }' "$WORK/jdoc" | sed 's/"/\\"/g')"
     [ -n "$title" ] || { echo "src/$3 has no /// @tums.title on its class" >&2; exit 1; }
     [ -n "$summary" ] || { echo "src/$3 has no /// @tums.summary on its class" >&2; exit 1; }
     MARKER="$MARKER_JAVADOC"
-    awk -v methods="$WORK/methods" -v fields="$WORK/fields" -v props="$WORK/properties" -v events="$WORK/events" '
+    awk -v methods="$WORK/methods" -v fields="$WORK/fields" -v props="$WORK/properties" '
     { body[n++] = $0 }
     END {
         while ((getline l < methods) > 0) ml[m++] = l
         while ((getline l < fields) > 0) fl[f++] = l
         while ((getline l < props) > 0) pl[p++] = l
-        while ((getline l < events) > 0) el[e++] = l
         while (n && body[n - 1] ~ /^[ \t]*$/) n--              # trailing blank lines
         for (i = 0; i < n; i++) {
             if (body[i] ~ /^[ \t]*<!-- methods -->[ \t]*$/) { for (j = 0; j < m; j++) print ml[j]; mp = 1 }
             else if (body[i] ~ /^[ \t]*<!-- fields -->[ \t]*$/) { for (j = 0; j < f; j++) print fl[j]; fp = 1 }
             else if (body[i] ~ /^[ \t]*<!-- properties -->[ \t]*$/) { for (j = 0; j < p; j++) print pl[j]; pp = 1 }
-            else if (body[i] ~ /^[ \t]*<!-- events -->[ \t]*$/) { for (j = 0; j < e; j++) print el[j] }
             else print body[i]
         }
         if (!mp && m) { print ""; print "## Methods"; print ""; for (j = 0; j < m; j++) print ml[j] }
@@ -435,6 +470,24 @@ gen_developer(){
 gen_scripting(){
     local page file
     while IFS=$'\t' read -r page file; do gen_page script "$page" "$file"; done <<< "$SCRIPT_PAGES"
+}
+
+# ---------------------------------------------------------------------------- reference
+
+# Reads the code for the tables and the reference pages. First, as the other pages ask for the tables
+read_reference(){
+    python3 -I -B "$HERE/reference.py" "$SRC" "$WORK/reference" "$JAVA_API"
+}
+
+gen_reference(){
+    local path rel
+    MARKER="$MARKER_JAVADOC"
+    while read -r path; do
+        rel="${path#"$WORK/reference/pages/"}"
+        tail -n +3 "$path" | relative_links \
+            | emit "$rel" "$(sed -n 1p "$path" | sed 's/"/\\"/g')" "$(sed -n 2p "$path" | sed 's/"/\\"/g')"
+    done < <(find "$WORK/reference/pages" -name '*.md' | sort)
+    MARKER="$MARKER_README"
 }
 
 # ---------------------------------------------------------------------------- sidebar
@@ -497,6 +550,7 @@ list_handwritten(){
     while read -r path; do
         rel="${path#"$OUT"/}"; rel="${rel%.md}"
         [ "$rel" = index ] && continue
+        [[ "$rel" == reference/* ]] && continue
         printf '%s\n%s\n' "$DEV_PAGES" "$SCRIPT_PAGES" | cut -f1 | grep -qxF "$rel" && continue
         found="$found  docs/$rel.md
 "
@@ -509,9 +563,11 @@ list_handwritten(){
 
 main(){
     [ "$CHECK" = 1 ] && echo "checking docs/ against README.md and src/" || echo "writing docs/ from README.md and src/"
+    read_reference
     gen_index
     gen_developer
     gen_scripting
+    gen_reference
     gen_sidebar
     list_handwritten
     if [ "$CHECK" = 1 ]; then

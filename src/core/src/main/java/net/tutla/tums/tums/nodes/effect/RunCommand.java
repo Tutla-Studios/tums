@@ -2,10 +2,15 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### run_command
-/// ```run_command [command]```
+/// Runs a command as the server itself, with or without the `/`.
 ///
-/// - Runs a command as the server's console, with or without the `/`: `run_command "time set day"`
+/// ```lua
+/// on player_sleep
+///     run_command "time set day"
+/// end
+/// ```
+///
+/// @tums.usage run_command [text]
 public class RunCommand extends PlatformEffect {
     public RunCommand(TusanContext ctx) {
         super(ctx);

@@ -12,6 +12,8 @@ import net.tutla.tums.tusan.node.NodeConfig;
 
 import java.util.List;
 
+/// @tums.structure on [event]\n    ...\nend
+/// @tums.does Runs the lines every time the [event](https://wiki.tutla.net/tums/reference/events) happens. The name can be written in lower case or in capitals
 public class On extends Node {
     private Integer structures = 0;
 

@@ -8,20 +8,26 @@ import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 
 import java.util.List;
 
-/// ### move
-/// Walks `forward`, `backward`, `left` or `right`, seen from where the player or entity is looking.
+/// Walks forward, backward, left or right, seen from where the player or entity is looking.
 ///
-/// On the client: ```move [direction] by [blocks]``` or ```move [direction] for [time]```
+/// - On the client it walks you, as if you were holding down the key
+/// - On the server it moves the player or entity at a player's walking speed, in the direction it was looking at the start
+/// - `by` is a number of blocks and `for` is a time: `move forward by 5`, `move left for 2 seconds`
+/// - The script goes on once the moving is done
+/// - With `by` it can end up a little off, and it gives up when something has been in the way for a second
 ///
-/// - Walks you, as if you were holding the key: `move forward by 5` or `move left for 2 seconds`
+/// ```lua
+/// on player_command
+///     if event_command == "stepback" then
+///         move event_player backward by 3
+///     end
+/// end
+/// ```
 ///
-/// On a server: ```move [entity] [direction] by [blocks]``` or ```move [entity] [direction] for [time]```
-///
-/// - Moves the player or entity at walking speed: `move event_player backward by 3`
-///
-/// On both:
-///
-/// - The script goes on once it is done moving. With `by` it can end up a little off, and it stops early if something is in the way for a second
+/// @tums.usage client: move [direction] by [number]
+/// @tums.usage client: move [direction] for [time]
+/// @tums.usage server: move [entity] [direction] by [number]
+/// @tums.usage server: move [entity] [direction] for [time]
 public class Move extends PlatformEffect {
     public Move(TusanContext ctx) {
         super(ctx);

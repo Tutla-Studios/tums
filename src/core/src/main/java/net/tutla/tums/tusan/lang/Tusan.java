@@ -18,131 +18,90 @@ import net.tutla.tums.tusan.nodes.base.loops.While;
 import java.util.ArrayList;
 import java.util.List;
 
-/// It's very simple, you have two options in creating a language using Tusan:
-/// - Using the Tusan defaults and extend them
-/// - Creating a new language from scratch
+/// A `Tusan` is a language: its lexer rules, and the nodes that run each kind of line. Tums has one, the global language. Make one of your own if you want scripts that are separate from it, with other syntax or in another folder.
 ///
-/// ## Creating from defaults
+/// You then have to run its scripts yourself: Tums only runs those in its own scripts folder, in the global language.
 ///
-/// By using the defaults you will already have access to:
-/// - Expression Evaluators
-/// - Prebuilt functions
-/// - Prebuilt types
-/// - Prebuilt effects and structures
-/// - Structure definitions
-///
-/// To get started create one like this:
 /// ```java
-/// public class YourModInitializer implements ModInitializer {
-///     private Tusan language = Tusan.tusan(); // <- THIS!
+/// public class YourMod implements ModInitializer {
+///     private static final Tusan LANGUAGE = Tusan.tusan();
 ///
-/// 	@Override
-/// 	public void onInitialize() {
-///         language.registerLexerRule(
-///             new LexerRule(MyTokenType.EFFECT,
-///                 WordedPattern.makeOneWordPattern("hello")
-///             )
-///         );
+///     @Override
+///     public void onInitialize() {
+///         LANGUAGE.registerLexerRule(new LexerRule(MyTokenType.HELLO, WordedPattern.makeOneWordPattern("hello"))
+///                 .setGroup(PrebuiltTusanTokenGroup.EFFECT));
+///         LANGUAGE.linkNodeToStatement(MyTokenType.HELLO, HelloNode.class);
 ///
-///         language.registerNode(HelloNode.class);
-/// 	}
+///         Path scripts = FabricLoader.getInstance().getGameDir().resolve("yourmod/scripts");
+///         TumsAPI.runAllScripts(scripts, LANGUAGE, MinecraftEnvironment.SERVER);
+///     }
 /// }
 /// ```
-/// ### What's the difference between this and using globals?
 ///
-/// Using the global instance also lets other mods addon. By using the global you are adding it to the Tums mod, but by using your own you'll have to execute the scripts on your own.
+/// The folder has to exist. As it is your own language nothing else reads it, so here you can register right before running the scripts.
 ///
-/// ## Creating from scratch
+/// ## Starting with the defaults
 ///
-/// If you want to create a new language from scratch, follow the same method but instead of `Tusan.tusan()` use `new Tusan()` or `TumsAPI.blank()`. The main issue with using this method is that the main compile method is the same, so you'll have to make sure the token list you provide contains a `PrebuiltTusanTokenType.ENDSCRIPT` at the end. You will have to manually define every single lexer rule for strings, numbers, your keywords, etc.
+/// `Tusan.tusan()` comes with what Tusan itself has:
+///
+/// - [Expressions](https://wiki.tutla.net/tums/scripting/basic/expressions): values, maths, comparisons and conditions
+/// - `if`, `while`, `loop` and `function`, with `return` and `break`
+/// - `print` and `set`
+///
+/// It does not have what Tums adds: `on`, `wait`, the effects for the game, and names like `ITEM_DIAMOND`. For those use the global language.
+///
+/// ## Starting from nothing
+///
+/// `new Tusan()`, or `TumsAPI.blank()`, has no rules and no nodes. Not even text, numbers or brackets are known, so register a rule for each token you need, with the types in `PrebuiltTusanTokenType` if you want `Expression` to understand them.
+///
+/// Some things are part of the lexer itself, and are there in every language:
+///
+/// - Spaces and new lines are skipped, and so is everything from a `#` to the end of the line
+/// - A word no rule matches is an `IDENTIFIER`, unless it is one of Tusan's keywords, types, units of time or event names
+/// - The last token is always an `ENDSCRIPT`
+///
+/// ### Your own statement node
+///
+/// Every line starts from the *statement node*, which looks at the first token and runs the node that belongs to it. The default one is `Statement`, and it works for a language from nothing too: link your nodes with `linkNodeToStatement` and it finds them.
+///
+/// Only replace it if lines have to work in another way altogether. Yours is made and its `create()` called once for each line, with the first token of the line as the current one. It has to leave the last token of the line as the current one:
 ///
 /// ```java
-/// public class YourModInitializer implements ModInitializer {
-///     private Tusan language = TumsAPI.blank(); // <- THIS!
-///
-/// 	@Override
-/// 	public void onInitialize() {
-///         language.registerLexerRule(
-///             new LexerRule(MyTokenType.EFFECT,
-///                 WordedPattern.makeOneWordPattern("hello")
-///             )
-///         );
-///
-///         language.registerNode(HelloNode.class);
-/// 	}
-/// }
-/// ```
-/// !((warning You need to create your own version of StatementNode)[Read about it below])
-///
-/// ### Creating your own statement node
-///
-/// This is a **VERY** important step, you have to implement a Node that acts as the head node for all other nodes. Once one statement is parsed it goes to the next one. So create similar in sense:
-///
-/// ```java
-/// public class Statement extends Node {
-///     public Statement(TusanContext ctx){
+/// public class MyStatement extends Node {
+///     public MyStatement(TusanContext ctx) {
 ///         super(ctx);
 ///     }
 ///
-///     public Object create(){
-///         if (interpreter.end){
-///             return false;
+///     @Override
+///     public Object create() {
+///         Class<? extends Node> type = ctx.getTusan().getStatementTokenNodeMap().getTokenMap().get(token.type);
+///         if (type == null) {
+///             interpreter.error("UnexpectedToken", "A line cannot start with " + token.value, null);
+///             return null;
 ///         }
-///
-///         Object value = false;
-///         if (token.group == PrebuiltTusanTokenGroup.STRUCTURE){
-///             Class<? extends Node> node = ctx.getTusan().getStatementTokenNodeMap().getTokenMap().get(token.type);
-///             if (node == null){
-///                 interpreter.error("UnexpectedToken", "Structure " + token.type.name() + ":" + token.value + " has no definition", null);
-///             }
-///             // THIS SECTION IS NEEDED IF YOUR USING NODE CONFIGS
-///             Node newNode = Node.instantiateNode(node, ctx);
-///             if (!newNode.getNodeConfig().isDontSendNext()) {
-///                 ctx.nextToken();
-///             }
-///             newNode.run();
-///         } else if (token.group == PrebuiltTusanTokenGroup.EFFECT){
-///             value = new Effect(ctx).run(); // example of a group node usage
-///         } else if (token.type == PrebuiltTusanTokenType.BREAKSTRUCTURE && token.value.equals("return")){
-///             new Return(ctx).create(); // you could implement your own
-///         } else if (Arrays.asList(PrebuiltTusanTokenType.IDENTIFIER, PrebuiltTusanTokenType.LEFT_CURLY, PrebuiltTusanTokenType.NUMBER, PrebuiltTusanTokenType.STRING, PrebuiltTusanTokenType.KEYWORD).contains(token.type)){ // running expressions at statement level allow "in-built" functions
-///             value = new Expression(ctx).create();
-///         } else {
-///             interpreter.error("UnexpectedToken", "Expected valid statement got "+token.type.name()+":"+token.value, null);
-///         }
-///         return value;
+///         Node node = Node.instantiateNode(type, ctx);
+///         if (!node.getNodeConfig().isDontSendNext()) ctx.nextToken();   // on to the first argument
+///         return node.run();
 ///     }
 /// }
 /// ```
 ///
-/// It doesn't have to look like this, this is generally the best practice. You can look at the source code if you want to implement something similar to what we've implemented in the default Tums.
-///
-/// Then once your done, register it in your mod initializer via:
 /// ```java
-/// language.setStatementNode(Statement.class) // or whatever your statement node is called
+/// language.setStatementNode(MyStatement.class);
 /// ```
 ///
-/// By using this method many features cannot be used, or you would have to implement your own version:
-/// - Node Configs
-/// - Return statements
-/// - In-built functions
-/// - Event handling
-/// - It can also get confusing as many Tums features cannot be used since you'll have to implement them by yourself
+/// `return` is handled before the statement node gets to see it. `if`, `while`, `loop` and `{ }` run the lines inside of them with the default `Statement`, not with yours.
 ///
-/// *You might also want to implement your own [Context](https://wiki.tutla.net/tums/developer/context)*
+/// !((warning End your own token lists)[If you give an interpreter a list of tokens you put together yourself, for example to run only a part of a script, its last token has to be a PrebuiltTusanTokenType.ENDSCRIPT])
 ///
-/// !((warning Add ENDSCRIPT to new executors)[When implementing something like functions or loops you might want to store a seperate list of tokens or initialize a new interpreter to create a "local environment" or something that only executes a part of your script. When creating these new ones make sure to add an ENDSCRIPT token (prebuilt token) to your new interpreter before running])
-///
-/// After this its almost the same, you register tokens in the lexer using [Lexer rules](https://wiki.tutla.net/tums/developer/lexer/rules) and [Custom Nodes](https://wiki.tutla.net/tums/developer/node/).
+/// You might also want your own [context](https://wiki.tutla.net/tums/developer/context).
 ///
 /// ## Methods
-///
-/// A `Tusan` language has the following methods:
 ///
 /// <!-- methods -->
 ///
 /// @tums.title Creating your own language using Tusan
-/// @tums.summary How to use Tusan/Tums for creating your own language
+/// @tums.summary A language of your own, with the Tusan defaults or from nothing
 public class Tusan {
     private final TusanLanguageRules lang = new TusanLanguageRules();
     private final List<Class<? extends Node>> nodes = new ArrayList<>();
@@ -202,14 +161,14 @@ public class Tusan {
     }
 
     // ---------------------------------------------------------------- nodes
-    /// Registers a [node](https://wiki.tutla.net/tums/developer/node/) with the language
+    /// Adds a [node](https://wiki.tutla.net/tums/developer/node/) to the ones `getNodes()` returns. This does not make it run, use `linkNodeToStatement` for that
     public void registerNode(Class<? extends Node> node){
         // TODO: Verify if node already exists
         // TODO: Nodes should be able to be linked to: 1) the main statement loop and its direct descendants (Effects/Structures) 2) Expressions/Terms/Factors
         nodes.add(node);
     }
 
-    /// Returns every registered node
+    /// Returns every node added with `registerNode`
     public List<Class<? extends Node>> getNodes(){
         return nodes;
     }

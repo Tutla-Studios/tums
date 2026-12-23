@@ -2,10 +2,15 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### copy
-/// ```copy [expression]```
+/// Copies text to your clipboard.
 ///
-/// - Copies text to your clipboard
+/// ```lua
+/// on middle_click
+///     copy "https://tutla.net"
+/// end
+/// ```
+///
+/// @tums.usage copy [text]
 public class Copy extends PlatformEffect {
     public Copy(TusanContext ctx) {
         super(ctx);

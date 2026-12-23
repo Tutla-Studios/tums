@@ -7,14 +7,54 @@ import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 
 import java.util.Map;
 
-/// - Variables are like boxes, they store things. You can read `set` in `effects` to see how to declare one.
-/// - Variables can also have *properties*. You can declare/call a property by saying `IDENTIFIER's IDENTIFIER`
-///   - The first identifier is the name of the variable to which property you are going to set and the second on is the name of the property
+/// A variable remembers a value under a name. Make one with `set`, and use it anywhere a value goes:
 ///
-/// - [variable name] is either a property (read the second point above) or a variable ( `IDENTIFIER` )
+/// ```lua
+/// set lives to 3
+/// print lives                 # 3.0
+/// set lives to lives - 1
+/// print lives                 # 2.0
+/// ```
+///
+/// - A name starts with a letter or `_`, and has only letters, digits and `_` after that. Capitals matter: `Lives` is another variable
+/// - Words the language uses itself cannot be names. `set title to "x"` is a `ReservedWord` error, as `title` is an effect, but `my_title` is fine. The [reserved words](https://wiki.tutla.net/tums/reference/words) are all in the reference
+/// - Using one that was never set is an `UndefinedVariable` error. Set it to `nothing` if it has no value yet
+/// - `it` and `this` hold the value of the last variable or property that was set
+///
+/// ## Properties
+///
+/// A variable can have properties of its own, written with `'s`:
+///
+/// ```lua
+/// set box to "wooden"
+/// set box's size to 5
+/// print box's size            # 5.0
+/// print box's color           # null
+/// ```
+///
+/// The variable has to be there before you give it one. A property that was never set is `nothing`.
+///
+/// What comes from the game has properties already, like `event_player's health`. `set` only changes what your script remembers of those. Use the `change` [effect](https://wiki.tutla.net/tums/scripting/basic/effects) to change them in the game. Their properties are on the pages of the [player](https://wiki.tutla.net/tums/scripting/types/player), [entity](https://wiki.tutla.net/tums/scripting/types/entity), [item](https://wiki.tutla.net/tums/scripting/types/item) and [block](https://wiki.tutla.net/tums/scripting/types/block).
+///
+/// ## Lists
+///
+/// A list is not copied when you put it in another variable: both are the same list, so a change through one is there in the other.
+///
+/// ```lua
+/// set names to ["Ann", "Bob"]
+/// set same to names
+/// set 1st item in same to "Amy"
+/// print names                 # [Amy, Bob]
+/// ```
+///
+/// ## Where a variable can be used
+///
+/// - Anywhere in its script after it was set, also when that was inside an `if` or a loop. Scripts do not see each other's variables
+/// - A [function](https://wiki.tutla.net/tums/scripting/basic/functions) can use and change the variables of its script. One it makes itself is gone when it ends
+/// - An [event](https://wiki.tutla.net/tums/scripting/events#variables-in-events) gets a copy of them every time, so what it changes is not there the next time
 ///
 /// @tums.title Variables
-/// @tums.summary How to use variables in tums
+/// @tums.summary Remembering values, their properties, and where they can be used
 public class Name extends Node {
     public String name;
     public Object value;

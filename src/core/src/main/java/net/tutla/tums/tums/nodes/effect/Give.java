@@ -3,12 +3,21 @@ package net.tutla.tums.tums.nodes.effect;
 import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### give
-/// ```give [item], [amount] to [player]```
+/// Gives a player an item.
 ///
-/// - Gives the player an item, by its name: `give ITEM_DIAMOND, 5 to event_player` or `give "diamond", 5 to event_player`
-/// - Also gives an item you made with `create`, or one like `event_item`, with its name, enchantments and all: `give sword to event_player`
-/// - The amount can be left out and is 1 then, or the `amount` you gave the item. What does not fit in their inventory is dropped
+/// - Takes the name of an item, one you made with `create`, or one like `event_item`, with its name, enchantments and all. A block made with `create` is given as its item
+/// - The amount is a whole number, up to 100 stacks. Left out it is 1, or the `amount` you gave the item you created
+/// - What does not fit in their inventory is dropped
+///
+/// ```lua
+/// on player_join
+///     give ITEM_DIAMOND, 5 to event_player
+///     give "bread" to event_player
+/// end
+/// ```
+///
+/// @tums.usage give [item] to [player]
+/// @tums.usage give [item], [number] to [player]
 public class Give extends PlatformEffect {
     public Give(TusanContext ctx) {
         super(ctx);

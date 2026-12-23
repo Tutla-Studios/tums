@@ -1,8 +1,8 @@
 ---
-title: "TumsItem"
-summary: "The TumsItem type documentation"
+title: "Item"
+summary: "What a script can read and change about an item"
 created: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-23"
 isdoc: true
 ---
 
@@ -12,15 +12,15 @@ An item, like `event_item` in an `item_use` event or a player's `held_item`. Her
 
 - `type` - What item it is, like `minecraft:diamond` or `ITEM_DIAMOND`
 - `amount` - How many there are, up to `max_amount`. `0` removes the item
-- `max_amount` - How many fit in one stack, up to 99
+- `max_amount` - How many fit in one stack, from 1 to 99. More than 1 only for an item that does not wear
 - `name` - The name an anvil gives, or `nothing`
-- `lore` - The lines of text under the name, as a list
-- `damage` - How worn it is. `0` is new
-- `max_damage` - How much `damage` it can take, or `0` if it does not wear
+- `lore` - The lines of text under the name, as a list of at most 256
+- `damage` - How worn it is, up to `max_damage`. `0` is new
+- `max_damage` - How much `damage` it can take, or `0` if it does not wear. Only for an item that does not stack
 - `unbreakable` - Whether it never wears
-- `glint` - Whether it shines as if enchanted: `true`, `false`, or `nothing` to leave it to its enchantments
+- `glint` - Whether it shines as if enchanted, or `nothing` to leave that to its enchantments
 - `enchantments` - All its enchantments with their levels as a TSON, like `{"minecraft:sharpness": 5}`
-- `ENCHANTMENT_...` - The level of an enchantment. Read below
+- `ENCHANTMENT_...` - The level of one enchantment, from 0 to 255, like `ENCHANTMENT_SHARPNESS`. `0` or `nothing` takes it away
 - `javaclass` - The Minecraft item stack itself, for addons working in Java *(read only)*
 
 Change one with the [change](/tums/scripting/basic/effects) effect, like `change event_player's held_item's amount to 5`. This changes the item where it is: in a hand, an inventory or on the ground. If it is not there anymore the script stops with an error. The `event_item` of `item_pickup` can only be read, as it may have joined other items in the inventory.

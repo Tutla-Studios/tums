@@ -7,18 +7,9 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-/// The names of things in the game can be written without quotes, as their kind and their name in capitals:
+/// The names of things in the game can be written without quotes, as their kind and their name in capitals: `ITEM_DIAMOND` is `"minecraft:diamond"`, `ENTITY_ZOMBIE` is `"minecraft:zombie"` and `EFFECT_SPEED` is `"minecraft:speed"`.
 ///
-/// - `ITEM_DIAMOND` is `"minecraft:diamond"`
-/// - `BLOCK_OAK_PLANKS` is `"minecraft:oak_planks"`
-/// - `ENTITY_ZOMBIE` is `"minecraft:zombie"`
-/// - `EFFECT_SPEED` is `"minecraft:speed"`, a potion effect
-/// - `ENCHANTMENT_SHARPNESS` is `"minecraft:sharpness"`
-/// - `ATTRIBUTE_MAX_HEALTH` is `"minecraft:max_health"`
-/// - `WORLD_THE_NETHER` is `"minecraft:the_nether"`
-/// - `GAMEMODE_CREATIVE` is `"creative"`
-///
-/// A misspelled one is an error. They are reserved, so no variable or function can have a name starting with one of these kinds in capitals. For things a mod or datapack added write the text: `"somemod:ruby"`.
+/// A misspelled one is an `UndefinedName` error. They are reserved, so no variable or function can have a name that starts with one of these kinds in capitals. For things a mod or a datapack added write the text: `"somemod:ruby"`.
 public final class GameConstants {
     private GameConstants() {}
 

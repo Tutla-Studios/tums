@@ -12,15 +12,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/// What a script has made: its variables, functions and event handlers. A function call has its own, with the script's as its `parent`, and an event run has a copy.
 public class InterpreterData {
+    /// The variables, by name
     public final HashMap<String, Variable> vars;
+    /// The functions, by name
     public final HashMap<String, FunctionRegistry> funcs;
+    /// Not used by Tums itself
     public final HashMap<String, Variable> local;
+    /// Not used by Tums itself
     public final List<Runnable> asyncTasks;
+    /// The handlers for each event, by its name in capitals
     public final HashMap<String, List<Interpreter>> events;
     /// The scope this one falls back on for variables it does not have: the script's, for a function call or an event run. `null` for a script itself
     public InterpreterData parent;
 
+    /// Creates the data to start a script with. Any argument can be `null`, for none
     public InterpreterData(HashMap<String, Variable> vars, HashMap<String, FunctionRegistry> funcs, HashMap<String, Variable> local, List<Runnable> asyncTasks) {
         this.vars = vars != null ? vars : new HashMap<>();
         this.funcs = funcs != null ? funcs : new HashMap<>();

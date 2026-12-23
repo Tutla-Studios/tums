@@ -8,15 +8,8 @@ import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.base.Statement;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 
-/// ## While Loop
-///
-/// ```lua
-/// while [condition] do
-/// ...
-/// end
-/// ```
-///
-/// It will execute the code below it if the condition is true infinitly until the condition becomes false
+/// @tums.structure while [condition] do\n    ...\nend
+/// @tums.does Runs as long as the condition is true
 public class While extends Node {
     public int currentPos;
     public int endPos;

@@ -5,7 +5,7 @@ import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.node.Node;
 
-/// `a and b`, also written `a && b`. Binds tighter than `or`, looser than `not`. Left to right.
+/// @tums.operator and, && :: true or false :: `true` if both are :: true and false :: false
 public class And extends Node {
     /// The result
     public Object value;

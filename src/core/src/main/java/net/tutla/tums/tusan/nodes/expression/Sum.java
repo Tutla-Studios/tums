@@ -8,7 +8,8 @@ import net.tutla.tums.tusan.node.Node;
 
 import java.util.List;
 
-/// `a + b` and `a - b`: numbers, or two strings joined with `+`. Left to right, so `10 - 2 - 3` is `5`.
+/// @tums.operator + :: numbers, or texts :: The sum, or the texts put together. One of the texts can be a player, an entity, an item or a block :: "a" + "b" :: ab
+/// @tums.operator - :: numbers :: The difference :: 5 - 3 :: 2.0
 public class Sum extends Node {
     /// The result
     public Object value;

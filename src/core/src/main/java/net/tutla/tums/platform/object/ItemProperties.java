@@ -17,8 +17,8 @@ import java.util.Map;
 ///
 /// `enchantments` has all of them at once, like `{ENCHANTMENT_SHARPNESS: 5, ENCHANTMENT_LOOTING: 3}`. Use it with text like `"somemod:soulbound"` for ones a mod or datapack added.
 ///
-/// @tums.title TumsItem
-/// @tums.summary The TumsItem type documentation
+/// @tums.title Item
+/// @tums.summary What a script can read and change about an item
 public interface ItemProperties extends HasProperties {
     @Override
     default void properties(Properties all) {
@@ -26,25 +26,29 @@ public interface ItemProperties extends HasProperties {
         all.id("type", this::getType, this::setType);
         /// How many there are, up to `max_amount`. `0` removes the item
         all.whole("amount", this::getAmount, to -> setAmount((int) Properties.between("amount", to, 0, getMaxAmount())));
-        /// How many fit in one stack, up to 99
+        /// How many fit in one stack, from 1 to 99. More than 1 only for an item that does not wear
         all.whole("max_amount", this::getMaxAmount, this::changeMaxAmount);
         /// The name an anvil gives, or `nothing`
         all.text("name", this::getCustomName, this::setCustomName);
-        /// The lines of text under the name, as a list
+        /// The lines of text under the name, as a list of at most 256
         all.texts("lore", this::getLore, this::setLore);
-        /// How worn it is. `0` is new
+        /// How worn it is, up to `max_damage`. `0` is new
         all.whole("damage", this::getDamage, this::changeDamage);
-        /// How much `damage` it can take, or `0` if it does not wear
+        /// How much `damage` it can take, or `0` if it does not wear. Only for an item that does not stack
         all.whole("max_damage", this::getMaxDamage, this::changeMaxDamage);
         /// Whether it never wears
         all.flag("unbreakable", this::isUnbreakable, this::setUnbreakable);
-        /// Whether it shines as if enchanted: `true`, `false`, or `nothing` to leave it to its enchantments
+        /// Whether it shines as if enchanted, or `nothing` to leave that to its enchantments
+        /// @tums.value true or false
         all.any("glint", this::getGlint, to -> setGlint(to == null ? null : (Boolean) Properties.flag("glint", to)));
         /// All its enchantments with their levels as a TSON, like `{"minecraft:sharpness": 5}`
+        /// @tums.value a TSON
         all.any("enchantments", this::getEnchantments, this::changeEnchantments);
-        /// The level of an enchantment. Read below
+        /// The level of one enchantment, from 0 to 255, like `ENCHANTMENT_SHARPNESS`. `0` or `nothing` takes it away
+        /// @tums.value a whole number
         all.family("ENCHANTMENT_", this::getEnchantments, (id, to) -> setEnchantment(id, level(id, to)));
         /// The Minecraft item stack itself, for addons working in Java
+        /// @tums.value a Java object
         all.readOnly("javaclass", this::getJavaObject);
     }
 

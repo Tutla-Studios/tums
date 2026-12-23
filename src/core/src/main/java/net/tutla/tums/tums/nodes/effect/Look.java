@@ -2,10 +2,20 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### look
-/// ```look [yaw], [pitch]```
+/// Turns your head.
 ///
-/// - Turns your head. Yaw 0 is south and 90 is west, pitch -90 is straight up and 90 straight down
+/// - The first number is the yaw: 0 is south, 90 is west, 180 is north and -90 is east
+/// - The second is the pitch, from -90 for straight up to 90 for straight down. Anything beyond that stops there
+///
+/// ```lua
+/// on key_press
+///     if event_key == "n" then
+///         look 180, 0
+///     end
+/// end
+/// ```
+///
+/// @tums.usage look [number], [number]
 public class Look extends PlatformEffect {
     public Look(TusanContext ctx) {
         super(ctx);

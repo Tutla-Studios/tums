@@ -1,8 +1,8 @@
 ---
-title: "TumsEntity"
-summary: "The TumsEntity type documentation"
+title: "Entity"
+summary: "What a script can read and change about an entity"
 created: "2026-05-23"
-updated: "2026-12-14"
+updated: "2026-12-23"
 isdoc: true
 ---
 
@@ -13,13 +13,13 @@ Any entity: an animal, a monster, an arrow, a dropped item. Here are all of its 
 - `name` - The name of the entity. Changing it is the same as changing `nametag`
 - `nametag` - The nametag name of the entity, or `nothing`
 - `nametag_visible` - Whether the nametag can be seen from afar, without looking at the entity
-- `uuid` - Entity's UUID *(read only)*
+- `uuid` - The entity's UUID. Prints as text, but is not text *(read only)*
 - `type` - What kind of entity it is, like `minecraft:pig` or `ENTITY_PIG` *(read only)*
 - `tags` - The tags the `/tag` command gives, as a list
 - `x` - The X coordinate of the entity
 - `y` - The Y coordinate of the entity
 - `z` - The Z coordinate of the entity
-- `yaw` - The yaw of the entity
+- `yaw` - Which way it looks: 0 is south, 90 is west, 180 is north and -90 is east
 - `pitch` - The pitch of the entity, from -90 (up) to 90 (down)
 - `world` - The world the entity is in, like `minecraft:overworld` or `WORLD_OVERWORLD`. Changing it moves the entity to the same coordinates there
 - `velocity_x` - How fast the entity moves along X, in blocks per tick
@@ -32,7 +32,7 @@ Any entity: an animal, a monster, an arrow, a dropped item. Here are all of its 
 - `armor` - The points of armor, up to 30
 - `attack_damage` - How much damage it does
 - `movement_speed` - How fast it walks. `0.1` for a player
-- `scale` - How big it is. `1` is normal, `2` twice as big
+- `scale` - How big it is. `1` is normal, `2` is twice as big
 - `burn_time` - How many seconds it keeps burning
 - `freeze_time` - How many seconds it has been freezing, as in powder snow. It is hurt from 7
 - `air` - How many seconds of air it has left. A player has 15
@@ -50,13 +50,13 @@ Any entity: an animal, a monster, an arrow, a dropped item. Here are all of its 
 - `leggings` - The item on its legs
 - `boots` - The item on its feet
 - `effects` - All its potion effects as a TSON, like `{"minecraft:speed": {level: 2, duration: 30, hidden: false}}`. The duration is in seconds, or `nothing` for one that does not end
-- `EFFECT_...` - The level of a potion effect. Read below
-- `ATTRIBUTE_...` - An attribute. Read below
+- `EFFECT_...` - The level of one potion effect, like `EFFECT_SPEED`, or `nothing` without it. Change it to a level from 0 to 255, or to a TSON with a `level`, a `duration` and `hidden`
+- `ATTRIBUTE_...` - One attribute, like `ATTRIBUTE_GRAVITY`
 - `javaclass` - The Minecraft entity itself, for addons working in Java *(read only)*
 
 Change one with the [change](/tums/scripting/basic/effects) effect, like `change event_entity's health to 10`. The ones marked *read only* cannot be changed.
 
-Health, attributes, effects and what is worn are only there on living things. On anything else they are `nothing`.
+Health, attributes, potion effects and what is held or worn are only there on living things. On anything else they are `nothing`, and changing them is an error.
 
 `event_entity == ENTITY_PIG` is true when the entity is a pig.
 

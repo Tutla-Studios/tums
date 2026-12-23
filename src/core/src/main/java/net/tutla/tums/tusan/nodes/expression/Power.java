@@ -5,8 +5,7 @@ import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.node.Node;
 
-/// A factor raised to a power: `2 ^ 3`, or `2 ** 3`. Binds tighter than `*` and `/`, and reads right to
-/// left like in maths, so `2 ^ 3 ^ 2` is `2 ^ 9`.
+/// @tums.operator ^, ** :: numbers :: The first to the power of the second. Goes right to left :: 2 ^ 3 :: 8.0
 public class Power extends Node {
     /// The result
     public Object value;

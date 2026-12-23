@@ -8,86 +8,58 @@ import net.tutla.tums.tusan.lexer.TokenType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
-/// Nodes execute your code. They run in a chain, the statement node calls (for example) the effect node, which called the print node which calls the expression node and so on.
+/// A node does the work of a piece of script. They work in a chain: the statement node looks at the first word of a line and runs the node for it, say the one of `print`, which runs an `Expression` for the value after it, and so on.
 ///
-/// To create a node, you need to extend the `Node` class and override the `create` method. An example:
+/// To make one, extend `Node`, give it a constructor that takes a `TusanContext`, and override `create()`:
 ///
 /// ```java
 /// import net.tutla.tums.tusan.TusanContext;
 /// import net.tutla.tums.tusan.node.Node;
-/// import net.tutla.tums.tusan.lexer.Token;
 /// import net.tutla.tums.tusan.nodes.expression.Expression;
 ///
 /// public class Print extends Node {
-///     public Print(TusanContext ctx){
+///     public Print(TusanContext ctx) {
 ///         super(ctx);
 ///     }
 ///
-///     public Print create(){
+///     @Override
+///     public Print create() {
 ///         System.out.println(new Expression(ctx).create().value);
 ///         return this;
 ///     }
 /// }
 /// ```
 ///
-/// This is a simple example of a node that prints the value of an expression. So using it would look like:
-/// ```lua
-/// print 5+5
-/// ```
+/// This is all there is to the `print` of Tums. As an expression can have brackets around it, `print 5 + 5` and `print("Hi world!")` both work.
 ///
-/// With how brackets work in Tums (check the source of Expression Node), you can also do this:
-/// ```lua
-/// print("Hi world!")
-/// ```
+/// [Parsing](https://wiki.tutla.net/tums/developer/node/parsing) explains how to read what comes after the word.
 ///
-/// To actually work on the functionality, read [Parsing](https://wiki.tutla.net/tums/developer/node/parsing)
+/// ## Linking a node
 ///
-/// ### Category Nodes
+/// A node only runs once it is linked to the token that starts its line:
 ///
-/// These are nodes that behave as categories, like all one for structures, one for effects, etc. This uses a `Token2NodeMap` to map tokens to nodes. To create a category node use:
 /// ```java
-/// import net.tutla.tums.tusan.TusanContext;
-/// import net.tutla.tums.tusan.node.Node;
-/// import net.tutla.tums.tusan.lexer.Token;
-/// import net.tutla.tums.tusan.nodes.expression.Expression;
-///
-/// public class EffectNode extends Node {
-///     public EffectNode(TusanContext ctx){
-///         super(ctx);
-///         NodeConfig conf = new NodeConfig();
-///         conf.addCategoryToken(MyTokenType.PRINT, Print.class); // Add for every token you want to map
-///         this.setNodeConfig(conf);
-///     }
-///
-///     public EffectNode create(){
-///         return this;
-///     }
-/// }
+/// tusan.registerLexerRule(new LexerRule(MyTokenType.PRINT, WordedPattern.makeOneWordPattern("print"))
+///         .setGroup(PrebuiltTusanTokenGroup.EFFECT));
+/// tusan.linkNodeToStatement(MyTokenType.PRINT, Print.class);
 /// ```
 ///
-/// !((important Category nodes are not yet supported in the Tusan)[This is currently only used in the internal code])
+/// `linkNodeToStatement` also takes a `TokenGroup`, for a node that handles every token of a group.
 ///
-/// ## Linking nodes
-/// You have a node, but when does it run?
+/// `registerNode` only adds a node to the list `getNodes()` returns. It does not make it run.
 ///
-/// To make the node run in the main statement loop, use `linkNodeToStatement(TokenType tokenType, Class<? extends Node> node)`
+/// ## How a node is run
 ///
-/// Example:
+/// A `NodeConfig`, set in the constructor with `setNodeConfig`, changes how a node is run:
+///
+/// - `setDontSendNextToken(true)` - `create()` starts on the word of the node itself, instead of on the token after it. Use it for an effect without arguments, like `swing`
+/// - `addCategoryToken(type, node)` - Makes it a category: instead of calling `create()` it runs the node that belongs to the current token. This is how the `Effect` node finds `print` and `set`
+/// - `setForceUseCustom(true)` - `run()` does not call `create()`, so override `run()` as well
+///
 /// ```java
-/// public class YourModInitializer implements ModInitializer {
-///
-/// 	@Override
-/// 	public void onInitialize() {
-///         TumsAPI.getGlobalTusan().registerLexerRule(
-///             new LexerRule(MyTokenType.PRINT,
-///                 WordedPattern.makeOneWordPattern("print")
-///             )
-///         );
-///
-///         TumsAPI.getGlobalTusan().registerNode(Print.class);
-///         TumsAPI.getGlobalTusan().linkNodeToStatement(MyTokenType.PRINT, Print.class);
-///         // category nodes don't have support to be linked YET
-/// 	}
+/// public Swing(TusanContext ctx) {
+///     super(ctx);
+///     setNodeConfig(new NodeConfig().setDontSendNextToken(true));
 /// }
 /// ```
 ///
@@ -95,8 +67,12 @@ import java.lang.reflect.InvocationTargetException;
 ///
 /// <!-- methods -->
 ///
+/// ## Fields
+///
+/// <!-- fields -->
+///
 /// @tums.title Node
-/// @tums.summary Node creation in Tums
+/// @tums.summary Making a node, and when it runs
 public class Node {
     /// The interpreter running this node
     public Interpreter interpreter;

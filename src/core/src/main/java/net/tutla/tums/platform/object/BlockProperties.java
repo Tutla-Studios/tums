@@ -13,30 +13,39 @@ import java.util.Map;
 ///
 /// In a `block_break` event these are the properties the block had. Changing its `type` puts a new block in its place.
 ///
-/// @tums.title TumsBlock
-/// @tums.summary The TumsBlock type documentation
+/// @tums.title Block
+/// @tums.summary What a script can read and change about a block
 public interface BlockProperties extends HasProperties {
     @Override
     default void properties(Properties all) {
         /// What block it is, like `minecraft:stone` or `BLOCK_STONE`. `BLOCK_AIR` removes it
         all.id("type", this::getType, this::setType);
         /// The block's own settings as a TSON, like `{"facing": "north", "open": false}` for a door. Change only the ones you name: `change event_block's state to {open: true}`
+        /// @tums.value a TSON
         all.any("state", this::state, this::changeState);
         /// The X coordinate of the block
+        /// @tums.value a number
         all.readOnly("x", this::getX);
         /// The Y coordinate of the block
+        /// @tums.value a number
         all.readOnly("y", this::getY);
         /// The Z coordinate of the block
+        /// @tums.value a number
         all.readOnly("z", this::getZ);
         /// The world the block is in, like `minecraft:overworld` or `WORLD_OVERWORLD`
+        /// @tums.value a name
         all.readOnly("world", this::getWorld);
         /// The biome the block is in, like `minecraft:plains`
+        /// @tums.value a name
         all.readOnly("biome", this::getBiome);
         /// How light it is there, from 0 to 15
+        /// @tums.value a number
         all.readOnly("light", this::getLight);
         /// The redstone power it gets, from 0 to 15
+        /// @tums.value a number
         all.readOnly("power", this::getPower);
         /// The Minecraft block itself, for addons working in Java: a `BlockState` on Fabric and NeoForge, a `Block` on Spigot/Paper
+        /// @tums.value a Java object
         all.readOnly("javaclass", this::getJavaObject);
     }
 

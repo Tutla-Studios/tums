@@ -2,28 +2,19 @@ package net.tutla.tums.tusan.lexer;
 
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 
-/// A lexer rule is connecting the user's code into a token that can be interpreted by the parser. Basically, it's your syntax.
+/// The lexer cuts a script into tokens before it runs. A rule tells it that a piece of text is a token of some type.
 ///
-/// To define a lexer rule, you need to create a new instance of `LexerRule` and pass it to the `registerLexerRule` function in the Tusan Language you are using.
-///
-/// Example:
 /// ```java
-/// public class YourModInitializer implements ModInitializer {
-///     private Tusan language;
-/// 	@Override
-/// 	public void onInitialize() {
-///         language.registerLexerRule(
-///             new LexerRule(MyTokenType.HELLO,
-///                 WordedPattern.makeOneWordPattern("hello")
-///             )
-///         );
-/// 	}
-/// }
+/// tusan.registerLexerRule(
+///     new LexerRule(MyTokenType.HELLO, WordedPattern.makeOneWordPattern("hello"))
+///         .setGroup(PrebuiltTusanTokenGroup.EFFECT)
+/// );
 /// ```
 ///
-/// ## Tokens
+/// ## The type
 ///
-/// In order to create a lexer rule you need to first define a token type. To create one, create an enum implementing `TokenType`. For example:
+/// Every rule makes tokens of one type. Types of your own go in an enum that implements `TokenType`:
+///
 /// ```java
 /// import net.tutla.tums.tusan.lexer.TokenType;
 ///
@@ -32,39 +23,31 @@ import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 /// }
 /// ```
 ///
-/// You can also optionally implement a group:
-/// ```java
-/// import net.tutla.tums.tusan.lexer.TokenGroup;
+/// The types Tusan has itself are in `PrebuiltTusanTokenType`, and those of Tums in `TumsTokenType`.
 ///
-/// public enum MyTokenGroup implements TokenGroup {
-///     KEYWORD,
-///     FUNCTION,
-///     OPERATOR
-/// }
-/// ```
+/// ## The pattern
 ///
-/// ## Creating the rule
+/// The pattern is a regular expression, like `"\\bhello\\b"`. [Patterns](https://wiki.tutla.net/tums/developer/lexer/patterns) has some for common cases. It must not have named groups that are already used: `G` with a number, `COMMENT`, `IDENTIFIER` and `WHITESPACE`.
 ///
-/// Once you have the token type and optionally a group, intialize it:
-/// ```java
-/// language.registerLexerRule(
-///     new LexerRule(
-///         MyTokenType.HELLO,
-///         WordedPattern.makeOneWordPattern("hello")
-///     )
-/// );
-/// ```
+/// Rules are tried in the order they were registered, and the first that matches wins. So a rule that is registered before Tums starts goes before the ones Tums adds, but after the Tusan defaults like `if` and `print`.
 ///
-/// The `TokenGroup` can be added by using `.setGroup()`.
+/// ## The group
 ///
-/// In the place of `WordedPattern.makeOneWordPattern("hello")` you can use any regex pattern, to learn more about it read [Patterns](https://wiki.tutla.net/tums/developer/lexer/patterns). For example `"\\bhello\\b"`.
+/// With `setGroup` a token is in a group, which matters for two things:
+///
+/// - `linkNodeToStatement` can link a node to a whole group
+/// - It tells what the word is in errors. Give the word an effect starts with `PrebuiltTusanTokenGroup.EFFECT`, and the other words of your effects `PrebuiltTusanTokenGroup.KEYWORD`
+///
+/// Without one the group is `NONE`. You can have groups of your own too, in an enum that implements `TokenGroup`.
+///
+/// A word with a rule is reserved in every script: it cannot be the name of a variable or function anymore. So pick words that are not likely to be used as names.
 ///
 /// ## Methods
 ///
 /// <!-- methods -->
 ///
 /// @tums.title Lexer Rules
-/// @tums.summary How to create lexer rules in Tums
+/// @tums.summary Teaching the lexer new words
 public class LexerRule {
     /// The token type this rule makes
     public final TokenType type;

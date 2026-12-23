@@ -8,21 +8,27 @@ import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 
 /// ```lua
-/// if [condition] then
-/// ...
-/// elseif [conditon] then
-/// ...
+/// set health to 5
+///
+/// if health > 15 then
+///     print "Healthy"
+/// elseif health > 5 then
+///     print "Hurt"
 /// else
-/// ...
+///     print "Almost dead"
 /// end
 /// ```
 ///
-/// - The Statement checks if the [condition](https://wiki.tutla.net/tums/scripting/basic/expressions) is true, if it is  it will then execute the code after then, if it is false then the Interpreter skips it and goes to `elseif`, `else` or `end`.
-/// - Else & Elseif are not necessary, they are fall backs to the if statement. If the if statement is false it will then skip and execute all the elseif statements ( there can be infinite elseif statements ) until one is right or it could reach an else if an elseif is not present and it will execute it.
-/// - `end` Closes the structure
+/// - The [condition](https://wiki.tutla.net/tums/scripting/basic/expressions#conditions) after `if` has to be `true` or `false`. Anything else, like a number, is a `TypeError`
+/// - If it is true, the lines up to the next `elseif`, `else` or `end` run, and the rest is skipped
+/// - If not, each `elseif` is tried in order. There can be as many as you like, or none
+/// - If none of them were true, the lines after `else` run. It can be left out
+/// - `end` closes the whole thing, just once
 ///
 /// @tums.title If Statements
-/// @tums.summary How to use if statements in tums
+/// @tums.summary Running lines only when something is true
+/// @tums.structure if [condition] then\n    ...\nelseif [condition] then\n    ...\nelse\n    ...\nend
+/// @tums.does Runs the lines after the first condition that is true, or the ones after `else`. `elseif` and `else` can be left out
 public class If extends Node {
     public Expression condition;
     public Boolean end = false;

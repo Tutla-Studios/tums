@@ -2,10 +2,15 @@ package net.tutla.tums.tums.nodes.effect;
 
 import net.tutla.tums.tusan.TusanContext;
 
-/// ### play_sound
-/// ```play_sound [sound]```
+/// Plays a sound only you hear, by its id. A sound from a resource pack works too.
 ///
-/// - Plays a sound only you hear, by its id: `play_sound "entity.pig.ambient"`
+/// ```lua
+/// on attack
+///     play_sound "entity.pig.ambient"
+/// end
+/// ```
+///
+/// @tums.usage play_sound [text]
 public class PlaySound extends PlatformEffect {
     public PlaySound(TusanContext ctx) {
         super(ctx);

@@ -1,78 +1,88 @@
 package net.tutla.tums.tums;
 
-/// !((warning This Page is still under development!)[Most documentation is incomplete or outdated])
+/// An event is something that happens in the game. With `on` your script does something every time it does:
 ///
-/// To react to an event use the `on` structure with the desired event to detect.
-///
-/// ### Example
-///
-/// ```lua
-/// on [event]
-///     ...
-/// end
-/// ```
-///
-/// Example:
 /// ```lua
 /// on left_click
 ///     print "you clicked!"
 /// end
 /// ```
 ///
-/// This will print "you clicked!" every time you left click.
+/// The name can be written in lower case or in capitals. One script can have as many as it likes, also of the same event.
 ///
-/// ### Event Variables
+/// ## Variables in events
 ///
-/// Some events have variables associated with them. These can be accessed using `event_*`. For example in an `attack` event you can access the `event_entity` to get the entity or if it was a player you can access `event_player`.
+/// Most events tell more about what happened, in variables that start with `event_`. In `player_join` there is an `event_player`, and in `attack` there is the `event_entity` that was hit:
 ///
-/// Example:
 /// ```lua
 /// on attack
 ///     if event_player's health <= 5 then
 ///         print "You are low!"
-///     else
-///         print "You are not low!"
 ///     end
+///     print "You hit " + event_entity
 /// end
 /// ```
 ///
-/// This will print "You are low!" if the player's health is less than or equal to 2.5 hearts
+/// What you can do with a player, an entity, an item and a block is on the pages about [types](https://wiki.tutla.net/tums/scripting/types/player).
 ///
-/// ### Event Types
+/// An event can use the variables and functions of its script, but it gets a copy of the variables every time. What it changes is gone when it ends:
 ///
-/// Events marked *Fabric and NeoForge* are about your own mouse and keyboard. The ones from `server_start` on happen on the server, so they work on Spigot/Paper, on a modded server and in your own singleplayer world, but not while you are playing on someone else's server.
+/// ```lua
+/// set joins to 0
+/// on player_join
+///     set joins to joins + 1
+///     print joins             # always 1.0
+/// end
+/// ```
 ///
-/// Events are told to scripts after they happen, so a script cannot cancel one.
+/// What you made with `create` is the exception: there is only one of it, which all events share.
 ///
-/// <!-- events -->
+/// ## When they run
+///
+/// - Events start once every script has loaded. One that happens earlier waits for that
+/// - Every event runs on its own, next to the scripts, other events and the game. A `wait` in one does not hold up anything else
+/// - A script hears about an event after it happened, so it cannot stop it
+/// - An `on` inside of another `on` does nothing
+///
+/// ## Client events
+///
+/// These are about you, and run on the client. *Fabric and NeoForge.* The ones that are there on Spigot/Paper too are about any player, and run on the server.
+///
+/// <!-- table events-client -->
+///
+/// ## Server events
+///
+/// These work on every loader: on a server, and in your own singleplayer world. Not while you play on someone else's server. They always run on the server, so [effects](https://wiki.tutla.net/tums/scripting/basic/effects#client-and-server) like `send` work the way they do there.
+///
+/// <!-- table events-server -->
 ///
 /// @tums.title Events
-/// @tums.summary How to react to events in tums
+/// @tums.summary Doing something when something happens in the game
 public enum EventType {
     // client side
-    /// When a key is pressed, in menus too. Held-down repeats don't count. *Fabric and NeoForge.*
+    /// When you press a key, in menus too. Holding it down counts once.
     /// - `event_key` - The key, like `a`, `space` or `left.shift`
     KEY_PRESS,
-    /// On every left click. Including menus, holding down the button, etc. On Spigot/Paper: when a player left clicks the air or a block.
+    /// When you press the left mouse button, in menus too. On Spigot/Paper: when a player left clicks the air or a block.
     /// - `event_player` - *Spigot/Paper only:* the [player](https://wiki.tutla.net/tums/scripting/types/player) who clicked
     LEFT_CLICK,
-    /// When left mouse button is released. Including menus and anywhere else within the window. *Fabric and NeoForge.*
+    /// When you let go of the left mouse button, in menus too.
     LEFT_RELEASE,
-    /// On every right click. Including menus, holding down the button, etc. On Spigot/Paper: when a player right clicks the air or a block.
+    /// When you press the right mouse button, in menus too. On Spigot/Paper: when a player right clicks the air or a block.
     /// - `event_player` - *Spigot/Paper only:* the [player](https://wiki.tutla.net/tums/scripting/types/player) who clicked
     RIGHT_CLICK,
-    /// When right mouse button is released. Including menus and anywhere else within the window. *Fabric and NeoForge.*
+    /// When you let go of the right mouse button, in menus too.
     RIGHT_RELEASE,
-    /// On every middle click. *Fabric and NeoForge.*
+    /// When you press the middle mouse button, in menus too.
     MIDDLE_CLICK,
-    /// When the middle mouse button is released. *Fabric and NeoForge.*
+    /// When you let go of the middle mouse button, in menus too.
     MIDDLE_RELEASE,
-    /// When scrolling up. *Fabric and NeoForge.*
+    /// When you scroll up, in menus too.
     SCROLL_UP,
-    /// When scrolling down. *Fabric and NeoForge.*
+    /// When you scroll down, in menus too.
     SCROLL_DOWN,
 
-    /// When you attack. Includes both players and mobs. On Spigot/Paper: when any player attacks.
+    /// When you attack a player, a mob or another entity. On Spigot/Paper: when any player hurts one by hand.
     /// - `event_player` - You, the [player](https://wiki.tutla.net/tums/scripting/types/player) (on Spigot/Paper, the player attacking)
     /// - `event_entity` - The [entity](https://wiki.tutla.net/tums/scripting/types/entity) that was attacked
     ATTACK,

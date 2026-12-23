@@ -4,12 +4,20 @@ import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.node.Node;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 
-/// ### wait
-/// ```wait [expression]```
+/// Pauses the script for some time.
 ///
-/// - Expression must be a number
-/// - Waits [expression] seconds, decimals too: `wait 0.5`
-/// - Only this script, or this run of an event, waits: the game and every other event keep running. While the scripts load, a wait holds up the scripts after it
+/// - The time is in seconds, and decimals work: `wait 0.5`. With a unit it can be anything: `wait 2 minutes`
+/// - Only this script, or this run of an event, waits. The game and every other event keep going
+/// - Outside of an event it holds up the scripts that load after this one, and no event runs until every script has loaded
+///
+/// ```lua
+/// on player_join
+///     wait 3 seconds
+///     send "Welcome!" to event_player
+/// end
+/// ```
+///
+/// @tums.usage wait [time]
 public class Wait extends Node {
     public Wait(TusanContext ctx){
         super(ctx);

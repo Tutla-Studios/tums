@@ -7,17 +7,9 @@ import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 
 import java.util.Arrays;
 
-/// ## Term
-///
-/// A Term could be a [factor] or a `[factor] (*|/|%) [factor]`:
-///
-/// - [factor] (Look at the previous heading, everything under there comes here even expressions because of parenthesis)
-/// - [factor] * [factor]: Multiplication
-/// - [factor] / [factor]: Division
-/// - [factor] % [factor]: Remainder
-/// - [factor] ^ [factor] or [factor] ** [factor]: Power, worked out before `*`, `/` and `%`
-///
-/// Operators of the same kind are worked out left to right, so `8 / 2 / 2` is `2`. Powers are the exception and go right to left, like in maths: `2 ^ 3 ^ 2` is `2 ^ 9`. A minus in front applies to the whole power, so `-2 ^ 2` is `-4`.
+/// @tums.operator * :: numbers, or a text and a number :: The product, or the text repeated :: "ab" * 2 :: abab
+/// @tums.operator / :: numbers :: The quotient. Dividing by 0 is a `ZeroDivisionError` :: 3 / 2 :: 1.5
+/// @tums.operator % :: numbers :: The remainder :: 7 % 3 :: 1.0
 public class Term extends Node {
     public Object value;
     public Term(TusanContext ctx){

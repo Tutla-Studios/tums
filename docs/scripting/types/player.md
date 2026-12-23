@@ -1,8 +1,8 @@
 ---
-title: "TumsPlayer"
-summary: "The TumsPlayer type documentation"
+title: "Player"
+summary: "What a script can read and change about a player"
 created: "2026-05-23"
-updated: "2026-12-14"
+updated: "2026-12-23"
 isdoc: true
 ---
 
