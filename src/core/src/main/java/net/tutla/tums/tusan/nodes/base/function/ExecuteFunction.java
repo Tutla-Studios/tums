@@ -30,6 +30,8 @@ public class ExecuteFunction extends Node {
         interpreter.tokenManager.expectTokenType(PrebuiltTusanTokenType.LEFT_PAR);
 
         Interpreter functionInterpreter = originalFunction.interpreter.clone();
+        // a function runs where it is called: a client script's one can be called from an event on the server
+        functionInterpreter.setCompileEnvironment(interpreter.getCompileEnvironment());
         // the scope of this run of the script (the script itself, or an event's copy of it)
         functionInterpreter.data = interpreter.data.root().child();
 

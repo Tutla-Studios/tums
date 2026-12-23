@@ -1,0 +1,5 @@
+# paper
+# expect error
+print "[T] create_custom_on_paper start"
+create custom item "test_ruby" as ruby
+print "wrong: paper has no custom items"

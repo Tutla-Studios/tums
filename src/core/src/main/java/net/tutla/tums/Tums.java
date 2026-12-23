@@ -1,6 +1,7 @@
 package net.tutla.tums;
 
 import net.tutla.tums.platform.ClientActions;
+import net.tutla.tums.platform.CustomContent;
 import net.tutla.tums.platform.GameNames;
 import net.tutla.tums.platform.ServerActions;
 import net.tutla.tums.tums.EventType;
@@ -31,6 +32,7 @@ public final class Tums {
     private static volatile ServerActions serverActions;
     private static volatile ClientActions clientActions;
     private static volatile GameNames gameNames;
+    private static volatile CustomContent customContent;
 
     private Tums() {}
 
@@ -90,6 +92,15 @@ public final class Tums {
 
     public static void setGameNames(GameNames names) {
         gameNames = names;
+    }
+
+    /** What scripts added with create custom, or {@code null} where they cannot */
+    public static CustomContent getCustomContent() {
+        return customContent;
+    }
+
+    public static void setCustomContent(CustomContent content) {
+        customContent = content;
     }
 
     public static Path getTumsDir() {

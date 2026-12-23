@@ -1,0 +1,5 @@
+# expect error
+print "[T] create_wrong_property start"
+create item ITEM_DIAMOND as gem
+change gem's nmae to "x"
+print "wrong: changed a property that is not there"

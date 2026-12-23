@@ -1,5 +1,6 @@
 package net.tutla.tums.paper;
 
+import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.ItemProperties;
 import net.tutla.tums.platform.object.TumsObject;
 import org.bukkit.Material;
@@ -68,12 +69,33 @@ public class PaperItem extends TumsObject implements ItemProperties {
         });
     }
 
-    /** @param item another item, the id of one, or null for none. Null if there is none */
+    /** @param item another item, one made with create, the id of one, or null for none. Null if there is none */
     static ItemStack stackOf(Object item) {
+        if (item instanceof Blueprint blueprint) return stackOf(blueprint);
         if (item == null) return null;
         if (item instanceof PaperItem other) return other.stack.clone();
         if (item instanceof String id) return typeOf(id).isAir() ? null : new ItemStack(typeOf(id));
         throw new IllegalArgumentException("This needs an item or the name of one, not " + item);
+    }
+
+    // a block is given as its item, which has no state
+    private static ItemStack stackOf(Blueprint blueprint) {
+        if (blueprint.kind == Blueprint.Kind.ENTITY) throw new IllegalArgumentException("This needs an item, and " + blueprint.name + " is an entity");
+        ItemStack[] made = {stackOf(blueprint.id())};
+        if (blueprint.kind == Blueprint.Kind.ITEM && made[0] != null) {
+            blueprint.applyTo(new PaperItem("item", made[0], new Slot() {
+                @Override
+                public ItemStack get() {
+                    return made[0];
+                }
+
+                @Override
+                public void set(ItemStack stack) {
+                    made[0] = stack;
+                }
+            }));
+        }
+        return made[0];
     }
 
     private static Material typeOf(String id) {

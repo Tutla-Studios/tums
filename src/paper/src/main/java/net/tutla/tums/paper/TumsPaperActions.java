@@ -4,14 +4,19 @@ import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.tutla.tums.platform.GameThread;
 import net.tutla.tums.platform.ServerActions;
+import net.tutla.tums.platform.Walk;
+import net.tutla.tums.platform.object.Blueprint;
+import net.tutla.tums.platform.object.EntityWalker;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.Registry;
+import org.bukkit.World;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -66,11 +71,6 @@ final class TumsPaperActions implements ServerActions {
     }
 
     @Override
-    public void broadcast(String text) {
-        run(() -> Bukkit.broadcastMessage(text));
-    }
-
-    @Override
     public void title(Object player, String title, String subtitle) {
         run(() -> player(player).sendTitle(title, subtitle, 10, 70, 20)); // the game's own timings
     }
@@ -90,21 +90,69 @@ final class TumsPaperActions implements ServerActions {
     }
 
     @Override
-    public void give(Object player, String item, int amount) {
+    public void give(Object player, Object item, Integer amount) {
         run(() -> {
             Player to = player(player);
-            Material type = Material.matchMaterial(item);
-            if (type == null || !type.isItem() || type.isAir()) throw new IllegalArgumentException("There is no item called " + item);
-            int stack = type.getMaxStackSize();
-            if (amount < 1 || amount > stack * 100) {
-                throw new IllegalArgumentException("You can give 1 to " + stack * 100 + " of " + item + ", not " + amount);
+            ItemStack stack = PaperItem.stackOf(item);
+            if (PaperItem.isEmpty(stack)) throw new IllegalArgumentException("You cannot give " + item);
+            int count = amount != null ? amount : item instanceof Blueprint ? stack.getAmount() : 1;
+            int max = stack.getMaxStackSize();
+            if (count < 1 || count > max * 100) {
+                throw new IllegalArgumentException("You can give 1 to " + max * 100 + " of " + item + ", not " + count);
             }
-            for (int left = amount; left > 0; left -= stack) {
-                for (ItemStack rest : to.getInventory().addItem(new ItemStack(type, Math.min(left, stack))).values()) {
+            for (int left = count; left > 0; left -= max) {
+                ItemStack part = stack.clone();
+                part.setAmount(Math.min(left, max));
+                for (ItemStack rest : to.getInventory().addItem(part).values()) {
                     to.getWorld().dropItem(to.getLocation(), rest);
                 }
             }
         });
+    }
+
+    private static World world(String id) {
+        if (id == null) return Bukkit.getWorlds().getFirst();
+        return Bukkit.getWorlds().stream().filter(world -> world.getKey().toString().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("There is no world called " + id));
+    }
+
+    @Override
+    public void place(Blueprint block, String world, int x, int y, int z) {
+        run(() -> {
+            World in = world(world);
+            if (y < in.getMinHeight() || y >= in.getMaxHeight()) {
+                throw new IllegalArgumentException(x + ", " + y + ", " + z + " is outside of the world");
+            }
+            in.getBlockAt(x, y, z).setBlockData(PaperBlock.dataOf(block));
+        });
+    }
+
+    @Override
+    public void spawn(Blueprint blueprint, String world, double x, double y, double z) {
+        run(() -> {
+            Location at = new Location(world(world), x, y, z);
+            if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+                throw new IllegalArgumentException("Nothing can spawn at " + at.getBlockX() + ", " + at.getBlockY() + ", "
+                        + at.getBlockZ() + ", as it is not loaded: no player is near");
+            }
+            EntityType type = PaperEntity.find(Registry.ENTITY_TYPE, blueprint.id());
+            if (type == null) throw new IllegalArgumentException("There is no entity called " + blueprint.id());
+            if (!type.isSpawnable()) throw new IllegalArgumentException(blueprint.id() + " cannot be spawned");
+            Entity entity = at.getWorld().spawnEntity(at, type);
+            try {
+                blueprint.applyTo(PaperEntity.of("entity", entity));
+            } catch (RuntimeException e) {
+                entity.remove();
+                throw e;
+            }
+        });
+    }
+
+    @Override
+    public Walk.Walker walk(Object entity, Walk.Direction direction) {
+        Walk.Walker[] walker = {null};
+        run(() -> walker[0] = new EntityWalker(this, PaperEntity.of("entity", entity(entity)), direction));
+        return walker[0];
     }
 
     @Override

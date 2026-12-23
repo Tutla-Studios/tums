@@ -3,7 +3,10 @@ package net.tutla.tums.tums.nodes.effect;
 import net.tutla.tums.Tums;
 import net.tutla.tums.platform.ClientActions;
 import net.tutla.tums.platform.ServerActions;
+import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.TumsObject;
+import net.tutla.tums.tums.TumsTokenType;
+import net.tutla.tums.tusan.MinecraftEnvironment;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.Variable;
 import net.tutla.tums.tusan.lexer.Token;
@@ -90,7 +93,44 @@ abstract class PlatformEffect extends Node {
         return true;
     }
 
+    /** Moves past a word of the effect that has to come next, to the argument after it */
+    void expect(TumsTokenType word) {
+        interpreter.tokenManager.expectTokenType(word);
+        interpreter.tokenManager.nextToken();
+    }
+
+    /** Something made with create, or the name of one */
+    Blueprint blueprint(Blueprint.Kind kind) {
+        Object value = value();
+        if (value instanceof Blueprint made) {
+            if (made.kind != kind) interpreter.error("TypeError", made.name + " is " + made.kind.text + ", not " + kind.text, null);
+            return made;
+        }
+        if (!(value instanceof String)) {
+            interpreter.error("TypeError", token.value + " needs " + kind.text + " made with create, or the name of one", null);
+        }
+        return new Blueprint(kind.text, kind, TumsObject.fullId((String) value));
+    }
+
+    /** @param world null for the overworld */
+    record Position(double x, double y, double z, String world) {}
+
+    Position position() {
+        expect(TumsTokenType.AT);
+        double x = number();
+        expectComma();
+        double y = number();
+        expectComma();
+        double z = number();
+        return new Position(x, y, z, acceptComma() ? TumsObject.fullId(text()) : null);
+    }
+
     // ---------------------------------------------------------------- running
+
+    /** Whether this runs on the client. An event of the server runs there, also in singleplayer */
+    boolean isClient() {
+        return interpreter.getCompileEnvironment() == MinecraftEnvironment.CLIENT;
+    }
 
     void onServer(Consumer<ServerActions> effect) {
         ServerActions server = Tums.getServerActions();
@@ -111,7 +151,7 @@ abstract class PlatformEffect extends Node {
         run(() -> effect.accept(client));
     }
 
-    private void run(Runnable effect) {
+    void run(Runnable effect) {
         try {
             effect.run();
         } catch (IllegalArgumentException | IllegalStateException e) {

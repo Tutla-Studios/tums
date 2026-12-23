@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.tutla.tums.platform.object.BlockProperties;
+import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.TumsObject;
 
 import java.util.LinkedHashMap;
@@ -53,10 +54,19 @@ public abstract class TumsBlock extends TumsObject implements BlockProperties {
 
     @Override
     public void setType(String id) {
+        place(defaultState(id));
+    }
+
+    private static BlockState defaultState(String id) {
         Identifier name = Identifier.tryParse(id);
         Block block = name == null ? null : BuiltInRegistries.BLOCK.getOptional(name).orElse(null);
         if (block == null) throw new IllegalArgumentException("There is no block called " + id);
-        place(block.defaultBlockState());
+        return block.defaultBlockState();
+    }
+
+    /** What a block made with create looks like in the world */
+    public static BlockState stateOf(Blueprint blueprint) {
+        return with(defaultState(blueprint.id()), BlockProperties.settings(blueprint.changed("state", null)));
     }
 
     @Override
@@ -72,14 +82,18 @@ public abstract class TumsBlock extends TumsObject implements BlockProperties {
 
     @Override
     public void setState(Map<String, String> changes) {
+        place(with(state, changes));
+    }
+
+    private static BlockState with(BlockState state, Map<String, String> changes) {
         BlockState next = state;
         for (Map.Entry<String, String> change : changes.entrySet()) {
             Property<?> property = state.getProperties().stream()
                     .filter(it -> it.getName().equals(change.getKey())).findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException(getType() + " has no state called " + change.getKey()));
+                    .orElseThrow(() -> new IllegalArgumentException(BuiltInRegistries.BLOCK.getKey(state.getBlock()) + " has no state called " + change.getKey()));
             next = with(next, property, change.getValue());
         }
-        place(next);
+        return next;
     }
 
     private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {

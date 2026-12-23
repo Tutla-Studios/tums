@@ -26,6 +26,7 @@ public class Name extends Node {
     }
 
     public Name create() { // fuck ass logic made me take 1 hour to understand
+        Words.checkName(interpreter, token, "used as a variable");
         name = token.value;
         // the scope that already has this variable, so set updates it there; a new one goes in this scope
         Map<String, Variable> scope = interpreter.data.scopeOf(name);

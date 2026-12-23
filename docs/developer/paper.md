@@ -2,7 +2,7 @@
 title: "Spigot / Paper"
 summary: "Using Tums from a Spigot or Paper plugin"
 created: "2026-11-09"
-updated: "2026-11-09"
+updated: "2026-12-23"
 isdoc: true
 ---
 
@@ -15,7 +15,7 @@ Tums also ships as a Spigot/Paper plugin, so other plugins can add syntax to it 
 1. Add the Tums jar as a `compileOnly` dependency in `build.gradle`, and put the same jar in your server's `plugins` folder.
 ```cpp
 dependencies {
-    compileOnly files("libs/tums-1.0.1-26.4.1.jar")
+    compileOnly files("libs/tums-1.1.0-26.4.1.jar")
 }
 ```
 2. Depend on it in your `plugin.yml`, so Tums is loaded before your plugin:

@@ -1,14 +1,17 @@
 package net.tutla.tums.neoforge;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -22,7 +25,9 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.tutla.tums.common.TumsCommon;
+import net.tutla.tums.common.TumsCustomContent;
 import net.tutla.tums.common.TumsEvents;
 import net.tutla.tums.tusan.MinecraftEnvironment;
 
@@ -30,10 +35,11 @@ import java.util.function.Consumer;
 
 @Mod(TumsCommon.MOD_ID)
 public class TumsNeoForge {
-    public TumsNeoForge() {
+    public TumsNeoForge(IEventBus modBus) {
         boolean client = FMLEnvironment.getDist().isClient();
         TumsCommon.init(FMLPaths.GAMEDIR.get(), client ? MinecraftEnvironment.CLIENT : MinecraftEnvironment.SERVER,
                 new NeoForgeObjects());
+        registerCustomContent(modBus, TumsCommon.customContent());
 
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> TumsEvents.serverStarted(event.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> TumsEvents.serverStopped());
@@ -46,8 +52,17 @@ public class TumsNeoForge {
         });
 
         if (client) {
-            TumsNeoForgeClient.register(); // its own class, so a dedicated server never loads client classes
+            TumsNeoForgeClient.register(modBus); // its own class, so a dedicated server never loads client classes
         }
+    }
+
+    private static void registerCustomContent(IEventBus modBus, TumsCustomContent custom) {
+        modBus.addListener((RegisterEvent event) -> {
+            event.register(Registries.BLOCK, helper -> custom.registerBlocks(helper::register));
+            event.register(Registries.ITEM, helper -> custom.registerItems(helper::register));
+            event.register(Registries.ENTITY_TYPE, helper -> custom.registerEntities(helper::register));
+        });
+        modBus.addListener((EntityAttributeCreationEvent event) -> custom.registerAttributes(event::put));
     }
 
     // Last in line, so whatever another mod cancels is not seen here. The rest are fired from PlayerTracker

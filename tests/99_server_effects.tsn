@@ -19,7 +19,7 @@ on entity_death
     print "[T] server_effects died: " + event_entity's type + " by " + event_cause
     print event_attacker
 end
-broadcast "server_effects broadcast"
+run_command "say server_effects command"
 run_command "/forceload add 0 0"
 run_command "weather clear"
 wait 1

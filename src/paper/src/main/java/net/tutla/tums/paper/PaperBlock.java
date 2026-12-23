@@ -1,6 +1,7 @@
 package net.tutla.tums.paper;
 
 import net.tutla.tums.platform.object.BlockProperties;
+import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.TumsObject;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -43,14 +44,27 @@ public class PaperBlock extends TumsObject implements BlockProperties {
 
     @Override
     public void setType(String id) {
+        place(defaultData(id));
+    }
+
+    private static BlockData defaultData(String id) {
         Material type = Material.matchMaterial(id);
         if (type == null || !type.isBlock()) throw new IllegalArgumentException("There is no block called " + id);
-        place(type.createBlockData());
+        return type.createBlockData();
+    }
+
+    /** What a block made with create looks like in the world */
+    static BlockData dataOf(Blueprint blueprint) {
+        return with(defaultData(blueprint.id()), BlockProperties.settings(blueprint.changed("state", null)));
     }
 
     // Bukkit has a class for each kind of block, but writes them all like minecraft:oak_door[facing=north,open=false]
     @Override
     public Map<String, String> getState() {
+        return settingsOf(data);
+    }
+
+    private static Map<String, String> settingsOf(BlockData data) {
         Map<String, String> all = new LinkedHashMap<>();
         String text = data.getAsString();
         int start = text.indexOf('[');
@@ -64,20 +78,25 @@ public class PaperBlock extends TumsObject implements BlockProperties {
 
     @Override
     public void setState(Map<String, String> changes) {
-        Map<String, String> all = getState();
+        place(with(data, changes));
+    }
+
+    private static BlockData with(BlockData data, Map<String, String> changes) {
+        String type = data.getMaterial().getKey().toString();
+        Map<String, String> all = settingsOf(data);
         changes.forEach((name, value) -> {
-            if (!all.containsKey(name)) throw new IllegalArgumentException(getType() + " has no state called " + name);
+            if (!all.containsKey(name)) throw new IllegalArgumentException(type + " has no state called " + name);
             try {
-                Bukkit.createBlockData(getType() + "[" + name + "=" + value + "]");
+                Bukkit.createBlockData(type + "[" + name + "=" + value + "]");
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(name + " cannot be " + value);
             }
             all.put(name, value);
         });
-        if (all.isEmpty()) return;
+        if (all.isEmpty()) return data;
         StringBuilder text = new StringBuilder();
         all.forEach((name, value) -> text.append(text.isEmpty() ? "" : ",").append(name).append('=').append(value));
-        place(Bukkit.createBlockData(getType() + "[" + text + "]"));
+        return Bukkit.createBlockData(type + "[" + text + "]");
     }
 
     @Override

@@ -1,0 +1,4 @@
+# expect error
+print "[T] move_without_distance start"
+move "Steve" forward
+print "wrong: moved without knowing how far"

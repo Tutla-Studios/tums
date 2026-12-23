@@ -1,0 +1,4 @@
+# expect error
+print "[T] keyword_as_value start"
+print 1 + forward
+print "wrong: forward was a value"

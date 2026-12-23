@@ -6,10 +6,15 @@ public enum TumsTokenType implements TokenType {
     WAIT,
     HELLO,
 
+    // effects for both
+    SEND,
+    MOVE,
+    CREATE,
+
     // server effects
     CHANGE,
-    SEND,
-    BROADCAST,
+    PLACE,
+    SPAWN,
     TITLE,
     ACTIONBAR,
     TELEPORT,
@@ -22,7 +27,6 @@ public enum TumsTokenType implements TokenType {
     RUN_COMMAND,
 
     // client effects
-    SAY,
     SHOW,
     TOAST,
     PLAY_SOUND,
@@ -30,4 +34,17 @@ public enum TumsTokenType implements TokenType {
     LOOK,
     SELECT_SLOT,
     SWING,
+
+    // words in the effects above
+    CUSTOM,
+    ITEM,
+    BLOCK,
+    ENTITY,
+    FROM,
+    AT,
+    FOR,
+    FORWARD,
+    BACKWARD,
+    LEFT,
+    RIGHT,
 }

@@ -1,0 +1,37 @@
+# things made with create are only remembered until they are given, placed or spawned, so this needs no server
+function check(what: STRING, got: ANY, wanted: ANY):
+    if got != wanted then
+        print "wrong: " + what
+        print got
+    end
+end
+print "[T] create start"
+create item ITEM_DIAMOND_SWORD as sword
+check("type", sword's type, ITEM_DIAMOND_SWORD)
+if sword != ITEM_DIAMOND_SWORD then
+    print "wrong: sword is no sword"
+end
+check("not changed", sword's name, nothing)
+change sword's name to "Excalibur"
+check("name", sword's name, "Excalibur")
+change sword's ENCHANTMENT_SHARPNESS to 5
+check("enchantment", sword's ENCHANTMENT_SHARPNESS, 5)
+change sword's type to ITEM_GOLDEN_SWORD
+check("changed type", sword's type, ITEM_GOLDEN_SWORD)
+check("name kept", sword's name, "Excalibur")
+
+create block "oak_door" as door
+change door's state to {open: true}
+change door's state to {facing: "east"}
+check("state", 1st item in door's state, true)
+check("states add up", 2nd item in door's state, "east")
+
+create entity ENTITY_ZOMBIE as boss
+change boss's max_health to 100
+change boss's held_item to sword
+check("item in a hand", boss's held_item's name, "Excalibur")
+
+# effects and keywords can be keys
+set keys to {damage: 1, item: 2, attack: 3}
+check("keys", 3rd item in keys, 3)
+print "[T] create ok"

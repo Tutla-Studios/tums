@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] send_to_on_client start"
+send "hi" to "Steve"
+print "wrong: sent to a player from the client"

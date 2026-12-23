@@ -7,6 +7,7 @@ import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.base.Statement;
+import net.tutla.tums.tusan.nodes.base.Words;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 
 import java.util.ArrayList;
@@ -148,6 +149,7 @@ public class Loop extends Node {
         if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.KEYWORD && interpreter.tokenManager.getNextToken().value.equals("as")){
             interpreter.tokenManager.nextToken();
             Token var = interpreter.tokenManager.nextToken();
+            Words.checkName(interpreter, var, "the name of a variable");
             if (var.type == PrebuiltTusanTokenType.IDENTIFIER){
                 setAs(var.value);
             }

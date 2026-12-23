@@ -1,0 +1,65 @@
+# paper
+# makes real things from what create made. In an event, once the other tests are done
+function check(what: STRING, got: ANY, wanted: ANY):
+    if got != wanted then
+        print "wrong: " + what
+        print got
+    end
+end
+create item ITEM_DIAMOND_SWORD as sword
+change sword's name to "Excalibur"
+change sword's ENCHANTMENT_SHARPNESS to 5
+change sword's lore to ["one", "two"]
+create entity ENTITY_HUSK as boss
+change boss's max_health to 60
+change boss's health to 60
+change boss's nametag to "Boss"
+change boss's held_item to sword
+change boss's tags to ["create_in_game"]
+create block BLOCK_OAK_FENCE_GATE as gate
+change gate's state to {open: true}
+on entity_damage
+    if event_entity's name == "Boss" and event_cause == "fall" then
+        wait 14
+        print "[T] create_in_game start"
+        set z to event_entity
+        check("max_health", z's max_health, 60)
+        check("held item", z's held_item's name, "Excalibur")
+        check("its enchantment", z's held_item's ENCHANTMENT_SHARPNESS, 5)
+        check("its lore", 2nd item in z's held_item's lore, "two")
+
+        # look south and walk
+        change z's x to 0.5
+        change z's z to -4.5
+        change z's yaw to 0
+        set from_z to z's z
+        move z forward by 3
+        change z's silent to true
+        print z's z - from_z
+        if z's z - from_z < 2.7 or z's z - from_z > 3.4 then
+            print "wrong: forward by 3"
+        end
+        change z's x to 0.5
+        change z's z to 0.5
+        change z's yaw to 0
+        move z right for 1 second
+        change z's silent to true
+        print z's x
+        if z's x > -3 or z's x < -5.5 then
+            print "wrong: right for 1 second"
+        end
+        kill z
+        print "[T] create_in_game ok"
+    end
+end
+run_command "forceload add 0 0"
+run_command "forceload add -16 -16 16 16"
+run_command "fill -9 119 -9 9 119 9 stone"
+run_command "fill -9 120 -9 9 124 9 air"
+run_command "kill @e[tag=create_in_game]"
+place gate at 5, 120, 5
+run_command "execute unless block 5 120 5 oak_fence_gate[open=true] run say wrong: gate was not placed"
+wait 2
+spawn boss at 0.5, 120, 0.5
+wait 1
+run_command "damage @e[tag=create_in_game,limit=1] 1 minecraft:fall"

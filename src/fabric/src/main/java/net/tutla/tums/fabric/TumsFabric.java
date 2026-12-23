@@ -11,10 +11,14 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.world.InteractionResult;
 import net.tutla.tums.common.TumsCommon;
+import net.tutla.tums.common.TumsCustomContent;
 import net.tutla.tums.common.TumsEvents;
 import net.tutla.tums.tusan.MinecraftEnvironment;
 
@@ -25,6 +29,7 @@ public class TumsFabric implements ModInitializer {
                 ? MinecraftEnvironment.CLIENT
                 : MinecraftEnvironment.SERVER;
         TumsCommon.init(FabricLoader.getInstance().getGameDir(), environment, new FabricObjects());
+        registerCustomContent(TumsCommon.customContent());
 
         // fires for a dedicated server and for the one inside a singleplayer game alike
         ServerLifecycleEvents.SERVER_STARTED.register(TumsEvents::serverStarted);
@@ -32,6 +37,13 @@ public class TumsFabric implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(TumsEvents::serverTick);
 
         registerServerEvents();
+    }
+
+    private static void registerCustomContent(TumsCustomContent custom) {
+        custom.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+        custom.registerItems((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
+        custom.registerEntities((id, type) -> Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type));
+        custom.registerAttributes(FabricDefaultAttributeRegistry::register);
     }
 
     // commands, jumping, placing blocks, dropping and picking up items are fired from the mixins in mixin, the

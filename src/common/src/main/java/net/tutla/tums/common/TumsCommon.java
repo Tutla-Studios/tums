@@ -12,7 +12,20 @@ public final class TumsCommon {
 
     private static volatile TumsObjects objects;
 
+    private static TumsCustomContent customContent;
+    private static TumsPack pack;
+
     private TumsCommon() {}
+
+    /** What scripts add with create custom, which each loader has to register */
+    public static TumsCustomContent customContent() {
+        return customContent;
+    }
+
+    /** How that looks. Null on a dedicated server */
+    public static TumsPack pack() {
+        return pack;
+    }
 
     /** Makes the loader's own players, entities, items and blocks for scripts */
     public static TumsObjects objects() {
@@ -27,6 +40,9 @@ public final class TumsCommon {
         objects = loaderObjects;
         Tums.setGameNames(new TumsGameNames());
         Tums.init(gameDir.resolve("tums"));
+        pack = environment == MinecraftEnvironment.CLIENT ? new TumsPack(Tums.getTumsDir()) : null;
+        customContent = new TumsCustomContent(pack);
+        Tums.setCustomContent(customContent);
         if (environment == MinecraftEnvironment.CLIENT) {
             TumsClientActions.install(); // its own class, so a dedicated server never loads client classes
         }

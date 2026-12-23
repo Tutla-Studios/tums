@@ -66,9 +66,14 @@ public interface BlockProperties extends HasProperties {
     }
 
     private void changeState(Object value) {
+        setState(settings(value));
+    }
+
+    /** A TSON of settings as the game writes them */
+    static Map<String, String> settings(Object value) {
         Map<String, String> changes = new LinkedHashMap<>();
         Properties.tson("state", value).forEach((name, to) ->
                 changes.put(name, to instanceof Number ? String.valueOf(Properties.whole(name, to)) : String.valueOf(to)));
-        setState(changes);
+        return changes;
     }
 }

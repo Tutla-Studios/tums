@@ -2,7 +2,7 @@
 title: "Effects"
 summary: "How to use effects in tums"
 created: "2026-05-23"
-updated: "2026-12-14"
+updated: "2026-12-23"
 isdoc: true
 ---
 
@@ -30,6 +30,73 @@ This prints the expression to the console
 - Waits [expression] seconds, decimals too: `wait 0.5`
 - Only this script, or this run of an event, waits: the game and every other event keep running. While the scripts load, a wait holds up the scripts after it
 
+## Effects for both
+
+These work on the client and on a server, but not always the same way. Your script runs on the client when it is on Fabric or NeoForge in your own game, except for the [events](/tums/scripting/events) that happen on the server: those run on the server, also in singleplayer.
+
+### send
+Sends a chat message. What it does depends on where the script runs:
+
+On the client: ```send [expression]```
+
+- Sends the message as you, for everyone to read
+- Text starting with `/` runs as a command: `send "/home"`
+
+On a server: ```send [expression] to [player]```
+
+- Sends the player a message only they see: `send "hi" to event_player`
+
+### move
+Walks `forward`, `backward`, `left` or `right`, seen from where the player or entity is looking.
+
+On the client: ```move [direction] by [blocks]``` or ```move [direction] for [time]```
+
+- Walks you, as if you were holding the key: `move forward by 5` or `move left for 2 seconds`
+
+On a server: ```move [entity] [direction] by [blocks]``` or ```move [entity] [direction] for [time]```
+
+- Moves the player or entity at walking speed: `move event_player backward by 3`
+
+On both:
+
+- The script goes on once it is done moving. With `by` it can end up a little off, and it stops early if something is in the way for a second
+
+### create
+```create item|block|entity [type] as [variable name]```
+
+- Makes an item, a block or an entity you can customize with `change`, and then `give`, `place` or `spawn` as often as you like
+- It has the properties of an [item](/tums/scripting/types/item), a [block](/tums/scripting/types/block) or an [entity](/tums/scripting/types/entity). The ones you have not changed are `nothing` until it is in the game
+- A value that does not fit, like a level that is too high, is an error once you give, place or spawn it
+- Create it outside of events and every event can use it. They all share it, so a change in one is there in the others
+
+```lua
+create item ITEM_DIAMOND_SWORD as sword
+change sword's name to "Excalibur"
+change sword's ENCHANTMENT_SHARPNESS to 5
+
+on player_join
+    give sword to event_player
+end
+```
+
+### create custom
+```create custom item|block|entity [name] from [type] as [variable name]```
+
+Adds a new item, block or entity to the game itself, called `tums:[name]`, so commands like `/give` have it too. *Fabric and NeoForge.*
+
+- It starts out like the thing it is made `from`, and you can `change` it like above. That is for the ones you give, place or spawn, while one from a command stays plain
+- An item gets everything that is a setting of the other: damage, durability, food, armor. Not what is special about it, like shooting for a bow
+- A block is always a plain full block, as hard as the other, that drops itself. An entity is always a living one, and looks and acts like the other
+- `from` can be left out for an item and a block. It has to be something of Minecraft's own
+- The name has to be text in quotes, with only `a-z`, `0-9` and `_`. The game reads it when it starts, so restart after adding one
+- To give an item or a block a look of its own, put a picture called `[name].png` in the `tums/textures/` folder, next to `scripts`
+- On a modded server everyone who joins needs Tums with the same `create custom` lines
+
+```lua
+create custom item "ruby_sword" from ITEM_DIAMOND_SWORD as ruby_sword
+change ruby_sword's ENCHANTMENT_FIRE_ASPECT to 2
+```
+
 ## Server effects
 
 These act on the server: on Spigot/Paper, on a modded server, or in your own singleplayer world. They do not work while you are playing on someone else's server.
@@ -43,18 +110,20 @@ Where an effect takes a player or an entity, use a variable like `event_player`,
 - Example: `change event_player's max_health to 40`
 - Example: `change event_player's EFFECT_SPEED to {level: 2, duration: 30 seconds}`
 - Example: `change event_player's held_item's name to "Excalibur"`
+- Also changes what you made with `create`, on the client too
 - `set event_player's health to 5` only changes what your script remembers, not the player. Use `set` for properties of your own
 
-### send
-```send [expression] to [player]```
+### place
+```place [block] at [x], [y], [z], [world]```
 
-- Sends the player a chat message only they see
-- Example: `send "hi" to event_player`
+- Places a block made with `create`, or one by its name: `place BLOCK_STONE at 10, 64, -5`
+- The world can be left out and is the overworld then: `place door at 0, 70, 0, WORLD_THE_NETHER`
 
-### broadcast
-```broadcast [expression]```
+### spawn
+```spawn [entity] at [x], [y], [z], [world]```
 
-- Sends every player a chat message
+- Spawns an entity made with `create`, or one by its name: `spawn ENTITY_PIG at 10, 64, -5`
+- The world can be left out and is the overworld then. That place has to be loaded, so near a player
 
 ### title
 ```title [title], [subtitle] to [player]```
@@ -77,7 +146,8 @@ Where an effect takes a player or an entity, use a variable like `event_player`,
 ```give [item], [amount] to [player]```
 
 - Gives the player an item, by its name: `give ITEM_DIAMOND, 5 to event_player` or `give "diamond", 5 to event_player`
-- The amount can be left out and is 1 then. What does not fit in their inventory is dropped
+- Also gives an item you made with `create`, or one like `event_item`, with its name, enchantments and all: `give sword to event_player`
+- The amount can be left out and is 1 then, or the `amount` you gave the item. What does not fit in their inventory is dropped
 
 ### heal
 ```heal [entity] by [amount]```
@@ -114,12 +184,6 @@ Where an effect takes a player or an entity, use a variable like `event_player`,
 ## Client effects
 
 These act on you, the player whose game the script runs in, on any server you join. *Fabric and NeoForge.* They do not work in scripts on a server.
-
-### say
-```say [expression]```
-
-- Sends a chat message as you
-- Text starting with `/` runs as a command: `say "/home"`
 
 ### show
 ```show [expression]```
@@ -159,4 +223,6 @@ These act on you, the player whose game the script runs in, on any server you jo
 
 ## Reserved words
 
-The name of an effect cannot be the name of a variable or a function, so `set title to "x"` followed by `print title` is an error. The same goes for `by`, the names of [events](/tums/scripting/events), and [names in the game](/tums/scripting/basic/expressions) like `ITEM_DIAMOND`. Longer names like `my_title` and properties like `box's title` are fine.
+The name of an effect cannot be the name of a variable or a function, so `set title to "x"` is a `ReservedWord` error. The same goes for the words effects are written with (`to`, `by`, `for`, `at`, `from`, `custom`, `item`, `block`, `entity`, `forward`, `backward`, `left` and `right`), the names of [events](/tums/scripting/events), and [names in the game](/tums/scripting/basic/expressions) like `ITEM_DIAMOND`. Longer names like `my_title` and properties like `box's title` are fine.
+
+The other way around, starting a line with a name that is not an effect is an `UnknownEffect` error.

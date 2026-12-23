@@ -1,0 +1,5 @@
+# expect error
+print "[T] variable_as_effect start"
+set box to 5
+box "hi"
+print "wrong: ran a variable"

@@ -1,0 +1,4 @@
+# expect error
+print "[T] unknown_effect start"
+prnt "wrong: prnt is not an effect"
+print "wrong: ran after an effect that is not there"

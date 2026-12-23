@@ -1,0 +1,9 @@
+# fabric neoforge
+# expect error
+# a function runs on the side it is called from: this has to say there is no world, not ask for a player
+print "[T] send_in_function_on_client start"
+function hello():
+    send "hi"
+end
+hello()
+print "wrong: sent without a world"

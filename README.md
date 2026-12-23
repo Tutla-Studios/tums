@@ -41,7 +41,7 @@ Tums is fully open source and contains API support for creating custom syntax an
 ```yaml
 ├── build.gradle
 ├── libs
-│   └── tums-1.0.1-26.4.1.jar <-- here!
+│   └── tums-1.1.0-26.4.1.jar <-- here!
 ├── settings.gradle
 └── src
 ```
@@ -49,10 +49,10 @@ Tums is fully open source and contains API support for creating custom syntax an
 ```cpp
 dependencies {
     // Fabric
-    modImplementation files("libs/tums-1.0.1-26.4.1.jar") // <---- HERE!
+    modImplementation files("libs/tums-1.1.0-26.4.1.jar") // <---- HERE!
 
     // NeoForge
-    implementation files("libs/tums-1.0.1-26.4.1.jar") // <---- HERE!
+    implementation files("libs/tums-1.1.0-26.4.1.jar") // <---- HERE!
 }
 ```
 3. Import `TumsAPI` and start developing!
@@ -62,7 +62,7 @@ dependencies {
 1. Add the plugin jar as a `compileOnly` dependency and put it in your server's `plugins` folder.
 ```cpp
 dependencies {
-    compileOnly files("libs/tums-1.0.1-26.4.1.jar")
+    compileOnly files("libs/tums-1.1.0-26.4.1.jar")
 }
 ```
 2. Depend on it in your `plugin.yml`:

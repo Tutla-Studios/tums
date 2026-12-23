@@ -6,7 +6,7 @@ package net.tutla.tums.platform;
  */
 public interface ClientActions {
     /** @param text a chat message, or a command when it starts with a slash */
-    void say(String text);
+    void send(String text);
 
     void show(String text);
 
@@ -17,6 +17,8 @@ public interface ClientActions {
     void copy(String text);
 
     void look(double yaw, double pitch);
+
+    Walk.Walker walk(Walk.Direction direction);
 
     /** @param slot 1 to 9 */
     void selectSlot(int slot);

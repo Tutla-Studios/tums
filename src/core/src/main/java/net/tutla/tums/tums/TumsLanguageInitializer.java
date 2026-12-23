@@ -9,9 +9,15 @@ import net.tutla.tums.tusan.lexer.util.WordedPattern;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 
+import java.util.List;
 import java.util.Locale;
 
 public class TumsLanguageInitializer {
+    // the words the effects are written with. Reserved, like the names of the effects
+    private static final List<TumsTokenType> WORDS = List.of(TumsTokenType.CUSTOM, TumsTokenType.ITEM, TumsTokenType.BLOCK,
+            TumsTokenType.ENTITY, TumsTokenType.FROM, TumsTokenType.AT, TumsTokenType.FOR,
+            TumsTokenType.FORWARD, TumsTokenType.BACKWARD, TumsTokenType.LEFT, TumsTokenType.RIGHT);
+
     public static void init(){
         TumsAPI.getGlobalTusan().registerLexerRule(
                 new LexerRule(PrebuiltTusanTokenType.ON, WordedPattern.makeOneWordPattern("on"))
@@ -27,10 +33,16 @@ public class TumsLanguageInitializer {
         TumsAPI.getGlobalTusan().registerLexerRule(
                 new LexerRule(PrebuiltTusanTokenType.CONSTANT, GameConstants.pattern()));
 
+        // effects for both
+        effect(TumsTokenType.SEND, Send.class);
+        effect(TumsTokenType.MOVE, Move.class);
+        effect(TumsTokenType.CREATE, Create.class);
+        for (TumsTokenType word : WORDS) rule(word, PrebuiltTusanTokenGroup.KEYWORD);
+
         // server effects
         effect(TumsTokenType.CHANGE, Change.class);
-        effect(TumsTokenType.SEND, Send.class);
-        effect(TumsTokenType.BROADCAST, Broadcast.class);
+        effect(TumsTokenType.PLACE, Place.class);
+        effect(TumsTokenType.SPAWN, Spawn.class);
         effect(TumsTokenType.TITLE, Title.class);
         effect(TumsTokenType.ACTIONBAR, Actionbar.class);
         effect(TumsTokenType.TELEPORT, Teleport.class);
@@ -43,7 +55,6 @@ public class TumsLanguageInitializer {
         effect(TumsTokenType.RUN_COMMAND, RunCommand.class);
 
         // client effects
-        effect(TumsTokenType.SAY, Say.class);
         effect(TumsTokenType.SHOW, Show.class);
         effect(TumsTokenType.TOAST, Toast.class);
         effect(TumsTokenType.PLAY_SOUND, PlaySound.class);
@@ -55,10 +66,14 @@ public class TumsLanguageInitializer {
 
     // an effect written as its token's name in lower case, like play_sound
     private static void effect(TumsTokenType type, Class<? extends Node> node){
+        rule(type, PrebuiltTusanTokenGroup.EFFECT);
+        TumsAPI.getGlobalTusan().linkNodeToStatement(type, node);
+    }
+
+    private static void rule(TumsTokenType type, PrebuiltTusanTokenGroup group){
         TumsAPI.getGlobalTusan().registerLexerRule(
                 new LexerRule(type, WordedPattern.makeOneWordPattern(type.name().toLowerCase(Locale.ROOT)))
-                        .setGroup(PrebuiltTusanTokenGroup.EFFECT));
-        TumsAPI.getGlobalTusan().linkNodeToStatement(type, node);
+                        .setGroup(group));
     }
 }
 

@@ -6,9 +6,11 @@ import net.tutla.tums.tums.GameConstants;
 import net.tutla.tums.tusan.Types;
 import net.tutla.tums.tusan.Utils;
 import net.tutla.tums.tusan.lexer.Token;
+import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.base.Effect;
 import net.tutla.tums.tusan.nodes.base.Name;
+import net.tutla.tums.tusan.nodes.base.Words;
 import net.tutla.tums.tusan.nodes.base.function.ExecuteFunction;
 
 import java.util.*;
@@ -86,8 +88,6 @@ public class Factor extends Node {
                 case "NOTHING" -> value = Types.NOTHING;
                 case "BOOLEAN" -> value = Types.BOOL;
             }
-        } else if (token.type == PrebuiltTusanTokenType.KEYWORD){
-            // WIP
         } else if (token.type == PrebuiltTusanTokenType.EFFECT) {
             value = new Effect(ctx).create().value;
         } else if (token.type == PrebuiltTusanTokenType.IDENTIFIER){
@@ -128,7 +128,7 @@ public class Factor extends Node {
             LinkedHashMap<String, Object> dict = new LinkedHashMap<>();
             while (interpreter.tokenManager.getNextToken().type != PrebuiltTusanTokenType.RIGHT_CURLY){
                 Token e = interpreter.tokenManager.nextToken();
-                if (e.type == PrebuiltTusanTokenType.STRING || e.type == PrebuiltTusanTokenType.IDENTIFIER || e.type == PrebuiltTusanTokenType.CONSTANT){
+                if (e.type == PrebuiltTusanTokenType.STRING || e.type == PrebuiltTusanTokenType.IDENTIFIER || e.type == PrebuiltTusanTokenType.CONSTANT || isKey(e)){
                     String key = e.type == PrebuiltTusanTokenType.STRING ? Utils.unquote(e.value)
                             : e.type == PrebuiltTusanTokenType.CONSTANT ? constant(e) : e.value;
                     interpreter.tokenManager.expectTokenType(PrebuiltTusanTokenType.COLON);
@@ -161,6 +161,7 @@ public class Factor extends Node {
             value = list;
             // TODO: check if no ending RIGHT_SQUARE
         } else {
+            Words.checkName(interpreter, token, "used as a variable");
             interpreter.error("InvalidFactor",value.toString()+" is not a valid factor",null);
         }
 
@@ -171,6 +172,11 @@ public class Factor extends Node {
 
 
         return this;
+    }
+
+    // an effect or a keyword can be a key, just like it can be a property: {damage: 5}
+    private static boolean isKey(Token token){
+        return token.group == PrebuiltTusanTokenGroup.EFFECT || token.group == PrebuiltTusanTokenGroup.KEYWORD || token.group == PrebuiltTusanTokenGroup.EVENT;
     }
 
     // the value of a name like ITEM_DIAMOND

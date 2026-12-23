@@ -1,0 +1,5 @@
+# paper
+# expect error
+print "[T] send_without_to start"
+send "hi"
+print "wrong: sent without a player on a server"

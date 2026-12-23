@@ -1,5 +1,7 @@
 package net.tutla.tums.platform;
 
+import net.tutla.tums.platform.object.Blueprint;
+
 /**
  * What the server effects do, implemented once for the mod loaders and once for Spigot/Paper.
  * <p>
@@ -14,15 +16,25 @@ public interface ServerActions {
 
     void send(Object player, String text);
 
-    void broadcast(String text);
-
     void title(Object player, String title, String subtitle);
 
     void actionbar(Object player, String text);
 
     void teleport(Object entity, double x, double y, double z);
 
-    void give(Object player, String item, int amount);
+    /**
+     * @param item   the name of one, one of the loader's own, or a {@link Blueprint}
+     * @param amount null for 1, or as many as the blueprint says
+     */
+    void give(Object player, Object item, Integer amount);
+
+    /** @param world null for the overworld */
+    void place(Blueprint block, String world, int x, int y, int z);
+
+    /** @param world null for the overworld */
+    void spawn(Blueprint entity, String world, double x, double y, double z);
+
+    Walk.Walker walk(Object entity, Walk.Direction direction);
 
     /** @param amount how much health to give back, or {@code null} for all of it */
     void heal(Object entity, Double amount);

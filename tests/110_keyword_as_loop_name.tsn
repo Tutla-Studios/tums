@@ -1,0 +1,6 @@
+# expect error
+print "[T] keyword_as_loop_name start"
+loop 2 times as item
+    print "wrong: item was a variable"
+end
+print "wrong: ran after the loop"

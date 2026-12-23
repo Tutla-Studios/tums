@@ -15,6 +15,16 @@ import net.tutla.tums.tusan.nodes.effects.Set;
 ///
 /// <!-- include Wait -->
 ///
+/// ## Effects for both
+///
+/// These work on the client and on a server, but not always the same way. Your script runs on the client when it is on Fabric or NeoForge in your own game, except for the [events](https://wiki.tutla.net/tums/scripting/events) that happen on the server: those run on the server, also in singleplayer.
+///
+/// <!-- include Send -->
+///
+/// <!-- include Move -->
+///
+/// <!-- include Create -->
+///
 /// ## Server effects
 ///
 /// These act on the server: on Spigot/Paper, on a modded server, or in your own singleplayer world. They do not work while you are playing on someone else's server.
@@ -23,9 +33,9 @@ import net.tutla.tums.tusan.nodes.effects.Set;
 ///
 /// <!-- include Change -->
 ///
-/// <!-- include Send -->
+/// <!-- include Place -->
 ///
-/// <!-- include Broadcast -->
+/// <!-- include Spawn -->
 ///
 /// <!-- include Title -->
 ///
@@ -51,8 +61,6 @@ import net.tutla.tums.tusan.nodes.effects.Set;
 ///
 /// These act on you, the player whose game the script runs in, on any server you join. *Fabric and NeoForge.* They do not work in scripts on a server.
 ///
-/// <!-- include Say -->
-///
 /// <!-- include Show -->
 ///
 /// <!-- include Toast -->
@@ -69,7 +77,9 @@ import net.tutla.tums.tusan.nodes.effects.Set;
 ///
 /// ## Reserved words
 ///
-/// The name of an effect cannot be the name of a variable or a function, so `set title to "x"` followed by `print title` is an error. The same goes for `by`, the names of [events](https://wiki.tutla.net/tums/scripting/events), and [names in the game](https://wiki.tutla.net/tums/scripting/basic/expressions) like `ITEM_DIAMOND`. Longer names like `my_title` and properties like `box's title` are fine.
+/// The name of an effect cannot be the name of a variable or a function, so `set title to "x"` is a `ReservedWord` error. The same goes for the words effects are written with (`to`, `by`, `for`, `at`, `from`, `custom`, `item`, `block`, `entity`, `forward`, `backward`, `left` and `right`), the names of [events](https://wiki.tutla.net/tums/scripting/events), and [names in the game](https://wiki.tutla.net/tums/scripting/basic/expressions) like `ITEM_DIAMOND`. Longer names like `my_title` and properties like `box's title` are fine.
+///
+/// The other way around, starting a line with a name that is not an effect is an `UnknownEffect` error.
 ///
 /// @tums.title Effects
 /// @tums.summary How to use effects in tums

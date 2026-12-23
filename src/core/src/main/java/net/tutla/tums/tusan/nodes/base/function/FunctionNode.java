@@ -9,6 +9,7 @@ import net.tutla.tums.tusan.interpreter.TokenManager;
 import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
+import net.tutla.tums.tusan.nodes.base.Words;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 
 import java.util.ArrayList;
@@ -55,6 +56,7 @@ public class FunctionNode extends Node { // named this way to avoid any conflict
     public FunctionNode create(){
         // function name(a, b: NUMBER, c = 1):
         Token nameToken = interpreter.currentToken;
+        Words.checkName(interpreter, nameToken, "the name of a function");
         if (nameToken.type != PrebuiltTusanTokenType.IDENTIFIER){
             interpreter.error("SyntaxError", "Expected the function's name after function, got " + describe(nameToken), null);
         }
@@ -68,6 +70,7 @@ public class FunctionNode extends Node { // named this way to avoid any conflict
         if (interpreter.tokenManager.getNextToken().type != PrebuiltTusanTokenType.RIGHT_PAR){
             while (true){
                 Token parameterToken = interpreter.tokenManager.nextToken();
+                Words.checkName(interpreter, parameterToken, "the name of a parameter");
                 if (parameterToken.type != PrebuiltTusanTokenType.IDENTIFIER){
                     interpreter.error("SyntaxError", "Expected a parameter name in " + name + "(), got " + describe(parameterToken), null);
                 }

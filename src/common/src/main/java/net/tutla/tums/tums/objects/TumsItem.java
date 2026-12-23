@@ -14,7 +14,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.tutla.tums.common.TumsCommon;
 import net.tutla.tums.common.TumsServerActions;
+import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.ItemProperties;
 import net.tutla.tums.platform.object.TumsObject;
 
@@ -68,12 +70,33 @@ public abstract class TumsItem extends TumsObject implements ItemProperties {
         stack = next.copy();
     }
 
-    /** @param item another item, the id of one, or null for none */
-    static ItemStack stackOf(Object item) {
+    /** @param item another item, one made with create, the id of one, or null for none. Only on the server's thread */
+    public static ItemStack stackOf(Object item) {
+        if (item instanceof Blueprint blueprint) return stackOf(blueprint);
         if (item == null) return ItemStack.EMPTY;
         if (item instanceof TumsItem other) return other.stack.copy();
         if (item instanceof String id) return itemOf(id) == Items.AIR ? ItemStack.EMPTY : new ItemStack(itemOf(id));
         throw new IllegalArgumentException("This needs an item or the name of one, not " + item);
+    }
+
+    // a block is given as its item, which has no state
+    private static ItemStack stackOf(Blueprint blueprint) {
+        if (blueprint.kind == Blueprint.Kind.ENTITY) throw new IllegalArgumentException("This needs an item, and " + blueprint.name + " is an entity");
+        ItemStack[] made = {stackOf(blueprint.id())};
+        if (blueprint.kind == Blueprint.Kind.ITEM && !made[0].isEmpty()) {
+            blueprint.applyTo(TumsCommon.objects().item("item", made[0], new Slot() {
+                @Override
+                public ItemStack get() {
+                    return made[0];
+                }
+
+                @Override
+                public void set(ItemStack stack) {
+                    made[0] = stack;
+                }
+            }));
+        }
+        return made[0];
     }
 
     private static Item itemOf(String id) {

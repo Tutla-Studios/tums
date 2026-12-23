@@ -1,5 +1,6 @@
 package net.tutla.tums.common;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.player.LocalPlayer;
@@ -11,9 +12,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
 import net.tutla.tums.Tums;
 import net.tutla.tums.platform.ClientActions;
 import net.tutla.tums.platform.GameThread;
+import net.tutla.tums.platform.Walk;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -45,9 +48,9 @@ final class TumsClientActions implements ClientActions {
     }
 
     @Override
-    public void say(String text) {
+    public void send(String text) {
         String message = text.strip();
-        if (message.isEmpty() || message.equals("/")) throw new IllegalArgumentException("There is nothing to say");
+        if (message.isEmpty() || message.equals("/")) throw new IllegalArgumentException("There is nothing to send");
         if (message.length() > MAX_CHAT_LENGTH) {
             throw new IllegalArgumentException("A chat message can be at most " + MAX_CHAT_LENGTH + " characters long");
         }
@@ -94,6 +97,57 @@ final class TumsClientActions implements ClientActions {
             player.setYRot(Mth.wrapDegrees((float) yaw));
             player.setXRot(Math.clamp((float) pitch, -90.0F, 90.0F));
         });
+    }
+
+    @Override
+    public Walk.Walker walk(Walk.Direction direction) {
+        return new KeyWalker(direction);
+    }
+
+    /** Holds down one of the keys to walk */
+    private static final class KeyWalker implements Walk.Walker {
+        private static final double SLIDE = 2.2; // on the ground each tick is 0.546 of the one before, which adds up to this
+
+        private final Walk.Direction direction;
+        private Vec3 last;
+        private double slide;
+
+        KeyWalker(Walk.Direction direction) {
+            this.direction = direction;
+        }
+
+        private KeyMapping key(Minecraft client) {
+            return switch (direction) {
+                case FORWARD -> client.options.keyUp;
+                case BACKWARD -> client.options.keyDown;
+                case LEFT -> client.options.keyLeft;
+                case RIGHT -> client.options.keyRight;
+            };
+        }
+
+        @Override
+        public double step(double left) {
+            double[] moved = {0};
+            player(player -> {
+                key(Minecraft.getInstance()).setDown(true);
+                Vec3 now = player.position();
+                if (last != null) moved[0] = now.subtract(last).horizontalDistance();
+                last = now;
+                // half a step more, so it ends up as often too short as too far: a slow frame can be a few ticks at once
+                slide = moved[0] / 2 + (player.onGround() ? player.getDeltaMovement().horizontalDistance() * SLIDE : 0);
+            });
+            return moved[0];
+        }
+
+        @Override
+        public double slide() {
+            return slide;
+        }
+
+        @Override
+        public void stop() {
+            client(client -> key(client).setDown(false));
+        }
     }
 
     @Override

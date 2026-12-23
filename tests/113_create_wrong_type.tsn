@@ -1,0 +1,4 @@
+# expect error
+print "[T] create_wrong_type start"
+create block ITEM_DIAMOND as gem
+print "wrong: a diamond is no block"

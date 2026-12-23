@@ -1,0 +1,12 @@
+# fabric neoforge
+print "[T] create_custom start"
+create custom item "test_ruby_sword" from ITEM_DIAMOND_SWORD as ruby_sword
+change ruby_sword's ENCHANTMENT_FIRE_ASPECT to 2
+if ruby_sword's type != "tums:test_ruby_sword" then
+    print "wrong: type"
+end
+create custom item "test_ruby" as ruby
+create custom block "test_ruby_block" from BLOCK_OAK_LOG as ruby_block
+create custom entity "test_boss" from ENTITY_ZOMBIE as boss
+change boss's max_health to 50
+print "[T] create_custom ok"

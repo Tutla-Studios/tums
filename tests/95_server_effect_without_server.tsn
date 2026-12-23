@@ -2,5 +2,5 @@
 # expect error
 # the game is still at its title screen, so there is no server
 print "[T] server_effect_without_server start"
-broadcast "hi"
+run_command "time set day"
 print "wrong: ran after a server effect without a server"

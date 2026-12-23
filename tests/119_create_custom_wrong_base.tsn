@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] create_custom_wrong_base start"
+create custom entity "test_arrow" from ENTITY_ARROW as arrow
+print "wrong: an arrow is not alive"

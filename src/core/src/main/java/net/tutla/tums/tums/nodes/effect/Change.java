@@ -1,5 +1,6 @@
 package net.tutla.tums.tums.nodes.effect;
 
+import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.Variable;
@@ -14,6 +15,7 @@ import java.util.List;
 /// - Example: `change event_player's max_health to 40`
 /// - Example: `change event_player's EFFECT_SPEED to {level: 2, duration: 30 seconds}`
 /// - Example: `change event_player's held_item's name to "Excalibur"`
+/// - Also changes what you made with `create`, on the client too
 /// - `set event_player's health to 5` only changes what your script remembers, not the player. Use `set` for properties of your own
 public class Change extends PlatformEffect {
     public Change(TusanContext ctx) {
@@ -38,6 +40,10 @@ public class Change extends PlatformEffect {
         String property = name.name;
         expect("to");
         Object value = value();
+        if (object instanceof Blueprint made) { // not in the game yet
+            run(() -> made.changeHere(property, value));
+            return this;
+        }
         onServer(server -> server.run(() -> object.change(property, value)));
         return this;
     }

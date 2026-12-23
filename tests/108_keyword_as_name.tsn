@@ -1,0 +1,6 @@
+# expect error
+print "[T] keyword_as_name start"
+function heal(who):
+    print "wrong"
+end
+print "wrong: heal was a function"

@@ -265,7 +265,7 @@ public class Interpreter {
         List<Token> copies = new ArrayList<>();
         for (Token token : tokenManager.getAll()) copies.add(new Token(token.type, token.value, intr).setGroup(token.group));
         tokens.setTokens(copies);
-        intr.setup(data, tokens, text, filePath, intr.getCompileEnvironment());
+        intr.setup(data, tokens, text, filePath, compileEnvironment);
         return intr;
     }
 

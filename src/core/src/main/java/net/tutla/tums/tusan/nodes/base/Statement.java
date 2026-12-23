@@ -22,6 +22,11 @@ public class Statement extends Node {
             return false;
         }
 
+        // a name can only start a line to call a function: anything else was meant to be an effect
+        if (token.type == PrebuiltTusanTokenType.IDENTIFIER
+                && !(interpreter.data.funcs.containsKey(token.value) && interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.LEFT_PAR)){
+            Words.notAnEffect(interpreter, token);
+        }
         if (token.type == PrebuiltTusanTokenType.LEFT_CURLY){ // TODO: make this an overridable rule
             interpreter.tokenManager.nextToken();
             new Statement(ctx).create();
@@ -49,6 +54,8 @@ public class Statement extends Node {
             if (!execed.get()){
                 interpreter.error("UnexpectedToken", "Structure " + token.type.name() + ":" + token.value + " has no definition", null);
             }
+        } else if (token.group != PrebuiltTusanTokenGroup.EFFECT && token.type != PrebuiltTusanTokenType.BREAKSTRUCTURE && Words.reserved(token) != null){
+            Words.notAnEffect(interpreter, token); // then, item, attack...
         } else if (validTypes.contains(token.type) || token.group == PrebuiltTusanTokenGroup.STRUCTURE || token.group == PrebuiltTusanTokenGroup.EFFECT){
             if (token.type == PrebuiltTusanTokenType.EFFECT || token.group == PrebuiltTusanTokenGroup.EFFECT){ // TODO: Remove type and make it only group
                 value = new Effect(ctx).run();
