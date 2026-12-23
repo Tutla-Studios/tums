@@ -41,7 +41,7 @@ public final class Properties {
 
     /** Text that can be cleared: {@code nothing} gets to the setter as null */
     public void text(String name, Supplier<String> get, Consumer<String> set) {
-        any(name, get, value -> set.accept(value == null ? null : String.valueOf(value)));
+        any(name, get, value -> set.accept(value == null ? null : text(name, value)));
     }
 
     /** The name of something in the game, like {@code minecraft:stone} */
@@ -50,7 +50,7 @@ public final class Properties {
     }
 
     public void texts(String name, Supplier<List<String>> get, Consumer<List<String>> set) {
-        any(name, get, value -> set.accept(list(name, value).stream().map(String::valueOf).toList()));
+        any(name, get, value -> set.accept(list(name, value).stream().map(text -> text(name, text)).toList()));
     }
 
     /** A property whose setter checks the value itself */
@@ -91,9 +91,33 @@ public final class Properties {
         throw wrong(name, "a name like \"minecraft:stone\"", value);
     }
 
+    /** The most characters the game can send to a player in one text */
+    public static final int MAX_TEXT = 20_000;
+
+    public static String text(String name, Object value) {
+        String text = String.valueOf(value);
+        if (text.length() <= MAX_TEXT) return text;
+        throw new IllegalArgumentException(name + " can have at most " + MAX_TEXT + " characters, not " + text.length());
+    }
+
+    /** Throws for a place outside of what the game can handle, where it crashes or loses what is there */
+    public static void place(double x, double y, double z) {
+        between("x", x, -MAX_XZ, MAX_XZ);
+        between("y", y, -MAX_Y, MAX_Y);
+        between("z", z, -MAX_XZ, MAX_XZ);
+    }
+
+    private static final double MAX_XZ = 29_999_999, MAX_Y = 20_000_000;
+
+    /** The same direction from -180 to 180 */
+    public static float yaw(double yaw) {
+        if (!Double.isFinite(yaw)) throw new IllegalArgumentException("yaw has to be a number, not " + yaw);
+        return (float) Math.IEEEremainder(yaw, 360);
+    }
+
     /** A list, where {@code nothing} is an empty one */
     public static List<Object> list(String name, Object value) {
-        if (value == null) return List.of();
+        if (value == null) return new ArrayList<>();
         if (value instanceof List<?> list) return new ArrayList<>(list);
         throw wrong(name, "a list", value);
     }
@@ -113,7 +137,7 @@ public final class Properties {
     }
 
     private static String plain(double n) {
-        return n == Math.rint(n) ? String.valueOf((long) n) : String.valueOf(n);
+        return n == Math.rint(n) && Math.abs(n) < 1e15 ? String.valueOf((long) n) : String.valueOf(n);
     }
 
     private static IllegalArgumentException wrong(String name, String needed, Object value) {

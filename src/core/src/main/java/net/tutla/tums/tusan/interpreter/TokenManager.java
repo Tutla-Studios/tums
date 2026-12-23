@@ -83,10 +83,10 @@ public class TokenManager {
         this.interpreter = interpreter;
     }
 
-    /// Gets next token without consuming it
+    /// Gets next token without consuming it. At the end of the script that is the `ENDSCRIPT` again
     public Token getNextToken(){
-        if (interpreter.pos >= tokens.toArray().length-1){
-            return null;
+        if (interpreter.pos >= tokens.size()-1){
+            return tokens.getLast();
         } else {
             return tokens.get(interpreter.pos+1);
         }
@@ -99,8 +99,8 @@ public class TokenManager {
 
     /// Returns the next token and consumes it
     public Token nextToken(){
-        Token nxt = getNextToken();
-        if (nxt != null){
+        if (interpreter.pos < tokens.size()-1){
+            Token nxt = getNextToken();
             interpreter.pos++;
             interpreter.currentToken = tokens.get(interpreter.pos);
             return nxt;
@@ -132,19 +132,21 @@ public class TokenManager {
         }
     }
 
-    /// Expect the next token to match one of the `|` separated options, each a token type like `IDENTIFIER` or a value like `KEYWORD:item`. If none match it calls an error
+    /// Expect the next token to match one of the `|` separated options, each a token type like `IDENTIFIER` or one with a value like `KEYWORD:item`, where the group will do too. If none match it calls an error
     public Token expectTokenClassic(String tokenTypes) {
         String[] types = tokenTypes.replace(" ", "").split("\\|");
         Token nextTkn = getNextToken();
 
         for (String t : types) {
             if (t.contains(":")) {
-                String expectedValue = t.split(":")[1];
-                if (expectedValue.equals(nextTkn.value)) {
+                String[] typeAndValue = t.split(":", 2);
+                boolean kind = nextTkn.type.name().equalsIgnoreCase(typeAndValue[0])
+                        || nextTkn.group != null && nextTkn.group.toString().equalsIgnoreCase(typeAndValue[0]);
+                if (kind && typeAndValue[1].equals(nextTkn.value)) {
                     return nextToken();
                 }
             } else {
-                if (nextTkn.type.toString().equalsIgnoreCase(t)) {
+                if (nextTkn.type.name().equalsIgnoreCase(t)) {
                     return nextToken();
                 }
             }
@@ -189,7 +191,7 @@ public class TokenManager {
 
     /// Returns the number of tokens
     public int length(){
-        return tokens.toArray().length;
+        return tokens.size();
     }
 
     /// Returns current position

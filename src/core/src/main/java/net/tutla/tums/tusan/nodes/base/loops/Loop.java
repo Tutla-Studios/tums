@@ -1,5 +1,8 @@
 package net.tutla.tums.tusan.nodes.base.loops;
 
+import java.util.stream.LongStream;
+import java.util.Iterator;
+import net.tutla.tums.tusan.interpreter.ScriptRun;
 import net.tutla.tums.tums.TumsTokenType;
 import net.tutla.tums.tums.nodes.effect.Players;
 import net.tutla.tums.tusan.TusanContext;
@@ -143,7 +146,7 @@ public class Loop extends Node {
                 interpreter.error("TypeError", "loop ... times needs a number", null);
                 return this;
             }
-            times = n.intValue();
+            times = n.longValue();
             interpreter.tokenManager.expectToken(PrebuiltTusanTokenType.KEYWORD, "times");
         }
         if (interpreter.caughtError) return this;
@@ -156,30 +159,23 @@ public class Loop extends Node {
         pos = interpreter.pos;          // the last token of the header: the body starts after it
         bodyEnd = findBodyEnd();        // this loop's own "end"
 
-        List<Object> values = new ArrayList<>();
-        if (times instanceof Integer count){
-            for (int i = 0; i < count; i++) values.add((double) i); // a Double, like every other number
-        } else if (times instanceof Iterable<?> items) {
-            for (Object i : items) values.add(i);
-        } else if (times instanceof Object[] items) {
-            values.addAll(Arrays.asList(items));
-        } else if (times instanceof Map<?, ?> map) {
-            values.addAll(map.values());
-        } else if (times instanceof String text){
-            for (int i = 0; i < text.length(); i++) values.add(String.valueOf(text.charAt(i)));
+        Iterator<Object> values;
+        if (times instanceof Number count){
+            values = LongStream.range(0, count.longValue()).mapToObj(i -> (Object) (double) i).iterator(); // a Double, like every other number
         } else {
-            interpreter.error("TusanError", "Tusan does not support this iterable", null);
+            values = values().iterator();
         }
 
         interpreter.loopDepth++;
         try {
-            for (Object value : values) {
-                loopExecute(new Variable(as, value, null));
+            while (values.hasNext()) {
+                loopExecute(new Variable(as, values.next(), null));
                 if (interpreter.breaking){
                     interpreter.breaking = false; // break stops this loop only
                     break;
                 }
                 if (interpreter.end || interpreter.caughtError) break;
+                ScriptRun.round();
             }
         } finally {
             interpreter.loopDepth--;
@@ -189,13 +185,32 @@ public class Loop extends Node {
         interpreter.currentToken = interpreter.tokenManager.get(bodyEnd);
     }
 
+    // a list of its own, so the body can change what it loops over
+    private List<Object> values(){
+        List<Object> values = new ArrayList<>();
+        if (times instanceof Iterable<?> items) {
+            for (Object i : items) values.add(i);
+        } else if (times instanceof Object[] items) {
+            values.addAll(Arrays.asList(items));
+        } else if (times instanceof Map<?, ?> map) {
+            values.addAll(map.values());
+        } else if (times instanceof String text){
+            text.codePoints().forEach(character -> values.add(Character.toString(character))); // an emoji is one
+        } else {
+            interpreter.error("TusanError", "Tusan does not support this iterable", null);
+        }
+        return values;
+    }
+
     // The position of the end that closes this loop, counting nested structures on the way
     private int findBodyEnd(){
         interpreter.pos = pos;
         int structures = 0;
         while (true){
             Token nxt = interpreter.tokenManager.nextToken();
-            if (nxt == null || nxt.type == PrebuiltTusanTokenType.ENDSCRIPT) return interpreter.pos;
+            if (nxt.type == PrebuiltTusanTokenType.ENDSCRIPT){
+                interpreter.error("SyntaxError", "This loop has no end", List.of("Write end after its last line"));
+            }
             if (nxt.type == PrebuiltTusanTokenType.ENDSTRUCTURE){
                 if (structures == 0) return interpreter.pos;
                 structures--;
@@ -228,10 +243,8 @@ public class Loop extends Node {
         if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.KEYWORD && interpreter.tokenManager.getNextToken().value.equals("as")){
             interpreter.tokenManager.nextToken();
             Token var = interpreter.tokenManager.nextToken();
-            Words.checkName(interpreter, var, "the name of a variable");
-            if (var.type == PrebuiltTusanTokenType.IDENTIFIER){
-                setAs(var.value);
-            }
+            Words.checkVariable(interpreter, var);
+            setAs(var.value);
         } else {
             setAs("loop_item");
         }

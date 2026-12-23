@@ -1,0 +1,4 @@
+# expect error
+print "[T] repeat_too_long start"
+set x to "ab" * 3000000000
+print "wrong: ran after the mistake"

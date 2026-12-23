@@ -1,0 +1,12 @@
+print "[T] huge_loop start"
+set n to 0
+loop 100000000000 times
+    set n to n + 1
+    if n == 1000 then
+        break
+    end
+end
+if n != 1000 then
+    print "wrong " + n
+end
+print "[T] huge_loop ok"

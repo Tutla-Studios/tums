@@ -13,11 +13,9 @@ import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -65,7 +63,8 @@ public class TumsNeoForge {
         modBus.addListener((EntityAttributeCreationEvent event) -> custom.registerAttributes(event::put));
     }
 
-    // Last in line, so whatever another mod cancels is not seen here. The rest are fired from PlayerTracker
+    // Last in line, so whatever another mod cancels is not seen here. Damage and picking up items are fired
+    // from the mixins in common, the rest from PlayerTracker
     private static <T extends Event> void last(Class<T> type, Consumer<T> listener) {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, type, listener);
     }
@@ -80,16 +79,12 @@ public class TumsNeoForge {
                 TumsEvents.player("PLAYER_CHAT", event.getPlayer(), "event_message", event.getRawText()));
         last(CommandEvent.class, event -> {
             ServerPlayer player = event.getExecutionContext().getPlayer();
-            if (player != null) {
-                TumsEvents.player("PLAYER_COMMAND", player, "event_command", event.getParseResults().commandString());
-            }
+            if (player != null && TumsEvents.command(player, event.getParseResults().commandString())) event.setCanceled(true);
         });
         last(LivingEvent.LivingJumpEvent.class, event -> {
             if (event.getEntity() instanceof ServerPlayer player) TumsEvents.player("PLAYER_JUMP", player);
         });
 
-        last(LivingDamageEvent.Post.class, event ->
-                TumsEvents.damage(event.getEntity(), event.getSource(), event.getHealthDamage()));
         last(LivingDeathEvent.class, event -> TumsEvents.death(event.getEntity(), event.getSource()));
 
         last(BreakBlockEvent.class, event ->
@@ -106,7 +101,5 @@ public class TumsNeoForge {
                 TumsEvents.entityUse(event.getEntity(), event.getHand(), event.getTarget()));
 
         last(ItemTossEvent.class, event -> TumsEvents.itemDrop(event.getPlayer(), event.getEntity()));
-        last(ItemEntityPickupEvent.Post.class, event -> TumsEvents.itemPickup(event.getPlayer(),
-                event.getOriginalStack().copyWithCount(event.getOriginalStack().getCount() - event.getCurrentStack().getCount())));
     }
 }

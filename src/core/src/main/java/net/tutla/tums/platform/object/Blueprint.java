@@ -82,6 +82,12 @@ public final class Blueprint extends TumsObject {
     @Override
     protected void prepare() {}
 
+    /** Every run of a script shares what it created */
+    @Override
+    public TumsObject copy() {
+        return this;
+    }
+
     /** The id of its type, in full */
     public synchronized String id() {
         return id;

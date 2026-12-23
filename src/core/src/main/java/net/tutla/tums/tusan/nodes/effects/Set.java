@@ -7,6 +7,7 @@ import net.tutla.tums.tusan.Variable;
 import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.base.Name;
+import net.tutla.tums.tusan.nodes.base.Words;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 import net.tutla.tums.tusan.nodes.expression.Factor;
 
@@ -44,6 +45,7 @@ public class Set extends Node {
         if (num != null){
             setItem(((Double) num).intValue() - 1, name.value);
         } else {
+            Words.checkVariable(interpreter, name);
             Name n = new Name(ctx).create();
             if (interpreter.caughtError) return this;
             String target = n.name;
@@ -65,7 +67,7 @@ public class Set extends Node {
 
     // set 2nd item in mylist to "x"
     private void setItem(int n, String ordinal){
-        interpreter.tokenManager.expectTokenClassic("KEYWORD:item|KEYWORD:character");
+        interpreter.tokenManager.expectTokenClassic("IDENTIFIER:character|IDENTIFIER:item|KEYWORD:item");
         interpreter.tokenManager.expectToken(PrebuiltTusanTokenType.LOGIC, "in");
         interpreter.tokenManager.nextToken();
         Object container = new Factor(ctx).create().value;

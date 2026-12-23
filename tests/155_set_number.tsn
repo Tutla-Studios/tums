@@ -1,0 +1,4 @@
+# expect error
+print "[T] set_number start"
+set 5 to 3
+print "wrong: ran after the mistake"

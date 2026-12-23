@@ -11,6 +11,8 @@ import java.util.Map;
 ///
 /// `event_item == ITEM_DIAMOND` is true when the item is a diamond, and printing an item prints its type.
 ///
+/// The properties are read again after an effect or a `wait`, and at least four times a second, as long as that item is where it was.
+///
 /// ## Enchantments
 ///
 /// There is a property for each enchantment, called `ENCHANTMENT_` and its name in capitals. `change event_item's ENCHANTMENT_SHARPNESS to 5` adds it, `to nothing` takes it away. Levels go up to 255.

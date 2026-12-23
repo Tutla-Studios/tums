@@ -19,7 +19,5 @@ on server_start
     print flag
     print box's size
     print 1st item in l
-    print "[T] event_scope event_player should be undefined:"
-    print event_player
 end
 print "[T] event_scope ok"

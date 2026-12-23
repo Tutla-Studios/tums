@@ -1,5 +1,11 @@
 package net.tutla.tums.common;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import java.util.Collections;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,12 +57,14 @@ public final class TumsCustomContent implements CustomContent {
     }
 
     private static final int WAIT_SECONDS = 60;
+    /** These are drawn in a way that cannot be copied */
+    private static final Set<String> PEOPLE = Set.of("minecraft:player", "minecraft:mannequin");
 
     private final CountDownLatch ready = new CountDownLatch(1);
-    private final Map<String, Custom> all = new LinkedHashMap<>();
-    private final Map<String, String> problems = new LinkedHashMap<>();
+    private final Map<String, Custom> all = Collections.synchronizedMap(new LinkedHashMap<>());
+    private final Map<String, String> problems = new ConcurrentHashMap<>();
     /** The ones that are there, but do not look as the script says. They stay, as a world may have them in it */
-    private final Map<String, String> lookProblems = new LinkedHashMap<>();
+    private final Map<String, String> lookProblems = new ConcurrentHashMap<>();
     private final Map<String, Block> blocks = new LinkedHashMap<>();
     private final Map<EntityType<? extends LivingEntity>, EntityType<?>> entities = new LinkedHashMap<>();
     /** How they look, only known on a client */
@@ -82,7 +90,8 @@ public final class TumsCustomContent implements CustomContent {
                 if (wrong != null) lookProblems.put(key, wrong);
             }
         }
-        if (pack != null) pack.write();
+        String unwritten = pack == null ? null : pack.write();
+        if (unwritten != null) all.keySet().forEach(key -> lookProblems.put(key, unwritten));
     }
 
     private static String key(Blueprint.Kind kind, String name) {
@@ -111,34 +120,59 @@ public final class TumsCustomContent implements CustomContent {
             case BLOCK -> BuiltInRegistries.BLOCK.containsKey(base);
             case ENTITY -> BuiltInRegistries.ENTITY_TYPE.containsKey(base);
         };
+        if (there && declaration.kind() == Blueprint.Kind.ENTITY && PEOPLE.contains(base.toString())) {
+            return "No custom entity can be made from " + base + ", only from a mob";
+        }
         return there ? null : declaration.base() + " is not " + declaration.kind().text + " of Minecraft's own, so nothing can be made from it";
     }
 
     @Override
     public String problem(Blueprint.Kind kind, String name) {
-        try {
-            ready.await(WAIT_SECONDS, TimeUnit.SECONDS); // scripts already run while NeoForge is still registering
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
         String key = key(kind, name);
+        if (all.containsKey(key)) {
+            boolean done = false;
+            try {
+                done = ready.await(WAIT_SECONDS, TimeUnit.SECONDS); // scripts already run while NeoForge is still registering
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            if (!done || broken) return "The game could not add the custom " + kind.name().toLowerCase() + " " + name;
+        }
         if (all.containsKey(key)) return lookProblems.get(key);
         return problems.getOrDefault(key, "The game does not have the custom " + kind.name().toLowerCase() + " " + name
                 + " yet, restart it to add it");
     }
 
     private List<Custom> of(Blueprint.Kind kind) {
-        return all.values().stream().filter(custom -> custom.kind == kind).toList();
+        synchronized (all) {
+            return all.values().stream().filter(custom -> custom.kind == kind).toList();
+        }
+    }
+
+    private volatile boolean broken = false;
+
+    // when something goes wrong here the scripts have to know, or they would wait for it
+    private void registering(Runnable register) {
+        try {
+            register.run();
+        } catch (RuntimeException | Error e) {
+            broken = true;
+            ready.countDown();
+            throw e;
+        }
     }
 
     // ---------------------------------------------------------------- registering
 
     public void registerBlocks(BiConsumer<Identifier, Block> register) {
+        registering(() -> addBlocks(register));
+    }
+
+    private void addBlocks(BiConsumer<Identifier, Block> register) {
         for (Custom custom : of(Blueprint.Kind.BLOCK)) {
             Block base = BuiltInRegistries.BLOCK.getValue(custom.base);
             BlockState state = base.defaultBlockState();
-            // Not a full copy: some of that asks for settings the other block has and this one does not. It needs no
-            // special tool either, as which one that is comes from a datapack
+            // Not a full copy: some of that asks for settings the other block has and this one does not
             int light = state.getLightEmission();
             BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, custom.id()))
@@ -146,16 +180,21 @@ public final class TumsCustomContent implements CustomContent {
                     .strength(base.defaultDestroyTime(), base.getExplosionResistance())
                     .friction(base.getFriction())
                     .lightLevel(it -> light);
-            // with a model it may not fill the whole block, and the sides of its neighbours can be seen past it
-            if (custom.shaped || !state.canOcclude()) properties.noOcclusion();
+            // the sides of its neighbours can be seen past one that does not fill the whole block, like a fence or one
+            // with a model
+            if (custom.shaped || !state.isSolidRender()) properties.noOcclusion();
             Private.copy(BlockBehaviour.Properties.class, "blockSoundSet", base.properties(), properties);
-            Block block = new CustomBlock(properties);
+            Block block = new CustomBlock(properties, state);
             blocks.put(custom.name, block);
             register.accept(custom.id(), block);
         }
     }
 
     public void registerItems(BiConsumer<Identifier, Item> register) {
+        registering(() -> addItems(register));
+    }
+
+    private void addItems(BiConsumer<Identifier, Item> register) {
         blocks.forEach((name, block) -> {
             Identifier id = Identifier.fromNamespaceAndPath(NAMESPACE, name);
             register.accept(id, new BlockItem(block, new Item.Properties()
@@ -183,6 +222,10 @@ public final class TumsCustomContent implements CustomContent {
     }
 
     public void registerEntities(BiConsumer<Identifier, EntityType<?>> register) {
+        registering(() -> addEntities(register));
+    }
+
+    private void addEntities(BiConsumer<Identifier, EntityType<?>> register) {
         for (Custom custom : of(Blueprint.Kind.ENTITY)) {
             EntityType<?> base = BuiltInRegistries.ENTITY_TYPE.getValue(custom.base);
             // only asked now, as NeoForge does not have every attribute any earlier
@@ -231,8 +274,17 @@ public final class TumsCustomContent implements CustomContent {
 
     /** Drops itself, without needing a loot table from a datapack */
     private static final class CustomBlock extends Block {
-        CustomBlock(Properties properties) {
+        private final BlockState madeFrom;
+
+        CustomBlock(Properties properties, BlockState madeFrom) {
             super(properties);
+            this.madeFrom = madeFrom;
+        }
+
+        // which tools are good for a block comes from datapacks, which know the other one
+        @Override
+        protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+            return madeFrom.getDestroyProgress(player, level, pos);
         }
 
         @Override

@@ -1,0 +1,4 @@
+# expect error
+print "[T] wait_negative start"
+wait -1
+print "wrong: ran after the mistake"

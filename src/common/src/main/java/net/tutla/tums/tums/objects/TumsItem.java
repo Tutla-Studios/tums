@@ -35,6 +35,16 @@ public abstract class TumsItem extends TumsObject implements ItemProperties {
         ItemStack get();
 
         void set(ItemStack stack);
+
+        /** What is there now, only to read it. Empty if it is gone */
+        default ItemStack look() {
+            return get();
+        }
+
+        /** What runs something on the thread for {@link #look} */
+        default Consumer<Runnable> game() {
+            return TumsServerActions.current()::run;
+        }
     }
 
     /** A copy of the item as it was last read */
@@ -56,6 +66,19 @@ public abstract class TumsItem extends TumsObject implements ItemProperties {
             throw new IllegalArgumentException("The " + getType() + " is not there anymore");
         }
         stack = now.copy();
+    }
+
+    @Override
+    protected Consumer<Runnable> game() {
+        return slot == null ? null : slot.game();
+    }
+
+    @Override
+    protected boolean find() {
+        ItemStack now = slot.look();
+        if (now.isEmpty() || now.getItem() != stack.getItem()) return false;
+        stack = now.copy();
+        return true;
     }
 
     /** Changes a copy and puts that in the slot, so the game notices */

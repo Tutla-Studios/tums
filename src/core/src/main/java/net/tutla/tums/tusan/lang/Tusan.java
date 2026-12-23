@@ -113,7 +113,7 @@ public class Tusan {
     private static final List<LexerRule> DEFAULT_LEXER_RULES = List.of( // ORDER MATTERS!
             // 's right after a name (box's size), so a string like 'single' is not read as a property
             new LexerRule(PrebuiltTusanTokenType.PROPERTY, "(?<=[A-Za-z0-9_)\\]])'s(?![A-Za-z0-9_'\"])"),
-            new LexerRule(PrebuiltTusanTokenType.STRING, "\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'"),
+            new LexerRule(PrebuiltTusanTokenType.STRING, "\"(?:[^\"\\\\]++|\\\\.)*+\"|'(?:[^'\\\\]++|\\\\.)*+'"), // ++ and *+, or a long text overflows the stack
             new LexerRule(PrebuiltTusanTokenType.IDENTIFIER, "\\b\\d+(?:st|nd|rd|th)\\b").setGroup(PrebuiltTusanTokenGroup.IDENTIFIER), // ordinals: 1st, 2nd, 3rd...
             new LexerRule(PrebuiltTusanTokenType.NUMBER, "\\d+(\\.\\d+)?"),
             new LexerRule(PrebuiltTusanTokenType.BOOL, WordedPattern.makeWordedPattern(List.of("true", "false")) ),
@@ -231,7 +231,7 @@ public class Tusan {
                 Node stmtNode = Node.instantiateNode(statementNode, ctx);
                 stmtNode.create();
             }
-            if (ctx.tokenContext.getNextToken() == null){
+            if (ctx.getPos() >= ctx.tokenContext.length()-1){
                 ctx.interpreter.meetEnd();
             } else {
                 Token e = ctx.tokenContext.nextToken();

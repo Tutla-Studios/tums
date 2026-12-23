@@ -1,0 +1,17 @@
+print "[T] while_condition_once start"
+function f(list):
+    set 1st item in list to 1st item in list + 1
+    return 1st item in list < 4
+end
+set calls to [0]
+set rounds to 0
+while f(calls) do
+    set rounds to rounds + 1
+end
+if rounds != 3 then
+    print "wrong: " + rounds + " rounds"
+end
+if 1st item in calls != 4 then
+    print "wrong: " + 1st item in calls + " calls"
+end
+print "[T] while_condition_once ok"

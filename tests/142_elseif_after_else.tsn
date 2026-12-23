@@ -1,0 +1,10 @@
+# expect error
+print "[T] elseif_after_else start"
+if false then
+    print "wrong"
+else
+    print "a"
+elseif true then
+    print "b"
+end
+print "wrong: ran after the mistake"

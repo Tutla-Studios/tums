@@ -28,6 +28,10 @@ The group of its lexer rule
 
 The text in the script. That of a string has its quotes around it
 
+### `public boolean startsLine`
+
+Whether it is the first one on its line
+
 ### `public Interpreter interpreter`
 
 The interpreter it belongs to
@@ -35,6 +39,14 @@ The interpreter it belongs to
 ### `public Token(TokenType type, String value, Interpreter interpreter)`
 
 Creates a token. It has no group until `setGroup`
+
+### `public Token copyFor(Interpreter interpreter)`
+
+Returns the same token for another interpreter
+
+### `public String toString()`
+
+The text in the script, for messages
 
 ### `public Token setGroup(TokenGroup group)`
 

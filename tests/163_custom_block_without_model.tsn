@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] custom_block_without_model start"
+create custom block "look_chest" from BLOCK_CHEST as x
+print "wrong: a chest has no model"

@@ -7,6 +7,8 @@ import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.expression.Expression;
 
+import java.util.List;
+
 /// ```lua
 /// set health to 5
 ///
@@ -51,11 +53,21 @@ public class If extends Node {
             return this;
         }
         boolean runElse = false;
+        boolean elseSeen = false;
 
         while (!end){
             // after a return or a break inside a branch, the rest of this if is only skipped over
             boolean stopped = interpreter.end || interpreter.breaking;
             Token nxt = interpreter.tokenManager.getNextToken();
+            if (nxt.type == PrebuiltTusanTokenType.ENDSCRIPT){
+                interpreter.error("SyntaxError", "This if has no end", List.of("Write end after its last line"));
+            }
+            if (structures == 0 && elseSeen && nxt.type == PrebuiltTusanTokenType.KEYWORD
+                    && (nxt.value.equals("else") || nxt.value.equals("elseif"))){
+                interpreter.tokenManager.nextToken();
+                interpreter.error("SyntaxError", "There is already an else before this " + nxt.value,
+                        List.of("An if can have only one else, and it goes last"));
+            }
             if (nxt.type== PrebuiltTusanTokenType.ENDSTRUCTURE){
                 if (structures == 0){
                     interpreter.tokenManager.nextToken();
@@ -88,6 +100,7 @@ public class If extends Node {
                     runElse = false;
                 }
             } else if((nxt.type == PrebuiltTusanTokenType.KEYWORD && nxt.value.equals("else")) && structures == 0){
+                elseSeen = true;
                 interpreter.tokenManager.nextToken();
                 if (!runIf && success == false){
                     runElse = true;

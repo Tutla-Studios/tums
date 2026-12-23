@@ -20,6 +20,7 @@ public enum PrebuiltTusanTokenType implements TokenType { // these are currently
 
     IDENTIFIER, // undefined keywords basically
     ENDSCRIPT, // end of script
+    UNKNOWN, // characters that no rule knows, which is an error
     // keywords
     KEYWORD,
     STRUCTURE,

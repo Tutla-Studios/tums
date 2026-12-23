@@ -1,5 +1,8 @@
 package net.tutla.tums.common;
 
+import net.tutla.tums.tums.objects.TumsPlayer;
+import net.tutla.tums.platform.object.Properties;
+import net.minecraft.util.StringUtil;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -11,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -21,7 +23,6 @@ import net.tutla.tums.platform.GameThread;
 import net.tutla.tums.platform.Walk;
 import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tums.objects.TumsListedPlayer;
-import net.tutla.tums.tusan.Variable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,11 @@ final class TumsClientActions implements ClientActions {
 
     static void install() {
         Tums.setClientActions(new TumsClientActions());
+    }
+
+    @Override
+    public void run(Runnable action) {
+        client(client -> action.run());
     }
 
     private static void client(Consumer<Minecraft> action) {
@@ -64,9 +70,8 @@ final class TumsClientActions implements ClientActions {
                     all.add(new TumsListedPlayer("player", listed.getProfile().name(), listed.getProfile().id(),
                             listed.getGameMode().getName(), listed.getLatency()));
                 } else {
-                    TumsObject player = TumsCommon.objects().player("player", near);
-                    // only the list has it on the client
-                    player.properties.put("ping", new Variable("ping", (double) listed.getLatency(), null));
+                    TumsPlayer player = TumsCommon.objects().player("player", near);
+                    player.setListedPing(listed.getLatency());
                     all.add(player);
                 }
             }
@@ -81,6 +86,10 @@ final class TumsClientActions implements ClientActions {
         if (message.length() > MAX_CHAT_LENGTH) {
             throw new IllegalArgumentException("A chat message can be at most " + MAX_CHAT_LENGTH + " characters long");
         }
+        message.codePoints().filter(character -> !StringUtil.isAllowedChatCharacter(character)).findFirst().ifPresent(character -> {
+            throw new IllegalArgumentException("A chat message cannot have " + (character == '\n' ? "more than one line"
+                    : Character.isISOControl(character) ? "the character with the number " + character : Character.toString(character) + " in it"));
+        });
         player(player -> {
             if (message.startsWith("/")) {
                 player.connection.sendCommand(message.substring(1));
@@ -120,9 +129,11 @@ final class TumsClientActions implements ClientActions {
 
     @Override
     public void look(double yaw, double pitch) {
+        float to = Properties.yaw(yaw);
+        Properties.between("pitch", pitch, -90, 90);
         player(player -> {
-            player.setYRot(Mth.wrapDegrees((float) yaw));
-            player.setXRot(Math.clamp((float) pitch, -90.0F, 90.0F));
+            player.setYRot(to);
+            player.setXRot((float) pitch);
         });
     }
 

@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] custom_look_cut_picture start"
+create custom item "look_cut" texture "looks/images/cut_off.png" as x
+print "wrong: only half of the picture is there"

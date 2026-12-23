@@ -27,7 +27,13 @@ public class Power extends Node {
                 interpreter.error("TypeError", "Expected numbers for a power", null);
                 return this;
             }
-            value = Math.pow(base.doubleValue(), power.doubleValue());
+            double from = base.doubleValue(), to = power.doubleValue();
+            if (from == 0 && to < 0) interpreter.error("ZeroDivisionError", "0 to a power below 0 divides by 0", null);
+            double result = Math.pow(from, to);
+            if (Double.isNaN(result) && !Double.isNaN(from) && !Double.isNaN(to)){
+                interpreter.error("TypeError", "A number below 0 can only have a whole number as its power", null);
+            }
+            value = result;
         }
         return this;
     }

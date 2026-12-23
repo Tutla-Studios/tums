@@ -41,6 +41,7 @@ package net.tutla.tums.tums;
 ///
 /// - Events start once every script has loaded. One that happens earlier waits for that
 /// - Every event runs on its own, next to the scripts, other events and the game. A `wait` in one does not hold up anything else
+/// - In one script they begin in the order they happened. The next one begins when the one before is done, gets to a `wait` or `move`, or has taken a quarter of a second
 /// - A script hears about an event after it happened, so it cannot stop it
 /// - An `on` inside of another `on` does nothing
 ///
@@ -102,7 +103,7 @@ public enum EventType {
     /// - `event_player` - The [player](https://wiki.tutla.net/tums/scripting/types/player)
     /// - `event_message` - What they said
     PLAYER_CHAT,
-    /// When a player runs a command.
+    /// When a player runs a command. It can be one of your own: when the server has no such command and a script with this event has its name in quotes, like `if event_command == "kit" then`, the player is not told that it is unknown.
     /// - `event_player` - The [player](https://wiki.tutla.net/tums/scripting/types/player)
     /// - `event_command` - The command, without the `/`
     PLAYER_COMMAND,
@@ -165,12 +166,12 @@ public enum EventType {
     /// - `event_player` - The [player](https://wiki.tutla.net/tums/scripting/types/player)
     /// - `event_item` - The [item](https://wiki.tutla.net/tums/scripting/types/item), like `minecraft:ender_pearl`
     ITEM_USE,
-    /// When a player drops an item.
+    /// When a player drops an item. What `give` leaves on the ground because it does not fit is not dropped by them.
     /// - `event_player` - The [player](https://wiki.tutla.net/tums/scripting/types/player)
     /// - `event_item` - The [item](https://wiki.tutla.net/tums/scripting/types/item), like `minecraft:dirt`
     /// - `event_amount` - How many
     ITEM_DROP,
-    /// When a player picks up an item.
+    /// When a player picks up an item, or a part of it if not all of it fits.
     /// - `event_player` - The [player](https://wiki.tutla.net/tums/scripting/types/player)
     /// - `event_item` - The [item](https://wiki.tutla.net/tums/scripting/types/item), like `minecraft:dirt`
     /// - `event_amount` - How many
@@ -179,9 +180,9 @@ public enum EventType {
     /// - `event_player` - The [player](https://wiki.tutla.net/tums/scripting/types/player)
     /// - `event_entity` - The [entity](https://wiki.tutla.net/tums/scripting/types/entity)
     ENTITY_USE,
-    /// When a player, mob or other living entity is hurt and survives it. A hit that kills is `player_death` or `entity_death`.
+    /// When a player, mob or other living entity is hurt and survives it, also with a totem. A hit that kills is `player_death` or `entity_death`.
     /// - `event_entity` - The [entity](https://wiki.tutla.net/tums/scripting/types/entity) that was hurt
-    /// - `event_damage` - How much health it lost, 2 is one heart
+    /// - `event_damage` - How much health it lost, 2 is one heart. Without what absorption took: a hit that only takes absorption is no event
     /// - `event_cause` - What did it, like `fall`, `player_attack` or `lava`
     /// - `event_attacker` - The [entity](https://wiki.tutla.net/tums/scripting/types/entity) that did it, or `nothing`
     ENTITY_DAMAGE,

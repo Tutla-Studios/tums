@@ -1,0 +1,26 @@
+print "[T] return_before_else start"
+function f(n):
+    if n == 1 then
+        return
+    elseif n == 2 then
+        return
+    else
+        return "other"
+    end
+    print "wrong, after a return"
+end
+function g():
+    return
+    print "wrong, the line after return is not its value"
+end
+if f(1) != nothing then
+    print "wrong 1"
+end
+if f(2) != nothing then
+    print "wrong 2"
+end
+if f(3) != "other" then
+    print "wrong 3"
+end
+g()
+print "[T] return_before_else ok"

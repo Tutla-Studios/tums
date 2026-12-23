@@ -1,0 +1,6 @@
+# expect error
+print "[T] loop_as_number start"
+loop 2 times as 5
+    print "x"
+end
+print "wrong: ran after the mistake"

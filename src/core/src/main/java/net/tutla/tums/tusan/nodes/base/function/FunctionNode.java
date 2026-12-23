@@ -34,6 +34,8 @@ import java.util.List;
 ///
 /// `return [value]` ends the function and gives the value back. `return` on its own, or a function without one, gives `nothing`.
 ///
+/// The value has to be on the same line as `return`.
+///
 /// Outside of a function `return` ends the script, or that run of the event.
 ///
 /// ## Parameters
@@ -53,7 +55,8 @@ import java.util.List;
 /// - Give one of those by its name, and one without a `=` never by its name
 /// - `: STRING` after the name means only that type is accepted, anything else is a `TypeError`. The types are `NUMBER`, `STRING`, `BOOL`, `NOTHING`, `LIST`, `TSON` and `ANY`. Without one everything is accepted
 /// - A player, an entity, an item or a block has no type of its own, so leave it out or use `ANY`
-/// - A type can go together with a default: `amount: NUMBER = 1`
+/// - A type can go together with a default of that type, or `nothing`: `amount: NUMBER = 1`
+/// - Every call gets a new copy of a default, so changing a list in it does not change the next call
 ///
 /// ## Variables in a function
 ///
@@ -122,6 +125,11 @@ public class FunctionNode extends Node { // named this way to avoid any conflict
                     interpreter.tokenManager.nextToken();
                     interpreter.tokenManager.nextToken();
                     parameter.setFallback(new Expression(ctx).create().value);
+                    Types given = Utils.getTypeOfValue(parameter.fallback);
+                    // nothing is fine for any type: the parameter was left out
+                    if (parameter.type != Types.ANY && given != Types.NOTHING && given != parameter.type){
+                        interpreter.error("TypeError", "The default of " + parameterName + " in " + name + "() is not a " + parameter.type.name(), null);
+                    }
                 } else if (optionalSeen){
                     interpreter.error("SyntaxError", "You cannot use required parameters after optional parameters", Arrays.asList("Move the optional parameters to the end of the function"));
                 } else {

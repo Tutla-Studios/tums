@@ -24,6 +24,10 @@ The handlers are in its `events`
 
 The handlers listening to an event, as a list of their own, so events can read it while a script registers more
 
+### `public boolean hasCommand(String command)`
+
+Whether a script has an `on player_command` for this command: one that has its name in a text, there or in a function
+
 ### `public synchronized void add(InterpreterData intr)`
 
 Adds the event handlers of a script that has run

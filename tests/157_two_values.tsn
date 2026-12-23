@@ -1,0 +1,4 @@
+# expect error
+print "[T] two_values start"
+print 1 2
+print "wrong: ran after the mistake"

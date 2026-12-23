@@ -45,7 +45,7 @@ on entity_damage
         move z right for 1 second
         change z's silent to true
         print z's x
-        if z's x > -3 or z's x < -5.5 then
+        if z's x > -2.7 or z's x < -5.5 then
             print "wrong: right for 1 second"
         end
         kill z

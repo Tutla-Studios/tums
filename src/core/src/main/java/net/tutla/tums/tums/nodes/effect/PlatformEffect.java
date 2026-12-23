@@ -4,11 +4,13 @@ import net.tutla.tums.Tums;
 import net.tutla.tums.platform.ClientActions;
 import net.tutla.tums.platform.ServerActions;
 import net.tutla.tums.platform.object.Blueprint;
+import net.tutla.tums.platform.object.Properties;
 import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tums.TumsTokenType;
 import net.tutla.tums.tusan.MinecraftEnvironment;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.Variable;
+import net.tutla.tums.tusan.interpreter.ScriptRun;
 import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.node.Node;
@@ -62,6 +64,15 @@ abstract class PlatformEffect extends Node {
             value = v.properties.get("name").value;
         }
         return value == null ? "nothing" : String.valueOf(value);
+    }
+
+    /** Text for a player to read */
+    String message() {
+        String text = text();
+        if (text.length() > Properties.MAX_TEXT) {
+            interpreter.error("EffectError", "This text is too long, it can have at most " + Properties.MAX_TEXT + " characters", null);
+        }
+        return text;
     }
 
     double number() {
@@ -157,7 +168,14 @@ abstract class PlatformEffect extends Node {
         return interpreter.getCompileEnvironment() == MinecraftEnvironment.CLIENT;
     }
 
+    /** An effect that changes something in the game */
     void onServer(Consumer<ServerActions> effect) {
+        askServer(effect);
+        ScriptRun.acted();
+    }
+
+    /** One that does not, so nothing has to be read again */
+    void askServer(Consumer<ServerActions> effect) {
         ServerActions server = Tums.getServerActions();
         if (server == null) {
             interpreter.error("NoServer", "There is no server running here (yet)",
@@ -174,6 +192,7 @@ abstract class PlatformEffect extends Node {
             return;
         }
         run(() -> effect.accept(client));
+        ScriptRun.acted();
     }
 
     void run(Runnable effect) {

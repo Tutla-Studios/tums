@@ -1,5 +1,6 @@
 package net.tutla.tums.paper;
 
+import java.util.function.Consumer;
 import net.tutla.tums.platform.object.EntityProperties;
 import net.tutla.tums.platform.object.TumsObject;
 import org.bukkit.Bukkit;
@@ -48,6 +49,17 @@ public class PaperEntity extends TumsObject implements EntityProperties {
     }
 
     @Override
+    protected Consumer<Runnable> game() {
+        return TumsPaperActions.game();
+    }
+
+    @Override
+    protected boolean find() {
+        prepare();
+        return true;
+    }
+
+    @Override
     public String toString() {
         return getName();
     }
@@ -72,6 +84,14 @@ public class PaperEntity extends TumsObject implements EntityProperties {
 
     @Override
     public void setNametag(String name) {
+        if (name != null && name.indexOf('\n') >= 0) {
+            try {
+                main.customName(ServerInternals.text(name));
+                return;
+            } catch (LinkageError e) {
+                // Spigot
+            }
+        }
         main.setCustomName(name);
     }
 
@@ -180,7 +200,7 @@ public class PaperEntity extends TumsObject implements EntityProperties {
     }
 
     // the game keeps these as floats: 0.1 and not 0.10000000149
-    private static double round(double n) {
+    static double round(double n) {
         return Double.parseDouble(Float.toString((float) n));
     }
 
@@ -195,10 +215,20 @@ public class PaperEntity extends TumsObject implements EntityProperties {
         return all;
     }
 
-    @Override
-    public void setAttribute(String id, double base) {
+    private static Attribute attribute(String id) {
         Attribute attribute = find(Registry.ATTRIBUTE, id);
         if (attribute == null) throw new IllegalArgumentException("There is no attribute called " + id);
+        return attribute;
+    }
+
+    @Override
+    public double[] getAttributeRange(String id) {
+        return ServerInternals.range(attribute(id));
+    }
+
+    @Override
+    public void setAttribute(String id, double base) {
+        Attribute attribute = attribute(id);
         AttributeInstance instance = living().getAttribute(attribute);
         if (instance == null) throw new IllegalArgumentException(getName() + " does not have the attribute " + id);
         instance.setBaseValue(base);
@@ -297,7 +327,7 @@ public class PaperEntity extends TumsObject implements EntityProperties {
 
     @Override
     public Boolean isInvulnerable() {
-        return main.isInvulnerable();
+        return ServerInternals.invulnerable(main);
     }
 
     @Override

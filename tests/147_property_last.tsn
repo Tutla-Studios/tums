@@ -1,0 +1,4 @@
+# expect error
+print "[T] property_last start"
+set t to 1
+print t's

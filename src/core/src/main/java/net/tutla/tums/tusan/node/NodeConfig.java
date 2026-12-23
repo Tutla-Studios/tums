@@ -36,9 +36,9 @@ public class NodeConfig {
         return category;
     }
 
-    /// Stops `run()` from calling `create()`, for a node that overrides `run()`. There is no way back: `false` does the same as `true`
+    /// Stops `run()` from calling `create()`, for a node that overrides `run()`
     public NodeConfig setForceUseCustom(boolean custom){
-        forceUseCustom = true;
+        forceUseCustom = custom;
         return this;
     }
 

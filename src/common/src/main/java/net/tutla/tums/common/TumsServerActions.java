@@ -1,5 +1,6 @@
 package net.tutla.tums.common;
 
+import net.tutla.tums.platform.object.Properties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -117,6 +118,7 @@ public final class TumsServerActions implements ServerActions {
 
     @Override
     public void teleport(Object entity, double x, double y, double z) {
+        Properties.place(x, y, z);
         run(() -> entity(entity).teleportTo(x, y, z));
     }
 
@@ -131,9 +133,11 @@ public final class TumsServerActions implements ServerActions {
             if (count < 1 || count > max * 100) {
                 throw new IllegalArgumentException("You can give 1 to " + max * 100 + " of " + item + ", not " + count);
             }
-            for (int left = count; left > 0; left -= max) {
-                to.getInventory().placeItemBackInInventory(stack.copyWithCount(Math.min(left, max)), Prediction.SERVER_ONLY);
-            }
+            TumsEvents.giving(() -> {
+                for (int left = count; left > 0; left -= max) {
+                    to.getInventory().placeItemBackInInventory(stack.copyWithCount(Math.min(left, max)), Prediction.SERVER_ONLY);
+                }
+            });
         });
     }
 
@@ -157,6 +161,7 @@ public final class TumsServerActions implements ServerActions {
 
     @Override
     public void spawn(Blueprint blueprint, String world, double x, double y, double z) {
+        Properties.place(x, y, z);
         run(() -> {
             ServerLevel level = level(world);
             BlockPos pos = BlockPos.containing(x, y, z);

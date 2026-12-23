@@ -1,0 +1,5 @@
+# expect error
+print "[T] property_of_nothing start"
+set a to 1
+print a's z's c
+print "wrong: ran after the mistake"

@@ -73,12 +73,12 @@ Scripts run on threads of their own, where the game must not be touched. Read [A
 It is in `interpreter.tokenManager`, and has these methods:
 
 - `TokenManager(Interpreter interpreter)` - Creates a token manager for an interpreter. Every interpreter already has one in `interpreter.tokenManager`
-- `getNextToken()` - Gets next token without consuming it
+- `getNextToken()` - Gets next token without consuming it. At the end of the script that is the `ENDSCRIPT` again
 - `getCurrentToken()` - Gets the current token
 - `nextToken()` - Returns the next token and consumes it
 - `expectTokenType(TokenType token)` - Expect the next token to be of a specific type (not group). If it doesn't match it calls an error
 - `expectToken(TokenType token, String name)` - Expect a token as is, if it doesnt match it calls an error
-- `expectTokenClassic(String tokenTypes)` - Expect the next token to match one of the `|` separated options, each a token type like `IDENTIFIER` or a value like `KEYWORD:item`. If none match it calls an error
+- `expectTokenClassic(String tokenTypes)` - Expect the next token to match one of the `|` separated options, each a token type like `IDENTIFIER` or one with a value like `KEYWORD:item`, where the group will do too. If none match it calls an error
 - `setTokens(List<Token> tokens)` - Replaces the list of tokens
 - `changeTokensParent(Interpreter interpreter)` - Moves the tokens and this token manager over to another interpreter
 - `get(int pos)` - Get token at position

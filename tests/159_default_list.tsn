@@ -1,0 +1,13 @@
+print "[T] default_list start"
+function f(n = [1, 2]):
+    set old to 1st item in n
+    set 1st item in n to 9
+    return old
+end
+if f() != 1 then
+    print "wrong first"
+end
+if f() != 1 then
+    print "wrong second, the default was changed"
+end
+print "[T] default_list ok"

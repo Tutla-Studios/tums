@@ -23,6 +23,6 @@ A block in the world, like `event_block` in a `block_use` event. Here are all of
 
 Change one with the [change](/tums/scripting/basic/effects) effect, like `change event_block's type to BLOCK_GOLD_BLOCK`. The ones marked *read only* cannot be changed.
 
-`event_block == BLOCK_STONE` is true when the block is stone, and printing a block prints its type.
+`event_block == BLOCK_STONE` is true when the block is stone, and printing a block prints its type. The properties are read again after an effect or a `wait`, and at least four times a second.
 
 In a `block_break` event these are the properties the block had. Changing its `type` puts a new block in its place.

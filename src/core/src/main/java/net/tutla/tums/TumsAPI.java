@@ -1,5 +1,9 @@
 package net.tutla.tums;
 
+import net.tutla.tums.tusan.interpreter.InterpreterData;
+import net.tutla.tums.tusan.interpreter.ScriptRun;
+import java.util.Locale;
+import java.util.Objects;
 import net.tutla.tums.tusan.MinecraftEnvironment;
 import net.tutla.tums.tusan.Variable;
 import net.tutla.tums.tusan.interpreter.Interpreter;
@@ -166,64 +170,96 @@ public class TumsAPI {
 
     /// Queues a script to compile and run on the Tums script thread, after the scripts queued before it, then registers its data. Returns straight away. See [Interpreter](https://wiki.tutla.net/tums/developer/interpreter)
     public static void runScript(Path script, Tusan tusan, MinecraftEnvironment environment){
+        Objects.requireNonNull(script, "There is no script to run");
+        Objects.requireNonNull(tusan, "A script needs a language to run in");
         synchronized (SCRIPTS) {
-            loading = loading.thenRunAsync(() -> {
+            queue(() -> {
                 Interpreter interpreter = new Interpreter(tusan);
                 try {
                     interpreter.setup(null, null, null, script, environment);
                     interpreter.compile(); // where every script in the dir gets executed
-                } catch (Exception e){
-                    e.printStackTrace();
+                } finally {
+                    if (interpreter.data != null) getRegister().add(interpreter.data);
                 }
-                if (interpreter.data != null) getRegister().add(interpreter.data);
-            }, SCRIPTS);
+            });
         }
     }
+
+    private static final int STACK_SIZE = 16 << 20; // bytes. Functions calling functions need a lot of it
 
     // Scripts load here, one after another, in the order they were queued. A daemon, so it never keeps
     // the game from closing.
-    private static final ExecutorService SCRIPTS = Executors.newSingleThreadExecutor(daemon("Tums scripts"));
+    private static final ExecutorService SCRIPTS = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(null, task, "Tums scripts", STACK_SIZE);
+        thread.setDaemon(true);
+        return thread;
+    });
 
-    // Done once every script queued so far has loaded. Events fired before then wait for it, so an event
+    // How much is queued there. Events that happen before all of it is done go to the end of that queue, so an event
     // fired straight after queuing the scripts (Paper's server_start) still finds their handlers.
-    private static CompletableFuture<Void> loading = CompletableFuture.completedFuture(null);
+    private static int queued = 0;
 
-    // Every event handler runs on a thread of its own, at the same time as the others
-    private static final ExecutorService EVENTS = Executors.newCachedThreadPool(daemon("Tums event"));
+    // Every event handler runs on a thread of its own. Virtual ones, as there can be thousands waiting at once
+    private static final ExecutorService EVENTS = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("Tums event").factory());
 
-    private static ThreadFactory daemon(String name){
-        return task -> {
-            Thread thread = new Thread(task, name);
-            thread.setDaemon(true);
-            return thread;
-        };
-    }
-
-    /// Fires an event: every handler listening to it runs on its own thread with the given variables, on its own copy of its script, so nothing it does reaches the script, the registry or any other run. Returns straight away
-    public static void executeEvent(String name, HashMap<String, Variable> variables, MinecraftEnvironment env){
-        HashMap<String, Variable> eventVariables = variables == null ? new HashMap<>() : variables;
-        CompletableFuture<Void> loaded;
-        synchronized (SCRIPTS) {
-            loaded = loading;
-        }
-        loaded.thenRun(() -> {
-            List<Interpreter> handlers = Tums.getRegister().handlers(name.toUpperCase());
-            if (handlers == null) return; // not an event any script can listen to
-            for (Interpreter handler : handlers){
-                EVENTS.execute(() -> runHandler(handler, eventVariables, env));
+    // only while holding SCRIPTS
+    private static void queue(Runnable task){
+        queued++;
+        SCRIPTS.execute(() -> {
+            try {
+                task.run();
+            } catch (Throwable e){ // an Error too: whatever is wrong with one script, the others go on
+                e.printStackTrace();
+            } finally {
+                synchronized (SCRIPTS) {
+                    queued--;
+                }
             }
         });
     }
 
-    private static void runHandler(Interpreter handler, HashMap<String, Variable> variables, MinecraftEnvironment env){
-        try {
-            Interpreter run = handler.clone(); // tokens of its own
-            run.setCompileEnvironment(env);
-            run.data = handler.data.copy();    // variables of its own, copied from the script as it loaded
-            run.data.vars.putAll(variables);
-            run.compile();
-        } catch (Exception e) {
-            e.printStackTrace(); // one broken handler does not stop the others
+    /// Fires an event: every handler listening to it runs on its own thread with a copy of the given variables, on its own copy of its script, so nothing it does reaches the script, the registry or any other run. Handlers of the same script begin in the order the events were fired. Returns straight away
+    public static void executeEvent(String name, HashMap<String, Variable> variables, MinecraftEnvironment env){
+        String event = Objects.requireNonNull(name, "An event needs a name").toUpperCase(Locale.ROOT);
+        synchronized (SCRIPTS) {
+            if (queued == 0) {
+                fire(event, variables, env);
+            } else {
+                HashMap<String, Variable> now = copy(variables); // the caller may change them before it is its turn
+                queue(() -> fire(event, now, env));
+            }
         }
+    }
+
+    private static void fire(String event, HashMap<String, Variable> variables, MinecraftEnvironment env){
+        List<Interpreter> handlers = Tums.getRegister().handlers(event);
+        if (handlers == null) return; // not an event any script can listen to
+        for (Interpreter handler : handlers){
+            HashMap<String, Variable> own = copy(variables);
+            ScriptRun run = handler.data.script.next();
+            EVENTS.execute(() -> {
+                run.begin();
+                try {
+                    runHandler(handler, own, env);
+                } catch (Throwable e) {
+                    e.printStackTrace(); // one broken handler does not stop the others
+                } finally {
+                    run.end();
+                }
+            });
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static HashMap<String, Variable> copy(HashMap<String, Variable> variables){
+        return variables == null ? new HashMap<>() : new HashMap<>((Map<String, Variable>) InterpreterData.copyOf(variables));
+    }
+
+    private static void runHandler(Interpreter handler, HashMap<String, Variable> variables, MinecraftEnvironment env){
+        Interpreter run = handler.clone(); // tokens of its own
+        run.setCompileEnvironment(env);
+        run.data = handler.data.copy();    // variables of its own, copied from the script as it loaded
+        run.data.vars.putAll(variables);
+        run.compile();
     }
 }

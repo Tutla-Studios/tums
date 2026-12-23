@@ -146,7 +146,7 @@ When a player sends a chat message.
 
 ### player_command
 
-When a player runs a command.
+When a player runs a command. It can be one of your own: when the server has no such command and a script with this event has its name in quotes, like `if event_command == "kit" then`, the player is not told that it is unknown.
 
 | Variable | What it is |
 | --- | --- |
@@ -284,7 +284,7 @@ When a player right clicks with an item in their main hand. If they are aiming a
 
 ### item_drop
 
-When a player drops an item.
+When a player drops an item. What `give` leaves on the ground because it does not fit is not dropped by them.
 
 | Variable | What it is |
 | --- | --- |
@@ -294,7 +294,7 @@ When a player drops an item.
 
 ### item_pickup
 
-When a player picks up an item.
+When a player picks up an item, or a part of it if not all of it fits.
 
 | Variable | What it is |
 | --- | --- |
@@ -313,12 +313,12 @@ When a player right clicks an entity.
 
 ### entity_damage
 
-When a player, mob or other living entity is hurt and survives it. A hit that kills is `player_death` or `entity_death`.
+When a player, mob or other living entity is hurt and survives it, also with a totem. A hit that kills is `player_death` or `entity_death`.
 
 | Variable | What it is |
 | --- | --- |
 | `event_entity` | The [entity](/tums/scripting/types/entity) that was hurt |
-| `event_damage` | How much health it lost, 2 is one heart |
+| `event_damage` | How much health it lost, 2 is one heart. Without what absorption took: a hit that only takes absorption is no event |
 | `event_cause` | What did it, like `fall`, `player_attack` or `lava` |
 | `event_attacker` | The [entity](/tums/scripting/types/entity) that did it, or `nothing` |
 

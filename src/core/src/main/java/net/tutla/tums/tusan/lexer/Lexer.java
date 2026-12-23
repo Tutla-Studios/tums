@@ -12,6 +12,8 @@ import java.util.regex.Matcher;
 
 public class Lexer {
 
+    private static final String WORD = "[A-Za-z_][A-Za-z0-9_]*";
+
     public String text;
     private final Interpreter interpreter;
 
@@ -38,18 +40,40 @@ public class Lexer {
         this.lang = lang;
     }
 
+    private boolean newLine = true; // whether the next token is the first of its line
+
     private void register(TokenType name, String value, TokenGroup group) { // adds token
-        tokens.add(new Token(name, value, interpreter).setGroup(group));
+        // after 's any word is the name of a property, also one like end, if or health
+        if (!tokens.isEmpty() && tokens.getLast().type == PrebuiltTusanTokenType.PROPERTY && value.matches(WORD)) {
+            name = PrebuiltTusanTokenType.IDENTIFIER;
+            group = PrebuiltTusanTokenGroup.IDENTIFIER;
+        }
+        Token token = new Token(name, value, interpreter).setGroup(group);
+        token.startsLine = newLine;
+        newLine = false;
+        tokens.add(token);
         currentToken.setLength(0);
     }
 
+    // characters between two tokens which no rule knows
+    private void unknown(int from, int to) {
+        String text = this.text.substring(from, to);
+        // left by some editors: a mark at the start of the file, and other kinds of spaces
+        if (text.chars().allMatch(c -> c == '\uFEFF' || Character.isWhitespace(c) || Character.isSpaceChar(c))) return;
+        register(PrebuiltTusanTokenType.UNKNOWN, text.strip(), PrebuiltTusanTokenGroup.NONE);
+    }
+
     public List<Token> classify() {
-        Matcher matcher = lang.match(text);
+        TusanLanguageRules.Compiled rules = lang.compiled();
+        Matcher matcher = rules.pattern().matcher(text);
+        int done = 0;
 
         while (matcher.find()) {
+            if (matcher.start() > done) unknown(done, matcher.start());
+            done = matcher.end();
             boolean matched = false;
-            for (int i = 0; i < lang.getRules().size(); i++) {
-                LexerRule rule = lang.getRules().get(i);
+            for (int i = 0; i < rules.rules().size(); i++) {
+                LexerRule rule = rules.rules().get(i);
                 if (matcher.group("G" + i) != null) {
                     String value = matcher.group("G" + i);
                     register(rule.type(), value, rule.group);
@@ -85,10 +109,11 @@ public class Lexer {
                         register(PrebuiltTusanTokenType.IDENTIFIER, value, PrebuiltTusanTokenGroup.IDENTIFIER);
                     }
                 } else if (matcher.group("WHITESPACE") != null || matcher.group("COMMENT") != null) {
-                    // nothing to keep
+                    if (matcher.group().indexOf('\n') >= 0 || matcher.group().indexOf('\r') >= 0) newLine = true;
                 }
             }
         }
+        if (done < text.length()) unknown(done, text.length());
 
         register(PrebuiltTusanTokenType.ENDSCRIPT, "", PrebuiltTusanTokenGroup.NONE);
         return tokens;

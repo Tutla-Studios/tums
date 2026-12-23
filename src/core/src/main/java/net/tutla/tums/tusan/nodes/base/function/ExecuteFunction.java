@@ -1,5 +1,6 @@
 package net.tutla.tums.tusan.nodes.base.function;
 
+import net.tutla.tums.tusan.interpreter.InterpreterData;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.node.Node;
 import net.tutla.tums.tusan.Types;
@@ -89,7 +90,7 @@ public class ExecuteFunction extends Node {
 
         for (FunctionParameter parameter : optional.values()){
             if (!given.contains(parameter.name)){
-                functionInterpreter.data.vars.put(parameter.name, new Variable(parameter.name, parameter.fallback, new HashMap<>()));
+                functionInterpreter.data.vars.put(parameter.name, new Variable(parameter.name, InterpreterData.copyOf(parameter.fallback), new HashMap<>()));
             }
         }
 

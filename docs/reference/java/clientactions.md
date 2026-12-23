@@ -16,6 +16,10 @@ import net.tutla.tums.platform.ClientActions;
 
 ## Members
 
+### `void run(Runnable action)`
+
+Runs the action on the client's thread and waits for it, see `GameThread.run`
+
 ### `List<TumsObject> players()`
 
 Everyone in the player list of the server you are on, you too

@@ -24,11 +24,9 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.tutla.tums.platform.CustomContent;
 import net.tutla.tums.platform.object.Blueprint;
 
+import net.tutla.tums.common.TumsLooks.LookException;
+
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -52,14 +50,6 @@ import java.util.stream.Stream;
  */
 public final class TumsPack implements RepositorySource {
     private static final String NAMESPACE = CustomContent.NAMESPACE;
-    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'}; // every one starts with this
-
-    /** A mistake in how a script says something looks. The message is for its author */
-    private static final class LookException extends Exception {
-        LookException(String message) {
-            super(message);
-        }
-    }
 
     private final Path scripts;
     private final Path textures;
@@ -79,7 +69,7 @@ public final class TumsPack implements RepositorySource {
         try {
             Files.createDirectories(textures);
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            e.printStackTrace(); // then there are no pictures in it either
         }
     }
 
@@ -109,8 +99,12 @@ public final class TumsPack implements RepositorySource {
             addLook(custom, texture, model);
             return null;
         } catch (LookException e) {
-            if (custom.kind() == Blueprint.Kind.BLOCK) addBlock(custom.name(), look(custom)); // it has no look at all without
+            if (custom.kind() == Blueprint.Kind.BLOCK) addBlock(custom); // it has no look at all without
             return e.getMessage();
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            if (custom.kind() == Blueprint.Kind.BLOCK) addBlock(custom.name(), "minecraft:block/stone");
+            return "The game cannot show " + custom.name() + ": " + e;
         }
     }
 
@@ -121,7 +115,7 @@ public final class TumsPack implements RepositorySource {
             Path own = textures.resolve(name + ".png");
             if (Files.isRegularFile(own)) picture = own;
         }
-        if (picture != null) checkPicture(picture);
+        if (picture != null) TumsLooks.checkPicture(picture);
         Path modelFile = modelText == null ? null : file(modelText, "model");
         switch (custom.kind()) {
             case ITEM -> {
@@ -134,15 +128,18 @@ public final class TumsPack implements RepositorySource {
                 itemLooks.add(name);
             }
             case BLOCK -> {
-                JsonObject look = null;
                 if (modelFile != null) {
                     files.put("models/block/" + name, model(modelFile, picture, "block/" + name));
                 } else if (picture != null) {
                     files.put("models/block/" + name, model("minecraft:block/cube_all", "all", texture("block/" + name, picture)));
                 } else {
-                    look = look(custom);
+                    if (!addBlock(custom)) {
+                        throw new LookException(custom.base() + " has no model that can be used for " + name
+                                + ". Give it one of its own, or a texture, like create custom block \"" + name + "\" from ... texture \"" + name + ".png\"");
+                    }
+                    return;
                 }
-                addBlock(name, look);
+                addBlock(name, NAMESPACE + ":block/" + name);
             }
             case ENTITY -> {
                 if (modelFile != null) { // the game has no model files for entities, so it is drawn like an item
@@ -160,18 +157,49 @@ public final class TumsPack implements RepositorySource {
         }
     }
 
-    /** @param look how it looks, or null for its own model */
-    private void addBlock(String name, JsonObject look) {
-        if (look == null) {
-            look = new JsonObject();
-            look.addProperty("model", NAMESPACE + ":block/" + name);
+    /** @param model the name of the model for the block and for its item */
+    private void addBlock(String name, String model) {
+        JsonObject look = new JsonObject();
+        look.addProperty("model", model);
+        addBlock(name, List.of(look), item(model));
+    }
+
+    // it only has one state, so every part is always there
+    private void addBlock(String name, List<JsonElement> looks, JsonObject item) {
+        JsonArray parts = new JsonArray();
+        for (JsonElement look : looks) {
+            JsonObject part = new JsonObject();
+            part.add("apply", look);
+            parts.add(part);
         }
-        JsonObject variants = new JsonObject();
-        variants.add("", look);
         JsonObject states = new JsonObject();
-        states.add("variants", variants);
+        states.add("multipart", parts);
         files.put("blockstates/" + name, states);
-        files.put("items/" + name, item(look.get("model").getAsString()));
+        files.put("items/" + name, item);
+    }
+
+    /**
+     * Makes a block look like the one it is made from.
+     *
+     * @return false if that one has no model, like a chest or water. It is a whole block then, with the texture of the other's particles
+     */
+    private boolean addBlock(TumsCustomContent.Custom custom) {
+        List<JsonElement> looks = looks(custom);
+        if (looks.stream().noneMatch(look -> TumsLooks.isDrawn(modelOf(look)))) {
+            String particle = looks.isEmpty() ? null : TumsLooks.particle(modelOf(looks.getFirst()));
+            files.put("models/block/" + custom.name(), model("minecraft:block/cube_all", "all",
+                    particle == null || !particle.contains("block/") ? "minecraft:block/stone" : particle)); // no pictures of items on a block
+            addBlock(custom.name(), NAMESPACE + ":block/" + custom.name());
+            return false;
+        }
+        // its item can look different, like that of a fence or a door
+        JsonObject item = TumsLooks.ofGame(BuiltInRegistries.ITEM.getKey(BuiltInRegistries.BLOCK.getValue(custom.base()).asItem()).toString(), "items");
+        addBlock(custom.name(), looks, item != null ? item : item(modelOf(looks.getFirst())));
+        return true;
+    }
+
+    private static String modelOf(JsonElement look) {
+        return (look instanceof JsonArray several ? several.get(0) : look).getAsJsonObject().get("model").getAsString();
     }
 
     // ---------------------------------------------------------------- the files of a script
@@ -186,15 +214,6 @@ public final class TumsPack implements RepositorySource {
         }
         if (!Files.isRegularFile(file)) throw new LookException("There is no " + what + " at " + file);
         return file;
-    }
-
-    private static void checkPicture(Path file) throws LookException {
-        try (InputStream in = Files.newInputStream(file)) {
-            if (Arrays.equals(in.readNBytes(PNG.length), PNG)) return;
-        } catch (IOException e) {
-            throw new LookException("Could not read " + file + ": " + e);
-        }
-        throw new LookException(file + " is not a PNG picture");
     }
 
     /** Puts a picture in the pack, and returns its name there */
@@ -234,7 +253,7 @@ public final class TumsPack implements RepositorySource {
                 throw new LookException("The model " + file.getFileName() + " needs the picture " + wanted
                         + ".png, which is not next to it. Put it there, or say which one to use with texture");
             }
-            checkPicture(found);
+            TumsLooks.checkPicture(found);
             if (!used.containsKey(found)) used.put(found, texture(used.isEmpty() ? path : path + "_" + used.size(), found));
             if (settings != null) settings.addProperty("sprite", used.get(found));
             else slot.setValue(new JsonPrimitive(used.get(found)));
@@ -244,11 +263,15 @@ public final class TumsPack implements RepositorySource {
         }
         if (!slots.isEmpty() && !slots.has("particle")) slots.add("particle", slots.entrySet().iterator().next().getValue()); // when it breaks
         if (model.has("parent")) {
-            String parent = model.get("parent").getAsString();
+            if (!(model.get("parent") instanceof JsonPrimitive text) || !text.isString()) {
+                throw new LookException("The parent of the model " + file.getFileName() + " has to be the name of another model, in quotes");
+            }
+            String parent = text.getAsString();
             if (!parent.contains("builtin/") && !gameHas(parent, "models", ".json")) {
                 throw new LookException("The model " + file.getFileName() + " is made from the model " + parent + ", which the game does not have");
             }
         }
+        TumsLooks.checkModel(model, file);
         return model;
     }
 
@@ -283,7 +306,7 @@ public final class TumsPack implements RepositorySource {
             if (!title.isEmpty()) title.append(' ');
             title.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
         }
-        return title.toString();
+        return title.isEmpty() ? name : title.toString();
     }
 
     private static JsonObject model(String parent, String layer, String texture) {
@@ -304,23 +327,45 @@ public final class TumsPack implements RepositorySource {
         return item;
     }
 
-    // How the other block looks as it is placed by default, or null for one put together from parts, like a fence
-    private static JsonObject look(TumsCustomContent.Custom custom) {
-        String file = "assets/" + custom.base().getNamespace() + "/blockstates/" + custom.base().getPath() + ".json";
-        try (InputStream in = BuiltInRegistries.class.getClassLoader().getResourceAsStream(file)) {
-            if (in == null) return null;
-            JsonObject states = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            if (!states.has("variants")) return null;
-            BlockState state = BuiltInRegistries.BLOCK.getValue(custom.base()).defaultBlockState();
-            for (Map.Entry<String, JsonElement> variant : states.getAsJsonObject("variants").entrySet()) {
-                if (!matches(state, variant.getKey())) continue;
-                JsonElement look = variant.getValue();
-                return (look instanceof JsonArray several ? several.get(0) : look).getAsJsonObject().deepCopy();
+    // How the other block looks as it is placed by default, in one part or several, like a fence. Empty if that is unknown
+    private static List<JsonElement> looks(TumsCustomContent.Custom custom) {
+        JsonObject states = TumsLooks.ofGame(custom.base().toString(), "blockstates");
+        if (states == null) return List.of();
+        BlockState state = BuiltInRegistries.BLOCK.getValue(custom.base()).defaultBlockState();
+        if (states.get("variants") instanceof JsonObject variants) {
+            for (Map.Entry<String, JsonElement> variant : variants.entrySet()) {
+                if (matches(state, variant.getKey())) return List.of(variant.getValue());
             }
-            return null;
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            return List.of();
         }
+        List<JsonElement> parts = new ArrayList<>();
+        if (states.get("multipart") instanceof JsonArray all) {
+            for (JsonElement each : all) {
+                JsonObject part = each.getAsJsonObject();
+                if (part.get("when") == null || applies(state, part.getAsJsonObject("when"))) parts.add(part.get("apply"));
+            }
+            // one that only has parts next to other blocks
+            if (parts.isEmpty() && !all.isEmpty()) parts.add(all.get(0).getAsJsonObject().get("apply"));
+        }
+        return parts;
+    }
+
+    // when a part is there: {"north": "low|tall", "up": "true"}, or several of those in OR or AND
+    private static boolean applies(BlockState state, JsonObject when) {
+        for (Map.Entry<String, JsonElement> condition : when.entrySet()) {
+            boolean yes = switch (condition.getKey()) {
+                case "OR" -> condition.getValue().getAsJsonArray().asList().stream().anyMatch(one -> applies(state, one.getAsJsonObject()));
+                case "AND" -> condition.getValue().getAsJsonArray().asList().stream().allMatch(one -> applies(state, one.getAsJsonObject()));
+                default -> {
+                    String wanted = condition.getValue().getAsString();
+                    boolean not = wanted.startsWith("!");
+                    yield not != Arrays.stream((not ? wanted.substring(1) : wanted).split("\\|"))
+                            .anyMatch(value -> matches(state, condition.getKey() + "=" + value));
+                }
+            };
+            if (!yes) return false;
+        }
+        return true;
     }
 
     // a variant is written like facing=north,open=false
@@ -337,8 +382,9 @@ public final class TumsPack implements RepositorySource {
         return property.getName(state.getValue(property));
     }
 
-    void write() {
-        if (names.isEmpty()) return;
+    /** @return what went wrong, or null */
+    String write() {
+        if (names.isEmpty()) return null;
         files.put("lang/en_us", names);
         Path assets = root.resolve("assets").resolve(NAMESPACE);
         try {
@@ -352,19 +398,23 @@ public final class TumsPack implements RepositorySource {
                 Files.createDirectories(to.getParent());
                 Files.copy(picture.getValue(), to, StandardCopyOption.REPLACE_EXISTING);
                 // one that moves has a file with its settings
-                Path settings = picture.getValue().resolveSibling(picture.getValue().getFileName() + ".mcmeta");
+                Path settings = TumsLooks.settings(picture.getValue());
                 Path settingsTo = to.resolveSibling(to.getFileName() + ".mcmeta");
                 if (Files.isRegularFile(settings)) Files.copy(settings, settingsTo, StandardCopyOption.REPLACE_EXISTING);
                 else Files.deleteIfExists(settingsTo);
             }
+            return null;
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            unwritten = true;
+            return "Could not write how it looks to " + root + ": " + e;
         }
     }
 
+    private boolean unwritten = false;
+
     @Override
     public void loadPacks(Consumer<Pack> packs) {
-        if (names.isEmpty()) return;
+        if (names.isEmpty() || unwritten) return;
         PackLocationInfo location = new PackLocationInfo("tums_custom", Component.literal("Tums scripts"), PackSource.BUILT_IN, Optional.empty());
         Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier() {
             @Override

@@ -6,8 +6,8 @@ import java.util.List;
 
 /// Sends a chat message.
 ///
-/// - On the client it is sent as you, for everyone to read. Text starting with `/` runs as a command: `send "/home"`. It can be at most 256 characters long
-/// - On the server it is a message only that player sees
+/// - On the client it is sent as you, for everyone to read. Text starting with `/` runs as a command: `send "/home"`. It can be at most 256 characters long, on one line and without `§`
+/// - On the server it is a message only that player sees, of at most 20000 characters
 ///
 /// ```lua
 /// on player_join
@@ -23,7 +23,7 @@ public class Send extends PlatformEffect {
     }
 
     public Send create() {
-        String text = text();
+        String text = message();
         boolean to = accept("to");
         if (isClient()) {
             if (to) {
@@ -38,7 +38,7 @@ public class Send extends PlatformEffect {
                     List.of("Write send [message] to [player]"));
         }
         Object player = target();
-        onServer(server -> server.send(player, text));
+        askServer(server -> server.send(player, text));
         return this;
     }
 }

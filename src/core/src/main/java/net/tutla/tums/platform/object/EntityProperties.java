@@ -28,7 +28,11 @@ import java.util.Set;
 ///
 /// ## Attributes
 ///
-/// There is a property for each [attribute](https://minecraft.wiki/w/Attribute) too, like `ATTRIBUTE_JUMP_STRENGTH` or `ATTRIBUTE_GRAVITY`. Changing one sets its base, and what the entity wears still adds to that.
+/// There is a property for each [attribute](https://minecraft.wiki/w/Attribute) too, like `ATTRIBUTE_JUMP_STRENGTH` or `ATTRIBUTE_GRAVITY`. Changing one sets its base, and what the entity wears still adds to that. Each has a lowest and a highest, and anything beyond those is an `EffectError` which says them.
+///
+/// ## Up to date
+///
+/// The properties are those of the moment the event happened. After an effect or a `wait`, and at least four times a second, they are read again. Once something is gone from the world they stay as they were.
 ///
 /// @tums.title Entity
 /// @tums.summary What a script can read and change about an entity
@@ -79,7 +83,7 @@ public interface EntityProperties extends HasProperties {
         // Health
         /// The health, up to `max_health`. 2 is one heart. Use the `kill` effect to kill
         all.number("health", this::getHealth, this::changeHealth);
-        /// The most health it can have, up to 1024
+        /// The most health it can have, from 1 to 1024
         all.number("max_health", () -> attribute("max_health"), to -> changeAttribute("minecraft:max_health", to));
         /// The yellow hearts a golden apple gives. Raises `ATTRIBUTE_MAX_ABSORPTION` when that is lower
         all.number("absorption", this::getAbsorption, this::changeAbsorption);
@@ -178,6 +182,8 @@ public interface EntityProperties extends HasProperties {
     void setAbsorption(double absorption);
     /** @return every attribute this entity has, by its id, with what it wears counted in. Null if it is not living */
     Map<String, Double> getAttributes();
+    /** @return the lowest and the highest it can be, or null if that is not known */
+    double[] getAttributeRange(String id);
     /** Sets the base of an attribute */
     void setAttribute(String id, double base);
     /** @return every effect it has. Null if it is not living */
@@ -222,7 +228,8 @@ public interface EntityProperties extends HasProperties {
     private void move(int index, double to) {
         double[] at = getPosition();
         at[index] = to;
-        setPosition(at[0], at[1], at[2], (float) at[3], (float) at[4]);
+        Properties.place(at[0], at[1], at[2]);
+        setPosition(at[0], at[1], at[2], Properties.yaw(at[3]), (float) at[4]);
     }
 
     private void push(int index, double to) {
@@ -249,11 +256,13 @@ public interface EntityProperties extends HasProperties {
         if (to < 0) throw new IllegalArgumentException("absorption cannot be below 0");
         // the game allows none without this, so make room for it
         Double max = attribute("max_absorption");
-        if (max != null && to > max) setAttribute("minecraft:max_absorption", to);
+        if (max != null && to > max) changeAttribute("minecraft:max_absorption", to);
         setAbsorption(to);
     }
 
     private void changeAttribute(String id, double to) {
+        double[] range = getAttributeRange(id);
+        if (range != null) Properties.between(id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id, to, range[0], range[1]);
         setAttribute(id, to);
         Double health = getHealth(), max = attribute("max_health");
         if (health != null && max != null && health > max) setHealth(max); // the game does so too, but a tick later

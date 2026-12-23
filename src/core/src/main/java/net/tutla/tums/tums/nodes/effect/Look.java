@@ -5,7 +5,7 @@ import net.tutla.tums.tusan.TusanContext;
 /// Turns your head.
 ///
 /// - The first number is the yaw: 0 is south, 90 is west, 180 is north and -90 is east
-/// - The second is the pitch, from -90 for straight up to 90 for straight down. Anything beyond that stops there
+/// - The second is the pitch, from -90 for straight up to 90 for straight down. Anything beyond that is an `EffectError`
 ///
 /// ```lua
 /// on key_press

@@ -64,6 +64,8 @@ The entity, which can be a client's copy of it until it is changed
 
 ### `public Map<String, Double> getAttributes()`
 
+### `public double[] getAttributeRange(String id)`
+
 ### `public void setAttribute(String id, double base)`
 
 ### `public List<PotionEffect> getEffects()`

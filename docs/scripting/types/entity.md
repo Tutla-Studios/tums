@@ -27,7 +27,7 @@ Any entity: an animal, a monster, an arrow, a dropped item. Here are all of its 
 - `velocity_z` - How fast the entity moves along Z
 - `on_ground` - Whether it stands on the ground *(read only)*
 - `health` - The health, up to `max_health`. 2 is one heart. Use the `kill` effect to kill
-- `max_health` - The most health it can have, up to 1024
+- `max_health` - The most health it can have, from 1 to 1024
 - `absorption` - The yellow hearts a golden apple gives. Raises `ATTRIBUTE_MAX_ABSORPTION` when that is lower
 - `armor` - The points of armor, up to 30
 - `attack_damage` - How much damage it does
@@ -73,4 +73,8 @@ There is a property for each potion effect, called `EFFECT_` and its name in cap
 
 ## Attributes
 
-There is a property for each [attribute](https://minecraft.wiki/w/Attribute) too, like `ATTRIBUTE_JUMP_STRENGTH` or `ATTRIBUTE_GRAVITY`. Changing one sets its base, and what the entity wears still adds to that.
+There is a property for each [attribute](https://minecraft.wiki/w/Attribute) too, like `ATTRIBUTE_JUMP_STRENGTH` or `ATTRIBUTE_GRAVITY`. Changing one sets its base, and what the entity wears still adds to that. Each has a lowest and a highest, and anything beyond those is an `EffectError` which says them.
+
+## Up to date
+
+The properties are those of the moment the event happened. After an effect or a `wait`, and at least four times a second, they are read again. Once something is gone from the world they stay as they were.

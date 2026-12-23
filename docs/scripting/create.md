@@ -104,14 +104,16 @@ It has to be something of Minecraft's own.
 | | What it takes from it | What it does not | Without `from` |
 | --- | --- | --- | --- |
 | Item | What is a setting of the item: damage, durability, food, armor, how many fit in a stack | What makes it special, like shooting for a bow | Made from paper |
-| Block | How hard and how slippery it is, its sound, its light | Its shape and what it does. It is always a plain full block, and drops itself without a special tool | Made from stone |
+| Block | How hard and how slippery it is and which tools are good for it, its sound, its light | Its shape and what it does. It is always a plain full block, and drops itself with any tool | Made from stone |
 | Entity | How it looks, moves and fights, its health and what it drops | What the game has in lists by name, like which mobs are undead and hurt by healing | Not possible |
 
-An entity has to be made from something living, so not from an arrow or a boat.
+An entity has to be made from something living, so not from an arrow or a boat. A player and a mannequin cannot be used either.
 
 ### How it looks
 
-Without anything else it looks like what it is made from. `texture` gives it a picture of your own and `model` a shape of your own:
+Without anything else it looks like what it is made from. A block looks like the other one does on its own, so one made from a fence is a single post. Some blocks have no model in the game, like a chest, a sign or water: one made from those needs a look of its own, or its line is a `CustomContentError`.
+
+`texture` gives it a picture of your own and `model` a shape of your own:
 
 ```lua
 create custom item "ruby" from ITEM_DIAMOND texture "images/ruby.png" as ruby

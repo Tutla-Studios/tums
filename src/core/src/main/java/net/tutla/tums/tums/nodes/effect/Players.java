@@ -18,7 +18,7 @@ public class Players extends PlatformEffect {
         if (isClient()) {
             onClient(client -> value = client.players());
         } else {
-            onServer(server -> value = server.players());
+            askServer(server -> value = server.players());
         }
         return this;
     }

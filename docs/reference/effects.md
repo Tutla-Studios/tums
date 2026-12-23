@@ -160,33 +160,48 @@ create custom item "ruby" from ITEM_DIAMOND texture "images/ruby.png" as ruby
 create custom block "ruby_lamp" from BLOCK_GLOWSTONE model "models/ruby_lamp.json" as ruby_lamp
 ```
 
-## For both sides
-
-### send
+### title
 
 ```lua
-# on the client
-send [text]
-# on the server
-send [text] to [player]
+title [text] to [player]
+title [text], [text] to [player]
 ```
 
 |  |  |
 | --- | --- |
-| Runs on | The client and the server, each in its own way |
+| Runs on | Anywhere |
 | Loaders | Fabric, NeoForge and Spigot/Paper |
-| Java class | `net.tutla.tums.tums.nodes.effect.Send` |
+| Java class | `net.tutla.tums.tums.nodes.effect.Title` |
 
-Sends a chat message.
-
-- On the client it is sent as you, for everyone to read. Text starting with `/` runs as a command: `send "/home"`. It can be at most 256 characters long
-- On the server it is a message only that player sees
+Shows big text in the middle of a player's screen, with smaller text under it if you give a second one.
 
 ```lua
 on player_join
-    send "Welcome, " + event_player to event_player
+    title "Welcome", "Have fun" to event_player
 end
 ```
+
+### actionbar
+
+```lua
+actionbar [text] to [player]
+```
+
+|  |  |
+| --- | --- |
+| Runs on | Anywhere |
+| Loaders | Fabric, NeoForge and Spigot/Paper |
+| Java class | `net.tutla.tums.tums.nodes.effect.Actionbar` |
+
+Shows text above a player's hotbar.
+
+```lua
+on player_jump
+    actionbar "Boing" to event_player
+end
+```
+
+## For both sides
 
 ### move
 
@@ -304,47 +319,6 @@ change guard's helmet to ITEM_IRON_HELMET
 
 on player_respawn
     spawn guard at event_player's x, event_player's y, event_player's z, event_player's world
-end
-```
-
-### title
-
-```lua
-title [text] to [player]
-title [text], [text] to [player]
-```
-
-|  |  |
-| --- | --- |
-| Runs on | The server |
-| Loaders | Fabric, NeoForge and Spigot/Paper |
-| Java class | `net.tutla.tums.tums.nodes.effect.Title` |
-
-Shows big text in the middle of a player's screen, with smaller text under it if you give a second one.
-
-```lua
-on player_join
-    title "Welcome", "Have fun" to event_player
-end
-```
-
-### actionbar
-
-```lua
-actionbar [text] to [player]
-```
-
-|  |  |
-| --- | --- |
-| Runs on | The server |
-| Loaders | Fabric, NeoForge and Spigot/Paper |
-| Java class | `net.tutla.tums.tums.nodes.effect.Actionbar` |
-
-Shows text above a player's hotbar.
-
-```lua
-on player_jump
-    actionbar "Boing" to event_player
 end
 ```
 
@@ -533,6 +507,32 @@ end
 
 ## On the client
 
+### send
+
+```lua
+# on the client
+send [text]
+# on the server
+send [text] to [player]
+```
+
+|  |  |
+| --- | --- |
+| Runs on | The client |
+| Loaders | Fabric and NeoForge |
+| Java class | `net.tutla.tums.tums.nodes.effect.Send` |
+
+Sends a chat message.
+
+- On the client it is sent as you, for everyone to read. Text starting with `/` runs as a command: `send "/home"`. It can be at most 256 characters long, on one line and without `§`
+- On the server it is a message only that player sees, of at most 20000 characters
+
+```lua
+on player_join
+    send "Welcome, " + event_player to event_player
+end
+```
+
 ### show
 
 ```lua
@@ -629,7 +629,7 @@ look [number], [number]
 Turns your head.
 
 - The first number is the yaw: 0 is south, 90 is west, 180 is north and -90 is east
-- The second is the pitch, from -90 for straight up to 90 for straight down. Anything beyond that stops there
+- The second is the pitch, from -90 for straight up to 90 for straight down. Anything beyond that is an `EffectError`
 
 ```lua
 on key_press

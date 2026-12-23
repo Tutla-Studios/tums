@@ -1,0 +1,4 @@
+# expect error
+print "[T] modulo_zero start"
+print 5 % 0
+print "wrong: ran after the mistake"

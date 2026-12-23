@@ -55,6 +55,20 @@ One property for each thing of a kind, like `EFFECT_SPEED` for `minecraft:speed`
 
 ### `public static String id(String name, Object value)`
 
+### `public static final int MAX_TEXT`
+
+The most characters the game can send to a player in one text
+
+### `public static String text(String name, Object value)`
+
+### `public static void place(double x, double y, double z)`
+
+Throws for a place outside of what the game can handle, where it crashes or loses what is there
+
+### `public static float yaw(double yaw)`
+
+The same direction from -180 to 180
+
 ### `public static List<Object> list(String name, Object value)`
 
 A list, where `nothing` is an empty one

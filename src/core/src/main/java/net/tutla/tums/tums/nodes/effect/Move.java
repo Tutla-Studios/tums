@@ -1,5 +1,6 @@
 package net.tutla.tums.tums.nodes.effect;
 
+import net.tutla.tums.tusan.interpreter.ScriptRun;
 import net.tutla.tums.platform.Walk;
 import net.tutla.tums.tums.TumsTokenType;
 import net.tutla.tums.tusan.TusanContext;
@@ -66,6 +67,7 @@ public class Move extends PlatformEffect {
         if (blocks < 0 || seconds < 0) interpreter.error("TypeError", "move needs a number above 0", List.of("Use another direction instead"));
 
         Walk.Direction way = direction;
+        ScriptRun.waits(); // this takes a while
         double far = blocks, time = seconds;
         if (isClient()) {
             onClient(client -> Walk.run(client.walk(way), far, time));

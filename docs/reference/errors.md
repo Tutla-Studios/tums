@@ -23,15 +23,15 @@ Did you mean print?
 
 The script stops right there. What ran before it stays done, and events above that line still work. In an event only that run of it stops. Nothing in a script can catch an error.
 
-An error is only found once that line runs, so a mistake inside an event shows up the first time the event happens.
+Except for characters that mean nothing, an error is only found once that line runs, so a mistake inside an event shows up the first time the event happens.
 
 ## Writing
 
 ### SyntaxError
-Something is not written the way it should be: a function without `:`, `break` outside of a loop, or an effect with a missing or wrong part, like `send` without `to` on the server.
+Something is not written the way it should be: a function without `:`, `break` outside of a loop, or an effect with a missing or wrong part, like `send` without `to` on the server. Also a text without its last quote, and an `if` or a loop without `end`.
 
 ### UnexpectedToken
-Another word or sign was expected here. Often a forgotten `then`, `do`, `end` or `to`, or a `)` too few.
+Another word or sign was expected here. Often a forgotten `then`, `do`, `end` or `to`, or a `)` too few. Also a character that means nothing outside of quotes, like `é` or `$`.
 
 ### UnfinishedExpression
 The script ends in the middle of a line.
@@ -75,7 +75,13 @@ A value of the wrong kind: `"a" + 5`, a condition that is not `true` or `false`,
 The list, TSON or text has no item that far: `3rd item in [1, 2]`.
 
 ### ZeroDivisionError
-Something is divided by 0.
+Something is divided by 0, also by `%` or as in `0 ^ -1`.
+
+### RecursionError
+Functions call each other too deep, mostly one that calls itself and never stops.
+
+### MemoryError
+The script makes more than fits in the memory of the game.
 
 ### TusanError
 A loop over something that is not a list, a TSON or text.

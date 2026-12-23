@@ -37,7 +37,7 @@ Read the [names reference](/tums/reference/names) for every kind.
 
 `+` puts text together. A player, an entity, an item and a block can be added to text too, as they would print: `"Hello " + event_player`. A number cannot, so `"Lives: " + 5` is a `TypeError`.
 
-`"ab" * 3` repeats text and gives `ababab`.
+`"ab" * 3` repeats text and gives `ababab`, up to 10000000 characters.
 
 ## Items of a list
 
@@ -58,7 +58,7 @@ One that is not there is an `OutOfBoundsException`. A TSON has no way to get a v
 - `*`, `/` and `%` come before `+` and `-`, and powers before those
 - The same kind goes left to right, so `10 - 2 - 3` is `5`. Powers go right to left: `2 ^ 3 ^ 2` is `2 ^ 9`
 - A minus in front is for the whole power, so `-2 ^ 2` is `-4`
-- Dividing by 0 is a `ZeroDivisionError`
+- Dividing by 0 is a `ZeroDivisionError`, also with `%` or as `0 ^ -1`
 
 Use brackets to group them any other way: `(1 + 2) * 3`.
 
@@ -70,6 +70,7 @@ Use brackets to group them any other way: `(1 + 2) * 3`.
 - Text has to match exactly, capitals too. Lists and TSON are the same when everything in them is
 - Different kinds are never the same: `"5" == 5` is `false`
 - An item, a block or an entity is the same as the name of its type: `event_item == ITEM_DIAMOND`
+- A player or an entity is the same as itself, however you got it, and so is the block in one place. Two items are the same if their type, amount, name, lore, damage and enchantments are
 
 `contains` and `in` look for a value in a list: `names contains "Bob"` and `"Bob" in names` ask the same. They do not work on text or a TSON.
 

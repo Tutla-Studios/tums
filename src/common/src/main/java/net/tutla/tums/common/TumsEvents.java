@@ -1,5 +1,8 @@
 package net.tutla.tums.common;
 
+import net.tutla.tums.common.mixins.CommandBoxAccessor;
+import net.tutla.tums.tums.objects.TumsBlock;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,9 +32,9 @@ import java.util.HashMap;
 public final class TumsEvents {
     private TumsEvents() {}
 
-    // the GLFW values for the three buttons and for press/release, as InputConstants has them
-    private static final int LEFT = 0, RIGHT = 1, MIDDLE = 2;
-    private static final int RELEASE = 0, PRESS = 1;
+    // Copied into this class when it is compiled, so InputConstants, a client class, is never loaded for them
+    private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT, RIGHT = InputConstants.MOUSE_BUTTON_RIGHT, MIDDLE = InputConstants.MOUSE_BUTTON_MIDDLE;
+    private static final int RELEASE = InputConstants.RELEASE, PRESS = InputConstants.PRESS;
 
     // ---------------------------------------------------------------- server side
 
@@ -65,7 +68,9 @@ public final class TumsEvents {
 
     public static void block(String event, Player player, BlockPos pos, BlockState state) {
         if (!(player instanceof ServerPlayer)) return;
-        player(event, player, "event_block", TumsCommon.objects().block("event_block", player.level(), pos, state),
+        TumsBlock block = TumsCommon.objects().block("event_block", player.level(), pos, state);
+        if (event.equals("BLOCK_BREAK")) block.keep(); // what it was, not the air that is there now
+        player(event, player, "event_block", block,
                 "event_x", (double) pos.getX(), "event_y", (double) pos.getY(), "event_z", (double) pos.getZ());
     }
 
@@ -87,7 +92,20 @@ public final class TumsEvents {
         player("ENTITY_USE", player, "event_entity", entity("event_entity", target));
     }
 
+    private static boolean giving = false; // only on the server's thread
+
+    /** Gives something, of which nothing counts as dropped by the player: what does not fit falls to the ground */
+    static void giving(Runnable give) {
+        giving = true;
+        try {
+            give.run();
+        } finally {
+            giving = false;
+        }
+    }
+
     public static void itemDrop(Player player, ItemEntity item) {
+        if (giving) return;
         ItemStack stack = item.getItem();
         // a dying player's inventory falls out the same way, but nobody dropped it
         if (stack.isEmpty() || player.isDeadOrDying()) return;
@@ -117,10 +135,25 @@ public final class TumsEvents {
                 "event_amount", (double) stack.getCount());
     }
 
-    /** A hit the entity survived: one that kills is only a death, as Fabric has it */
-    public static void damage(LivingEntity entity, DamageSource source, float amount) {
-        if (entity.level().isClientSide() || amount <= 0 || entity.isDeadOrDying()) return;
-        fire("ENTITY_DAMAGE", variables("event_entity", entity("event_entity", entity), "event_damage", (double) amount,
+    /** @return whether Minecraft should leave it alone: it has no such command, but a script does */
+    public static boolean command(ServerPlayer player, String command) {
+        player("PLAYER_COMMAND", player, "event_command", command);
+        String name = command.split(" ", 2)[0];
+        CommandBoxAccessor commands = (CommandBoxAccessor) player.level().getServer().getCommands().parseBox();
+        return commands.tums$dispatcher().getRoot().getChild(name) == null
+                && Tums.getRegister().hasCommand(name);
+    }
+
+    /**
+     * A hit the entity survived: one that kills is only a death.
+     *
+     * @param lost the health it took, without what absorption took
+     */
+    public static void damage(LivingEntity entity, DamageSource source, float lost) {
+        if (entity.level().isClientSide() || lost <= 0 || entity.isDeadOrDying()) return;
+        double amount = Math.round(lost * 10_000.0) / 10_000.0; // 2.3 and not 2.2999992
+        if (amount == 0) return;
+        fire("ENTITY_DAMAGE", variables("event_entity", entity("event_entity", entity), "event_damage", amount,
                 "event_cause", cause(source), "event_attacker", attacker(source)));
     }
 

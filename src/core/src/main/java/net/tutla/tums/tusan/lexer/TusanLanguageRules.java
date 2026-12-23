@@ -1,23 +1,35 @@
 package net.tutla.tums.tusan.lexer;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class TusanLanguageRules { // this is the syntax register
-    private final List<LexerRule> RULES = new ArrayList<>();
-    private Pattern MASTER = null;
+    /// The rules with the pattern made of them. Never changed, so a script can be read while a rule is added
+    public record Compiled(Pattern pattern, List<LexerRule> rules) {}
 
-    public void registerRule(LexerRule rule) {
+    private final List<LexerRule> RULES = new CopyOnWriteArrayList<>();
+    private Compiled compiled = null;
+
+    public synchronized void registerRule(LexerRule rule) {
         RULES.add(rule);
-        MASTER = null;
+        compiled = null;
     }
 
-    private Pattern buildPattern() {
+    /// The rules as they are now
+    public synchronized Compiled compiled() {
+        if (compiled == null) {
+            List<LexerRule> rules = List.copyOf(RULES);
+            compiled = new Compiled(buildPattern(rules), rules);
+        }
+        return compiled;
+    }
+
+    private static Pattern buildPattern(List<LexerRule> rules) {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < RULES.size(); i++) {
-            LexerRule rule = RULES.get(i);
+        for (int i = 0; i < rules.size(); i++) {
+            LexerRule rule = rules.get(i);
             if (!sb.isEmpty()) sb.append("|");
             sb.append("(?<G").append(i).append(">(?:").append(rule.regex()).append("))");
         }
@@ -30,8 +42,7 @@ public class TusanLanguageRules { // this is the syntax register
     }
 
     public Matcher match(CharSequence input) {
-        if (MASTER == null) MASTER = buildPattern();
-        return MASTER.matcher(input);
+        return compiled().pattern().matcher(input);
     }
 
     public List<LexerRule> getRules(){

@@ -18,11 +18,11 @@ public class Title extends PlatformEffect {
     }
 
     public Title create() {
-        String title = text();
-        String subtitle = acceptComma() ? text() : "";
+        String title = message();
+        String subtitle = acceptComma() ? message() : "";
         expect("to");
         Object player = target();
-        onServer(server -> server.title(player, title, subtitle));
+        askServer(server -> server.title(player, title, subtitle));
         return this;
     }
 }

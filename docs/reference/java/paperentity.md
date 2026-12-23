@@ -68,6 +68,8 @@ The right kind for this entity: a `PaperPlayer` for a player
 
 ### `public Map<String, Double> getAttributes()`
 
+### `public double[] getAttributeRange(String id)`
+
 ### `public void setAttribute(String id, double base)`
 
 ### `public List<PotionEffect> getEffects()`

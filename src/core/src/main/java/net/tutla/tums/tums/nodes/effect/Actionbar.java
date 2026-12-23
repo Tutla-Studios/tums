@@ -17,10 +17,10 @@ public class Actionbar extends PlatformEffect {
     }
 
     public Actionbar create() {
-        String text = text();
+        String text = message();
         expect("to");
         Object player = target();
-        onServer(server -> server.actionbar(player, text));
+        askServer(server -> server.actionbar(player, text));
         return this;
     }
 }

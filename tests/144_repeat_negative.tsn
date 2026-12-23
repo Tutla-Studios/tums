@@ -1,0 +1,4 @@
+# expect error
+print "[T] repeat_negative start"
+print "ab" * -1
+print "wrong: ran after the mistake"

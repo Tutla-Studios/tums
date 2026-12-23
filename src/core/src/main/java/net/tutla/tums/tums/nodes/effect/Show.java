@@ -17,7 +17,7 @@ public class Show extends PlatformEffect {
     }
 
     public Show create() {
-        String text = text();
+        String text = message();
         onClient(client -> client.show(text));
         return this;
     }

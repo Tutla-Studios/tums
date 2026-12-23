@@ -18,8 +18,8 @@ public class Toast extends PlatformEffect {
     }
 
     public Toast create() {
-        String title = text();
-        String text = acceptComma() ? text() : "";
+        String title = message();
+        String text = acceptComma() ? message() : "";
         onClient(client -> client.toast(title, text));
         return this;
     }

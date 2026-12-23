@@ -24,7 +24,7 @@ Creates a token manager for an interpreter. Every interpreter already has one in
 
 ### `public Token getNextToken()`
 
-Gets next token without consuming it
+Gets next token without consuming it. At the end of the script that is the `ENDSCRIPT` again
 
 ### `public Token getCurrentToken()`
 
@@ -44,7 +44,7 @@ Expect a token as is, if it doesnt match it calls an error
 
 ### `public Token expectTokenClassic(String tokenTypes)`
 
-Expect the next token to match one of the `|` separated options, each a token type like `IDENTIFIER` or a value like `KEYWORD:item`. If none match it calls an error
+Expect the next token to match one of the `|` separated options, each a token type like `IDENTIFIER` or one with a value like `KEYWORD:item`, where the group will do too. If none match it calls an error
 
 ### `public void setTokens(List<Token> tokens)`
 

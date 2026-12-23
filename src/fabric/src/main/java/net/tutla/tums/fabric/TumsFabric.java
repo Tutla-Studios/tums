@@ -46,8 +46,8 @@ public class TumsFabric implements ModInitializer {
         custom.registerAttributes(FabricDefaultAttributeRegistry::register);
     }
 
-    // commands, jumping, placing blocks, dropping and picking up items are fired from the mixins in mixin, the
-    // rest from PlayerTracker
+    // Commands, jumping, placing blocks and dropping items are fired from the mixins in mixin, damage and picking up
+    // items from those in common, the rest from PlayerTracker
     private static void registerServerEvents() {
         ServerPlayerEvents.JOIN.register(player -> TumsEvents.player("PLAYER_JOIN", player));
         ServerPlayerEvents.LEAVE.register(player -> TumsEvents.player("PLAYER_QUIT", player));
@@ -59,8 +59,6 @@ public class TumsFabric implements ModInitializer {
             TumsEvents.player("PLAYER_CHAT", player, "event_message", message.signedContent());
         });
 
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) ->
-                TumsEvents.damage(entity, source, taken));
         ServerLivingEntityEvents.AFTER_DEATH.register(TumsEvents::death);
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) ->

@@ -1,0 +1,9 @@
+# expect error
+print "[T] on_in_function start"
+function f():
+    on server_start
+        print "wrong"
+    end
+end
+f()
+print "wrong: ran after the mistake"

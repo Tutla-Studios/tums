@@ -1,0 +1,9 @@
+print "[T] function_and_variable start"
+function f():
+    return 5
+end
+set f to 3
+if f() + f != 8 then
+    print "wrong"
+end
+print "[T] function_and_variable ok"

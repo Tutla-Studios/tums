@@ -26,6 +26,9 @@ public class On extends Node {
     }
 
     public On create(){
+        if (interpreter.isFunction){
+            interpreter.error("SyntaxError", "on cannot be used in a function", List.of("Put it outside, and call the function from it"));
+        }
         String eventOriginal = interpreter.tokenManager.expectTokenType(PrebuiltTusanTokenType.EVENT).value.toUpperCase();
 
         if (TumsAPI.getEventMappings().contains(eventOriginal)){

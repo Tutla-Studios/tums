@@ -1,0 +1,24 @@
+print "[T] keyword_properties start"
+set b to 1
+if 1 == 2 then
+    set b's end to 5
+    set b's if to 5
+    set b's loop to 5
+    set b's while to 5
+    set b's on to 5
+    set b's function to 5
+    set b's else to 5
+end
+set b's end to 5
+set b's if to 6
+set b's health to 7
+if b's end + b's if + b's health != 18 then
+    print "wrong sum"
+end
+function f(v):
+    set v's end to 1
+end
+loop 2 times
+    set b's end to 1
+end
+print "[T] keyword_properties ok"

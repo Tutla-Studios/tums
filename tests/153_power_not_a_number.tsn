@@ -1,0 +1,4 @@
+# expect error
+print "[T] power_not_a_number start"
+print (0-8) ^ 0.5
+print "wrong: ran after the mistake"

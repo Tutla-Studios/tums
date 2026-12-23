@@ -1,0 +1,43 @@
+# paper
+# what an effect or a wait changes is seen by the lines after it
+function check(what: STRING, got: ANY, wanted: ANY):
+    if got != wanted then
+        print "wrong: " + what
+        print got
+    end
+end
+on entity_damage
+    if event_entity == ENTITY_MOOSHROOM and event_cause == "magic" then
+        wait 8
+        print "[T] fresh_properties start"
+        set m to event_entity
+        change m's max_health to 20
+        change m's health to 10
+        heal m by 5
+        check("health after heal", m's health, 15)
+        set rounds to 0
+        while m's health < 20 do
+            heal m by 2
+            set rounds to rounds + 1
+            if rounds > 10 then
+                print "wrong: the loop does not see the health"
+                break
+            end
+        end
+        check("rounds", rounds, 3)
+        teleport m to 6, 102, 6
+        check("x after teleport", m's x, 6)
+        set old to m
+        check("the same one", old == m, true)
+        change m's health to 12
+        set seen to event_entity's health
+        check("health of the event's own", seen, 12)
+        kill m
+        check("health of one that is gone", m's name, "Mooshroom")
+        print "[T] fresh_properties ok"
+    end
+end
+run_command "forceload add 0 0"
+run_command "kill @e[tag=fresh_properties]"
+run_command "summon mooshroom 5 101 5 {Tags:[fresh_properties],NoAI:1b,NoGravity:1b,PersistenceRequired:1b}"
+run_command "damage @e[tag=fresh_properties,limit=1] 1 minecraft:magic"

@@ -68,4 +68,8 @@ The player, which can be a client's copy of them until they are changed
 
 ### `public Boolean isSleeping()`
 
+### `public void setListedPing(int ping)`
+
+On a client only the player list has it
+
 ### `public Integer getPing()`

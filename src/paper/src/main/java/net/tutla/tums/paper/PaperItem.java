@@ -54,6 +54,19 @@ public class PaperItem extends TumsObject implements ItemProperties {
         stack = now.clone();
     }
 
+    @Override
+    protected Consumer<Runnable> game() {
+        return slot == null ? null : TumsPaperActions.game();
+    }
+
+    @Override
+    protected boolean find() {
+        ItemStack now = slot.get();
+        if (isEmpty(now) || now.getType() != stack.getType()) return false;
+        stack = now.clone();
+        return true;
+    }
+
     private void edit(Consumer<ItemStack> change) {
         ItemStack next = stack.clone();
         change.accept(next);
@@ -99,7 +112,7 @@ public class PaperItem extends TumsObject implements ItemProperties {
     }
 
     private static Material typeOf(String id) {
-        Material type = Material.matchMaterial(id);
+        Material type = Material.matchMaterial(id.strip());
         if (type == null || !type.isItem()) throw new IllegalArgumentException("There is no item called " + id);
         return type;
     }
@@ -150,7 +163,17 @@ public class PaperItem extends TumsObject implements ItemProperties {
 
     @Override
     public void setCustomName(String name) {
-        meta(meta -> meta.setDisplayName(name));
+        meta(meta -> {
+            if (name != null && (name.isEmpty() || name.indexOf('\n') >= 0)) {
+                try {
+                    meta.displayName(ServerInternals.text(name));
+                    return;
+                } catch (LinkageError e) {
+                    // Spigot
+                }
+            }
+            meta.setDisplayName(name);
+        });
     }
 
     @Override

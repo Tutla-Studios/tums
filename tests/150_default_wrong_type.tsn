@@ -1,0 +1,6 @@
+# expect error
+print "[T] default_wrong_type start"
+function f(n: NUMBER = "x"):
+    return n
+end
+print "wrong: ran after the mistake"

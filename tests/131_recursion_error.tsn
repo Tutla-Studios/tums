@@ -1,0 +1,7 @@
+# expect error
+print "[T] recursion_error start"
+function f(n):
+    return f(n + 1)
+end
+print f(1)
+print "wrong: ran after the mistake"

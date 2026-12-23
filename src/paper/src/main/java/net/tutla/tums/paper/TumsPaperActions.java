@@ -1,5 +1,8 @@
 package net.tutla.tums.paper;
 
+import java.util.function.Consumer;
+import net.tutla.tums.Tums;
+import net.tutla.tums.platform.object.Properties;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.tutla.tums.platform.GameThread;
@@ -29,6 +32,8 @@ import java.util.Locale;
 /** The server effects. Only Bukkit API is used, so this works on Spigot too. */
 @SuppressWarnings("deprecation") // Paper deprecates the text methods Spigot has for ones only it has
 final class TumsPaperActions implements ServerActions {
+    private static final int MAX_SIZE = 30_000_000; // how far a world goes
+
     private final Plugin plugin;
 
     TumsPaperActions(Plugin plugin) {
@@ -39,6 +44,12 @@ final class TumsPaperActions implements ServerActions {
     public void run(Runnable action) {
         if (!plugin.isEnabled()) throw new IllegalStateException("The server is stopping");
         GameThread.run(task -> Bukkit.getScheduler().runTask(plugin, task), action);
+    }
+
+    /** Runs something on the server's thread, for reading a player, entity, item or block again. Null while it stops */
+    static Consumer<Runnable> game() {
+        ServerActions actions = Tums.getServerActions();
+        return actions == null ? null : actions::run;
     }
 
     @Override
@@ -92,6 +103,7 @@ final class TumsPaperActions implements ServerActions {
 
     @Override
     public void teleport(Object entity, double x, double y, double z) {
+        Properties.place(x, y, z);
         run(() -> {
             Entity target = entity(entity);
             Location from = target.getLocation();
@@ -130,7 +142,7 @@ final class TumsPaperActions implements ServerActions {
     public void place(Blueprint block, String world, int x, int y, int z) {
         run(() -> {
             World in = world(world);
-            if (y < in.getMinHeight() || y >= in.getMaxHeight()) {
+            if (y < in.getMinHeight() || y >= in.getMaxHeight() || x < -MAX_SIZE || x >= MAX_SIZE || z < -MAX_SIZE || z >= MAX_SIZE) {
                 throw new IllegalArgumentException(x + ", " + y + ", " + z + " is outside of the world");
             }
             in.getBlockAt(x, y, z).setBlockData(PaperBlock.dataOf(block));
@@ -139,6 +151,7 @@ final class TumsPaperActions implements ServerActions {
 
     @Override
     public void spawn(Blueprint blueprint, String world, double x, double y, double z) {
+        Properties.place(x, y, z);
         run(() -> {
             Location at = new Location(world(world), x, y, z);
             if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {

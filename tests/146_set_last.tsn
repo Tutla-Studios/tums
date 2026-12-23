@@ -1,0 +1,3 @@
+# expect error
+print "[T] set_last start"
+set

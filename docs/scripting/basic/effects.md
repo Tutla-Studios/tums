@@ -35,6 +35,8 @@ Put effects for the game inside of an event. On Fabric and NeoForge scripts are 
 | [`set`](/tums/reference/effects#set) | Remembers a value under a name, as a [variable](/tums/scripting/basic/variable). |
 | [`wait`](/tums/reference/effects#wait) | Pauses the script for some time. |
 | [`create`](/tums/reference/effects#create) | Makes an item, a block or an entity that you can customize with `change`, and then `give`, `place` or `spawn` as often as you like. |
+| [`title`](/tums/reference/effects#title) | Shows big text in the middle of a player's screen, with smaller text under it if you give a second one. |
+| [`actionbar`](/tums/reference/effects#actionbar) | Shows text above a player's hotbar. |
 
 ## Effects for both sides
 
@@ -42,7 +44,6 @@ What these do, and how they are written, depends on the side they run on.
 
 | Effect | What it does |
 | --- | --- |
-| [`send`](/tums/reference/effects#send) | Sends a chat message. |
 | [`move`](/tums/reference/effects#move) | Walks forward, backward, left or right, seen from where the player or entity is looking. |
 
 ## Server effects
@@ -54,8 +55,6 @@ These act on the players and the world of a server.
 | [`change`](/tums/reference/effects#change) | Changes a property of a player, an entity, an item or a block in the game. |
 | [`place`](/tums/reference/effects#place) | Places a block in the world, in place of what is there. |
 | [`spawn`](/tums/reference/effects#spawn) | Spawns an entity in the world. |
-| [`title`](/tums/reference/effects#title) | Shows big text in the middle of a player's screen, with smaller text under it if you give a second one. |
-| [`actionbar`](/tums/reference/effects#actionbar) | Shows text above a player's hotbar. |
 | [`teleport`](/tums/reference/effects#teleport) | Moves a player or an entity to a place in the world it is in, still looking the same way. |
 | [`give`](/tums/reference/effects#give) | Gives a player an item. |
 | [`heal`](/tums/reference/effects#heal) | Gives a player or an entity health back. |
@@ -73,6 +72,7 @@ These act on you, the player whose game the script runs in, on any server you jo
 
 | Effect | What it does |
 | --- | --- |
+| [`send`](/tums/reference/effects#send) | Sends a chat message. |
 | [`show`](/tums/reference/effects#show) | Shows a message in your chat that only you see. |
 | [`toast`](/tums/reference/effects#toast) | Shows a notification in the top right corner of your screen, with a second line of text if you give one. |
 | [`play_sound`](/tums/reference/effects#play_sound) | Plays a sound only you hear, by its id. |

@@ -1,0 +1,4 @@
+# expect error
+print "[T] loop_without_end start"
+loop 0 times
+    print "wrong"

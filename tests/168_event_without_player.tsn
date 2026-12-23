@@ -1,0 +1,9 @@
+# paper
+# expect error
+# starts in its event, once every script has loaded: before that its error would be in the output of another test
+on server_start
+    wait 2.5
+    print "[T] event_without_player start"
+    print event_player
+    print "wrong: server_start has no player"
+end

@@ -72,7 +72,7 @@ Animals, monsters, dropped items, arrows, and players too. More about it on [its
 | `velocity_z` | a number | yes | How fast the entity moves along Z |
 | `on_ground` | true or false | no | Whether it stands on the ground |
 | `health` | a number | yes | The health, up to `max_health`. 2 is one heart. Use the `kill` effect to kill |
-| `max_health` | a number | yes | The most health it can have, up to 1024 |
+| `max_health` | a number | yes | The most health it can have, from 1 to 1024 |
 | `absorption` | a number | yes | The yellow hearts a golden apple gives. Raises `ATTRIBUTE_MAX_ABSORPTION` when that is lower |
 | `armor` | a number | yes | The points of armor, up to 30 |
 | `attack_damage` | a number | yes | How much damage it does |

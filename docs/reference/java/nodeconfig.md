@@ -34,7 +34,7 @@ Returns whether the node is a category
 
 ### `public NodeConfig setForceUseCustom(boolean custom)`
 
-Stops `run()` from calling `create()`, for a node that overrides `run()`. There is no way back: `false` does the same as `true`
+Stops `run()` from calling `create()`, for a node that overrides `run()`
 
 ### `public boolean isUseCustom()`
 

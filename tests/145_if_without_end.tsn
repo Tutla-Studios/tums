@@ -1,0 +1,4 @@
+# expect error
+print "[T] if_without_end start"
+if false then
+    print "wrong"

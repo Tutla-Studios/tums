@@ -24,6 +24,10 @@ public class Statement extends Node {
             return false;
         }
 
+        // the rest of the line before, like the 2 of print 1 2
+        if (token.type == PrebuiltTusanTokenType.NUMBER || token.type == PrebuiltTusanTokenType.STRING){
+            Words.notAnEffect(interpreter, token);
+        }
         // a name can only start a line to call a function: anything else was meant to be an effect
         if (token.type == PrebuiltTusanTokenType.IDENTIFIER
                 && !(interpreter.data.funcs.containsKey(token.value) && interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.LEFT_PAR)){

@@ -26,6 +26,8 @@ A function has to be further up in the script than the line that calls it. An ev
 
 `return [value]` ends the function and gives the value back. `return` on its own, or a function without one, gives `nothing`.
 
+The value has to be on the same line as `return`.
+
 Outside of a function `return` ends the script, or that run of the event.
 
 ## Parameters
@@ -45,7 +47,8 @@ greet("Bob", greeting = "Hi")   # Hi, Bob
 - Give one of those by its name, and one without a `=` never by its name
 - `: STRING` after the name means only that type is accepted, anything else is a `TypeError`. The types are `NUMBER`, `STRING`, `BOOL`, `NOTHING`, `LIST`, `TSON` and `ANY`. Without one everything is accepted
 - A player, an entity, an item or a block has no type of its own, so leave it out or use `ANY`
-- A type can go together with a default: `amount: NUMBER = 1`
+- A type can go together with a default of that type, or `nothing`: `amount: NUMBER = 1`
+- Every call gets a new copy of a default, so changing a list in it does not change the next call
 
 ## Variables in a function
 

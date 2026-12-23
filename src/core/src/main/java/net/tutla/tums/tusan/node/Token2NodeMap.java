@@ -5,10 +5,13 @@ import net.tutla.tums.tusan.lexer.TokenType;
 import java.util.HashMap;
 
 public class Token2NodeMap {
-    private final HashMap<TokenType, Class<? extends Node>> tokenMap = new HashMap<>();
+    // replaced and never changed, so a script can run while a node is added
+    private volatile HashMap<TokenType, Class<? extends Node>> tokenMap = new HashMap<>();
 
-    public void add(TokenType tokenType, Class<? extends Node> node){
-        tokenMap.put(tokenType, node);
+    public synchronized void add(TokenType tokenType, Class<? extends Node> node){
+        HashMap<TokenType, Class<? extends Node>> next = new HashMap<>(tokenMap);
+        next.put(tokenType, node);
+        tokenMap = next;
     }
 
     public HashMap<TokenType, Class<? extends Node>> getTokenMap() {

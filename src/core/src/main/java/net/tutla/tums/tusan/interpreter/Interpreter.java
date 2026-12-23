@@ -178,12 +178,42 @@ public class Interpreter {
             ctx.setEnvironment(MinecraftEnvironment.CLIENT);
         }
         try {
+            if (!isFunction) checkCharacters();
             tusan.compile(ctx);
         } catch (ScriptError e) {
             // the error is printed already. A function passes it on, so the script that called it stops too
             if (isFunction) throw e;
             end = true;
             caughtError = true;
+        } catch (StackOverflowError e) {
+            if (isFunction) throw e;
+            stop(() -> error("RecursionError", "This goes too deep", List.of("Does a function call itself without ever stopping?")));
+        } catch (OutOfMemoryError e) {
+            if (isFunction) throw e;
+            stop(() -> error("MemoryError", "This needs more memory than there is", null));
+        }
+    }
+
+    // what is not Tusan at all is an error before any of it runs
+    private void checkCharacters() {
+        for (int i = 0; i < tokenManager.length(); i++) {
+            Token token = tokenManager.get(i);
+            if (token.type != PrebuiltTusanTokenType.UNKNOWN) continue;
+            pos = i;
+            currentToken = token;
+            if (token.value.startsWith("\"") || token.value.startsWith("'")) {
+                error("SyntaxError", "This text has no " + token.value.charAt(0) + " at its end", null);
+            }
+            error("UnexpectedToken", token.value + " means nothing here", List.of("Names can only have the letters a to z, digits and _. Anything else goes in quotes"));
+        }
+    }
+
+    // an error of the whole script, which is over already
+    private void stop(Runnable error) {
+        try {
+            error.run();
+        } catch (ScriptError e) {
+            end = true;
         }
     }
 
@@ -273,7 +303,7 @@ public class Interpreter {
         // tokens of its own: a token points back at its interpreter, and clones run at the same time
         TokenManager tokens = new TokenManager(intr);
         List<Token> copies = new ArrayList<>();
-        for (Token token : tokenManager.getAll()) copies.add(new Token(token.type, token.value, intr).setGroup(token.group));
+        for (Token token : tokenManager.getAll()) copies.add(token.copyFor(intr));
         tokens.setTokens(copies);
         intr.setup(data, tokens, text, filePath, compileEnvironment);
         return intr;

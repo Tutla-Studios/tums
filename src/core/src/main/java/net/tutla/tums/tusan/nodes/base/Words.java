@@ -33,13 +33,27 @@ public final class Words {
                 List.of("Pick another name. A longer one like my_" + token.value + " is fine"));
     }
 
+    /** Stops the script unless the token can be the name of a variable */
+    public static void checkVariable(Interpreter interpreter, Token token) {
+        checkName(interpreter, token, "the name of a variable");
+        if (token.type == PrebuiltTusanTokenType.ENDSCRIPT) {
+            interpreter.error("UnfinishedExpression", "The script ends where the name of a variable should be", null);
+        }
+        if (token.type != PrebuiltTusanTokenType.IDENTIFIER || !token.value.matches(WORD)) {
+            interpreter.error("SyntaxError", token + " cannot be the name of a variable", List.of("A name starts with a letter or _"));
+        }
+    }
+
     /** Stops the script, as a line starts with this token where there has to be an effect */
     public static void notAnEffect(Interpreter interpreter, Token token) {
         String word = token.value;
         String reserved = reserved(token);
         String error;
         List<String> notes = null;
-        if (reserved != null) {
+        if (token.type == PrebuiltTusanTokenType.STRING || token.type == PrebuiltTusanTokenType.NUMBER) {
+            error = word + " is a value, not an effect";
+            notes = List.of("It may belong to the line before, with something missing between them, like a + or a comma");
+        } else if (reserved != null) {
             error = word + " is " + reserved + ", not an effect";
         } else if (interpreter.data.funcs.containsKey(word)) {
             error = word + " is a function, not an effect";

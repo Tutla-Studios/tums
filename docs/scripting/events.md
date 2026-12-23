@@ -49,6 +49,7 @@ What you made with `create` is the exception: there is only one of it, which all
 
 - Events start once every script has loaded. One that happens earlier waits for that
 - Every event runs on its own, next to the scripts, other events and the game. A `wait` in one does not hold up anything else
+- In one script they begin in the order they happened. The next one begins when the one before is done, gets to a `wait` or `move`, or has taken a quarter of a second
 - A script hears about an event after it happened, so it cannot stop it
 - An `on` inside of another `on` does nothing
 
@@ -79,7 +80,7 @@ These work on every loader: on a server, and in your own singleplayer world. Not
 | [`player_join`](/tums/reference/events#player_join) | When a player joins the server. |
 | [`player_quit`](/tums/reference/events#player_quit) | When a player leaves the server. |
 | [`player_chat`](/tums/reference/events#player_chat) | When a player sends a chat message. |
-| [`player_command`](/tums/reference/events#player_command) | When a player runs a command. |
+| [`player_command`](/tums/reference/events#player_command) | When a player runs a command. It can be one of your own: when the server has no such command and a script with this event has its name in quotes, like `if event_command == "kit" then`, the player is not told that it is unknown. |
 | [`player_death`](/tums/reference/events#player_death) | When a player dies. |
 | [`player_respawn`](/tums/reference/events#player_respawn) | When a player respawns after dying. |
 | [`player_jump`](/tums/reference/events#player_jump) | When a player jumps. |
@@ -94,9 +95,9 @@ These work on every loader: on a server, and in your own singleplayer world. Not
 | [`block_place`](/tums/reference/events#block_place) | When a player places a block. |
 | [`block_use`](/tums/reference/events#block_use) | When a player right clicks a block. |
 | [`item_use`](/tums/reference/events#item_use) | When a player right clicks with an item in their main hand. If they are aiming at a block that reacts to the click there is only `block_use`. On Spigot/Paper, only when they are not aiming at a block at all. |
-| [`item_drop`](/tums/reference/events#item_drop) | When a player drops an item. |
-| [`item_pickup`](/tums/reference/events#item_pickup) | When a player picks up an item. |
+| [`item_drop`](/tums/reference/events#item_drop) | When a player drops an item. What `give` leaves on the ground because it does not fit is not dropped by them. |
+| [`item_pickup`](/tums/reference/events#item_pickup) | When a player picks up an item, or a part of it if not all of it fits. |
 | [`entity_use`](/tums/reference/events#entity_use) | When a player right clicks an entity. |
-| [`entity_damage`](/tums/reference/events#entity_damage) | When a player, mob or other living entity is hurt and survives it. A hit that kills is `player_death` or `entity_death`. |
+| [`entity_damage`](/tums/reference/events#entity_damage) | When a player, mob or other living entity is hurt and survives it, also with a totem. A hit that kills is `player_death` or `entity_death`. |
 | [`entity_death`](/tums/reference/events#entity_death) | When a mob or other living entity dies. For players there is `player_death`. |
 | [`weather_change`](/tums/reference/events#weather_change) | When the weather in a world changes. |

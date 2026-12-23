@@ -36,6 +36,10 @@ Not used by Tums itself
 
 The handlers for each event, by its name in capitals
 
+### `public final ScriptRun.Script script`
+
+What the runs of this script share
+
 ### `public InterpreterData parent`
 
 The scope this one falls back on for variables it does not have: the script's, for a function call or an event run. `null` for a script itself
@@ -55,6 +59,10 @@ The outermost scope: the script's (or the event run's) own variables, under any 
 ### `public InterpreterData copy()`
 
 A deep copy for an event run: its own variables (lists, TSON and properties copied too, so nothing it changes reaches this one) and its own function table. It registers no events
+
+### `public static Object copyOf(Object value)`
+
+A copy of a value a script can use: a list, a TSON, a variable or something of the game's is a new one, with everything in it
 
 ### `public HashMap<String, Variable> scopeOf(String name)`
 

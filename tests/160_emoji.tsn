@@ -1,0 +1,17 @@
+print "[T] emoji start"
+set out to ""
+set n to 0
+loop all characters in "a😀b" as c
+    set out to c + out
+    set n to n + 1
+end
+if out != "b😀a" then
+    print "wrong " + out
+end
+if n != 3 then
+    print "wrong count " + n
+end
+if 2nd character in "a😀b" != "😀" then
+    print "wrong character"
+end
+print "[T] emoji ok"

@@ -9,8 +9,10 @@ import java.util.Arrays;
 
 /// @tums.operator * :: numbers, or a text and a number :: The product, or the text repeated :: "ab" * 2 :: abab
 /// @tums.operator / :: numbers :: The quotient. Dividing by 0 is a `ZeroDivisionError` :: 3 / 2 :: 1.5
-/// @tums.operator % :: numbers :: The remainder :: 7 % 3 :: 1.0
+/// @tums.operator % :: numbers :: The remainder. Of 0 it is a `ZeroDivisionError` :: 7 % 3 :: 1.0
 public class Term extends Node {
+    private static final int MAX_TEXT = 10_000_000;
+
     public Object value;
     public Term(TusanContext ctx){
         super(ctx);
@@ -28,7 +30,7 @@ public class Term extends Node {
             switch (op.value) {
                 case "*" -> {
                     if (value instanceof String s && right instanceof Number times) {
-                        value = s.repeat(times.intValue());
+                        value = repeat(s, times.longValue());
                     } else {
                         value = number(value, "multiplication") * number(right, "multiplication");
                     }
@@ -38,9 +40,21 @@ public class Term extends Node {
                     if (divisor == 0) interpreter.error("ZeroDivisionError", "You cannot divide by 0", null);
                     value = number(value, "division") / divisor;
                 }
-                case "%" -> value = number(value, "modulo") % number(right, "modulo");
+                case "%" -> {
+                    double divisor = number(right, "modulo");
+                    if (divisor == 0) interpreter.error("ZeroDivisionError", "You cannot divide by 0", null);
+                    value = number(value, "modulo") % divisor;
+                }
             }
         }
+    }
+
+    private String repeat(String text, long times){
+        if (times < 0) interpreter.error("TypeError", "A text cannot be repeated " + times + " times", null);
+        if (!text.isEmpty() && times > MAX_TEXT / text.length()){
+            interpreter.error("TypeError", "That text would be too long, it can have " + MAX_TEXT + " characters", null);
+        }
+        return text.repeat((int) Math.min(times, MAX_TEXT));
     }
 
     // Any number works here: a loop counter is an Integer and a player's health a Float, not only Doubles

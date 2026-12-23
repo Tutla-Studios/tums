@@ -1,5 +1,7 @@
 package net.tutla.tums.tusan.nodes.base.loops;
 
+import java.util.List;
+import net.tutla.tums.tusan.interpreter.ScriptRun;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 import net.tutla.tums.tusan.node.Node;
@@ -23,12 +25,16 @@ public class While extends Node {
         currentPos = interpreter.pos;
         endPos = currentPos;
         check();
+        int bodyStart = interpreter.pos;
 
         // this method is inefficient but does it look like i fucking care
         boolean fned = false;
         int structures = 0;
         while (!fned){
             Token nxt = interpreter.tokenManager.nextToken();
+            if (nxt.type == PrebuiltTusanTokenType.ENDSCRIPT){
+                interpreter.error("SyntaxError", "This while has no end", List.of("Write end after its last line"));
+            }
             if (nxt.type== PrebuiltTusanTokenType.ENDSTRUCTURE){
                 if (structures == 0){
                     endPos = interpreter.pos;
@@ -40,14 +46,15 @@ public class While extends Node {
                 structures++;
             }
         }
-        interpreter.pos = currentPos;
-        check();
+        interpreter.pos = bodyStart;
+        interpreter.currentToken = interpreter.tokenManager.get(bodyStart);
 
         interpreter.loopDepth++;
         try {
             while (cond && !interpreter.end && !interpreter.caughtError){
                 interpreter.tokenManager.nextToken();
                 if (interpreter.pos >= endPos){
+                    ScriptRun.round();
                     check(); // this while's own end: nested structures consume theirs in Statement
                 } else {
                     new Statement(ctx).create();

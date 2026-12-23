@@ -24,6 +24,8 @@ public class InterpreterData {
     public final List<Runnable> asyncTasks;
     /// The handlers for each event, by its name in capitals
     public final HashMap<String, List<Interpreter>> events;
+    /// What the runs of this script share
+    public final ScriptRun.Script script = new ScriptRun.Script();
     /// The scope this one falls back on for variables it does not have: the script's, for a function call or an event run. `null` for a script itself
     public InterpreterData parent;
 
@@ -60,13 +62,24 @@ public class InterpreterData {
         return new InterpreterData(varsCopy, new HashMap<>(funcs), null, new ArrayList<>());
     }
 
+    /// A copy of a value a script can use: a list, a TSON, a variable or something of the game's is a new one, with everything in it
+    public static Object copyOf(Object value) {
+        return copyValue(value, new IdentityHashMap<>());
+    }
+
     // copies what a script can change in place; anything else (strings, numbers, Minecraft objects) is
     // shared, which is fine as a script cannot change it. `seen` keeps shared and self references as they are
     private static Object copyValue(Object value, IdentityHashMap<Object, Object> seen) {
-        if (value == null || value instanceof TumsObject) return value;
+        if (value == null) return null;
         if (seen.containsKey(value)) return seen.get(value);
+        if (value instanceof TumsObject object) {
+            TumsObject copy = object.copy();
+            seen.put(object, copy);
+            if (copy != object) copy.properties.replaceAll((name, property) -> (Variable) copyValue(property, seen));
+            return copy;
+        }
         if (value instanceof Variable v) {
-            Variable copy = new Variable(v.name, null, null);
+            Variable copy = v.properties == null ? new Variable(v.name, null) : new Variable(v.name, null, null);
             seen.put(v, copy);
             copy.value = copyValue(v.value, seen);
             if (v.properties != null) {

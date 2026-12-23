@@ -1,0 +1,10 @@
+# expect error
+print "[T] two_elses start"
+if false then
+    print "wrong"
+else
+    print "a"
+else
+    print "b"
+end
+print "wrong: ran after the mistake"

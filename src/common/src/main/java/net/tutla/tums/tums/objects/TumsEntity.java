@@ -1,5 +1,8 @@
 package net.tutla.tums.tums.objects;
 
+import java.util.function.Consumer;
+import net.tutla.tums.Tums;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -47,6 +50,27 @@ public abstract class TumsEntity extends TumsObject implements EntityProperties 
     @Override
     protected void prepare() {
         main = TumsServerActions.current().entity(main);
+    }
+
+    @Override
+    protected Consumer<Runnable> game() {
+        return onClient() ? Tums.getClientActions()::run : TumsServerActions.current()::run;
+    }
+
+    @Override
+    protected boolean find() {
+        if (!onClient()) {
+            prepare();
+            return true;
+        }
+        Entity now = main.level().getEntity(main.getUUID());
+        if (now != null) main = now;
+        return now != null;
+    }
+
+    /** Whether this is a client's copy of it */
+    protected boolean onClient() {
+        return main.level().isClientSide();
     }
 
     @Override
@@ -127,7 +151,11 @@ public abstract class TumsEntity extends TumsObject implements EntityProperties 
 
     private void teleport(ServerLevel level, double x, double y, double z, float yaw, float pitch) {
         main.teleportTo(level, x, y, z, Set.of(), yaw, pitch, true);
-        prepare(); // in another world it is another object
+        try {
+            prepare(); // in another world it is another object
+        } catch (IllegalArgumentException e) {
+            // it went where nothing is loaded, so there is nothing to read until a player is near
+        }
     }
 
     @Override
@@ -200,11 +228,21 @@ public abstract class TumsEntity extends TumsObject implements EntityProperties 
         return all;
     }
 
-    @Override
-    public void setAttribute(String id, double base) {
+    private static Holder<Attribute> attribute(String id) {
         Identifier name = Identifier.tryParse(id);
         Holder<Attribute> attribute = name == null ? null : BuiltInRegistries.ATTRIBUTE.get(name).orElse(null);
         if (attribute == null) throw new IllegalArgumentException("There is no attribute called " + id);
+        return attribute;
+    }
+
+    @Override
+    public double[] getAttributeRange(String id) {
+        return attribute(id).value() instanceof RangedAttribute range ? new double[]{range.getMinValue(), range.getMaxValue()} : null;
+    }
+
+    @Override
+    public void setAttribute(String id, double base) {
+        Holder<Attribute> attribute = attribute(id);
         AttributeInstance instance = living().getAttribute(attribute);
         if (instance == null) throw new IllegalArgumentException(getName() + " does not have the attribute " + id);
         instance.setBaseValue(base);
@@ -369,6 +407,16 @@ public abstract class TumsEntity extends TumsObject implements EntityProperties 
             @Override
             public void set(ItemStack to) {
                 living().setItemSlot(at, to);
+            }
+
+            @Override
+            public ItemStack look() {
+                return find() ? living().getItemBySlot(at) : ItemStack.EMPTY;
+            }
+
+            @Override
+            public Consumer<Runnable> game() {
+                return TumsEntity.this.game();
             }
         });
     }

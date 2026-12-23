@@ -1,8 +1,10 @@
 package net.tutla.tums.tusan.nodes.base;
 
+import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.node.Node;
 import net.tutla.tums.tusan.Variable;
+import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 
 import java.util.Map;
@@ -77,12 +79,15 @@ public class Name extends Node {
                 interpreter.error("UndefinedVariable", name + " was not defined, so it has no properties", null);
                 return this;
             }
+            renew(holder);
             location = holder.properties;
             while (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.PROPERTY) {
                 interpreter.tokenManager.nextToken();
-                name = interpreter.tokenManager.nextToken().value;
-
-                if (!location.containsKey(name)) break;
+                Token property = interpreter.tokenManager.nextToken();
+                if (property.type == PrebuiltTusanTokenType.ENDSCRIPT) {
+                    interpreter.error("UnfinishedExpression", "The script ends where the name of a property should be", null);
+                }
+                name = property.value;
 
                 if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.PROPERTY) {
                     Variable next = owner(location.get(name));
@@ -91,6 +96,7 @@ public class Name extends Node {
                         return this;
                     }
                     holder = next;
+                    renew(holder);
                     location = holder.properties;
                 } else {
                     break;
@@ -114,6 +120,16 @@ public class Name extends Node {
     // a loop's or a function's variable holds a player or an entity as its value: the properties are that one's
     private static Variable owner(Variable variable) {
         return variable != null && variable.value instanceof Variable inner ? inner : variable;
+    }
+
+    // what the game may have changed since is read again first
+    private void renew(Variable holder) {
+        if (!(holder instanceof TumsObject object)) return;
+        try {
+            object.renew();
+        } catch (IllegalStateException e) {
+            interpreter.error("EffectError", e.getMessage(), null);
+        }
     }
 
     public Object getValue() {

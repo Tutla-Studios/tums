@@ -29,7 +29,7 @@ The higher the level, the earlier it is worked out: `*` is level 6 and `+` is le
 | 5 | `-` | numbers | The difference | `5 - 3` is `2.0` |
 | 6 | `*` | numbers, or a text and a number | The product, or the text repeated | `"ab" * 2` is `abab` |
 | 6 | `/` | numbers | The quotient. Dividing by 0 is a `ZeroDivisionError` | `3 / 2` is `1.5` |
-| 6 | `%` | numbers | The remainder | `7 % 3` is `1.0` |
+| 6 | `%` | numbers | The remainder. Of 0 it is a `ZeroDivisionError` | `7 % 3` is `1.0` |
 | 7 | `-` | a number | The number turned around, with nothing in front of the `-`. For a power that is all of it, so `-2 ^ 2` is `-4` | `-(3)` is `-3.0` |
 | 8 | `^` or `**` | numbers | The first to the power of the second. Goes right to left | `2 ^ 3` is `8.0` |
 

@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] custom_entity_player start"
+create custom entity "look_player" from ENTITY_PLAYER as x
+print "wrong: nothing can be made from a player"

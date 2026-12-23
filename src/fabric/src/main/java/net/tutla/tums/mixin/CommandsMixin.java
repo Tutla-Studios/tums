@@ -12,11 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Commands.class)
 public class CommandsMixin {
-    @Inject(method = "performCommand", at = @At("HEAD"))
+    @Inject(method = "performCommand", at = @At("HEAD"), cancellable = true)
     private static void tums$performCommand(CommandSourceStack source, ParseBox.Result parsed, String command, CallbackInfo ci) {
         ServerPlayer player = source.getPlayer();
-        if (player != null) {
-            TumsEvents.player("PLAYER_COMMAND", player, "event_command", command);
-        }
+        if (player != null && TumsEvents.command(player, command)) ci.cancel();
     }
 }

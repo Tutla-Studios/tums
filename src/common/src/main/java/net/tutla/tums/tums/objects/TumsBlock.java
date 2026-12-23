@@ -1,5 +1,7 @@
 package net.tutla.tums.tums.objects;
 
+import java.util.function.Consumer;
+import net.tutla.tums.common.TumsServerActions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -39,6 +41,18 @@ public abstract class TumsBlock extends TumsObject implements BlockProperties {
             throw new IllegalArgumentException("The block at " + pos.toShortString() + " is not loaded anymore");
         }
         state = level.getBlockState(pos);
+    }
+
+    @Override
+    protected Consumer<Runnable> game() {
+        return level instanceof ServerLevel ? TumsServerActions.current()::run : null;
+    }
+
+    @Override
+    protected boolean find() {
+        if (!level.isLoaded(pos)) return false;
+        state = level.getBlockState(pos);
+        return true;
     }
 
     /** Puts a block there */

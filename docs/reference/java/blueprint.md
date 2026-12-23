@@ -26,6 +26,10 @@ import net.tutla.tums.platform.object.Blueprint;
 
 ### `public void properties(Properties all)`
 
+### `public TumsObject copy()`
+
+Every run of a script shares what it created
+
 ### `public synchronized String id()`
 
 The id of its type, in full

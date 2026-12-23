@@ -1,5 +1,7 @@
 package net.tutla.tums.paper;
 
+import java.util.function.Consumer;
+import java.util.List;
 import net.tutla.tums.platform.object.BlockProperties;
 import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.TumsObject;
@@ -32,6 +34,18 @@ public class PaperBlock extends TumsObject implements BlockProperties {
         data = block.getBlockData();
     }
 
+    @Override
+    protected Consumer<Runnable> game() {
+        return TumsPaperActions.game();
+    }
+
+    @Override
+    protected boolean find() {
+        if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) return false;
+        data = block.getBlockData();
+        return true;
+    }
+
     private void place(BlockData to) {
         block.setBlockData(to);
         data = block.getBlockData();
@@ -48,7 +62,7 @@ public class PaperBlock extends TumsObject implements BlockProperties {
     }
 
     private static BlockData defaultData(String id) {
-        Material type = Material.matchMaterial(id);
+        Material type = Material.matchMaterial(id.strip());
         if (type == null || !type.isBlock()) throw new IllegalArgumentException("There is no block called " + id);
         return type.createBlockData();
     }
@@ -89,7 +103,8 @@ public class PaperBlock extends TumsObject implements BlockProperties {
             try {
                 Bukkit.createBlockData(type + "[" + name + "=" + value + "]");
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException(name + " cannot be " + value);
+                List<String> values = ServerInternals.values(data, name);
+                throw new IllegalArgumentException(name + " cannot be " + value + (values.isEmpty() ? "" : ", only " + String.join(", ", values)));
             }
             all.put(name, value);
         });

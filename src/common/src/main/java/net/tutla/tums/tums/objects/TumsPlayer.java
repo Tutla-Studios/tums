@@ -1,5 +1,6 @@
 package net.tutla.tums.tums.objects;
 
+import java.util.function.Consumer;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -155,6 +156,16 @@ public abstract class TumsPlayer extends TumsEntity implements PlayerProperties 
                 public void set(ItemStack to) {
                     player().getInventory().setItem(slot, to);
                 }
+
+                @Override
+                public ItemStack look() {
+                    return find() ? player().getInventory().getItem(slot) : ItemStack.EMPTY;
+                }
+
+                @Override
+                public Consumer<Runnable> game() {
+                    return TumsPlayer.this.game();
+                }
             }));
         }
         return all;
@@ -181,8 +192,16 @@ public abstract class TumsPlayer extends TumsEntity implements PlayerProperties 
         return player().isSleeping();
     }
 
+    private Integer listedPing;
+
+    /** On a client only the player list has it */
+    public void setListedPing(int ping) {
+        listedPing = ping;
+        refresh();
+    }
+
     @Override
     public Integer getPing() {
-        return main instanceof ServerPlayer player && player.connection != null ? player.connection.latency() : null;
+        return main instanceof ServerPlayer player && player.connection != null ? player.connection.latency() : listedPing;
     }
 }

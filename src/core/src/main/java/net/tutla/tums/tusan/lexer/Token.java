@@ -11,6 +11,8 @@ public class Token {
     public TokenGroup group;
     /// The text in the script. That of a string has its quotes around it
     public String value;
+    /// Whether it is the first one on its line
+    public boolean startsLine = false;
     /// The interpreter it belongs to
     public Interpreter interpreter;
 
@@ -19,6 +21,19 @@ public class Token {
         this.type = type;
         this.value = value;
         this.interpreter = interpreter;
+    }
+
+    /// Returns the same token for another interpreter
+    public Token copyFor(Interpreter interpreter){
+        Token copy = new Token(type, value, interpreter).setGroup(group);
+        copy.startsLine = startsLine;
+        return copy;
+    }
+
+    /// The text in the script, for messages
+    @Override
+    public String toString(){
+        return value.isEmpty() ? type.name() : value;
     }
 
     /// Puts the token in a group, and returns it

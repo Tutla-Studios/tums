@@ -51,6 +51,7 @@ public class Change extends PlatformEffect {
             return this;
         }
         onServer(server -> server.run(() -> object.change(property, value)));
+        object.justRead(); // changing it did that
         return this;
     }
 }

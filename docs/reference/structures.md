@@ -82,7 +82,7 @@ Makes a function. Call it with `[name](...)`. Read more in [its guide](/tums/scr
 return [value]
 ```
 
-Ends the function and gives the value back, or `nothing` without one. Outside of a function it ends the script, or that run of the event. Read more in [its guide](/tums/scripting/basic/functions#giving-back-a-value).
+Ends the function and gives the value back, or `nothing` without one. The value has to be on the same line. Outside of a function it ends the script, or that run of the event. Read more in [its guide](/tums/scripting/basic/functions#giving-back-a-value).
 
 ## break
 

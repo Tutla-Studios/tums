@@ -48,4 +48,4 @@ Queues a script to compile and run on the Tums script thread, after the scripts 
 
 ### `public static void executeEvent(String name, HashMap<String, Variable> variables, MinecraftEnvironment env)`
 
-Fires an event: every handler listening to it runs on its own thread with the given variables, on its own copy of its script, so nothing it does reaches the script, the registry or any other run. Returns straight away
+Fires an event: every handler listening to it runs on its own thread with a copy of the given variables, on its own copy of its script, so nothing it does reaches the script, the registry or any other run. Handlers of the same script begin in the order the events were fired. Returns straight away

@@ -1,0 +1,4 @@
+# expect error
+print "[T] power_zero start"
+print 0 ^ -1
+print "wrong: ran after the mistake"

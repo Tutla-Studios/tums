@@ -71,11 +71,11 @@ public class Factor extends Node {
             if (ordn != null){
                 int n = ((Double) ordn).intValue();
                 n--;
-                interpreter.tokenManager.expectTokenClassic("KEYWORD:character|KEYWORD:item");
+                interpreter.tokenManager.expectTokenClassic("IDENTIFIER:character|IDENTIFIER:item|KEYWORD:item");
                 interpreter.tokenManager.expectToken(PrebuiltTusanTokenType.LOGIC, "in");
                 interpreter.tokenManager.nextToken();
                 Object list = new Factor(ctx).create().value;
-                int size = list instanceof List<?> l ? l.size() : list instanceof Map<?, ?> m ? m.size() : list instanceof String s ? s.length() : -1;
+                int size = list instanceof List<?> l ? l.size() : list instanceof Map<?, ?> m ? m.size() : list instanceof String s ? s.codePointCount(0, s.length()) : -1;
                 if (size < 0){
                     interpreter.error("TypeError", "You can only take an item of a list, a TSON or a string", null);
                     value = null;
@@ -87,8 +87,12 @@ public class Factor extends Node {
                 } else if (list instanceof Map<?, ?> m) {
                     value = new ArrayList<>(m.values()).get(n);
                 } else {
-                    value = String.valueOf(((String) list).charAt(n));
+                    String text = (String) list; // an emoji is two chars, but one character
+                    value = Character.toString(text.codePointAt(text.offsetByCodePoints(0, n)));
                 }
+            } else if (interpreter.data.funcs.containsKey(token.value)
+                    && interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.LEFT_PAR){ // also when a variable has the same name
+                value = new ExecuteFunction(ctx).create().value;
             } else if (interpreter.data.hasVar(token.value)){
                 value = new Name(ctx).create().value;
             } else if (interpreter.data.funcs.containsKey(token.value)){

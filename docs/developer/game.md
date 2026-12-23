@@ -17,7 +17,7 @@ ClientActions client = Tums.getClientActions();   // null on a server
 
 They do what the effects of Tums do: `server.give(...)`, `server.title(...)`, `client.toast(...)`. All of them move to the game's thread, and return once it is done. The [ServerActions](/tums/reference/java/serveractions) and [ClientActions](/tums/reference/java/clientactions) pages list them.
 
-`server.run(...)` does the same for code of your own. For the client use `GameThread.run(Minecraft.getInstance(), ...)`.
+`server.run(...)` does the same for code of your own. `client.run(...)` does it on the client.
 
 Which side the script itself is on is in `interpreter.getCompileEnvironment()`.
 
@@ -60,7 +60,7 @@ What you throw inside of `run` comes out of it:
 
 ## Players, entities, items and blocks
 
-In a script these are a `TumsObject`. It has read its properties when it was made, so you can look at `properties` from any thread. `change(property, value)` changes one in the game, and has to run on the server's thread.
+In a script these are a `TumsObject`. It has read its properties when it was made, so you can look at `properties` from any thread. `renew()` reads them again if they may have changed since, and is for a script's thread, as it waits for the game. A script that uses a property does that by itself. `change(property, value)` changes one in the game, and has to run on the server's thread.
 
 The Minecraft object is the value of the `javaclass` property:
 

@@ -9,6 +9,9 @@ import java.util.List;
  * as {@link ServerActions} apply, with the client's thread in place of the server's.
  */
 public interface ClientActions {
+    /** Runs the action on the client's thread and waits for it, see {@link GameThread#run} */
+    void run(Runnable action);
+
     /** Everyone in the player list of the server you are on, you too */
     List<TumsObject> players();
 

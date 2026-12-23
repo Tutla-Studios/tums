@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] custom_look_wrong_parent start"
+create custom item "look_parent" model "looks/models/wrong_parent.json" as x
+print "wrong: its parent is not text"

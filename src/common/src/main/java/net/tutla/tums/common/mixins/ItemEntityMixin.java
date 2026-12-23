@@ -1,4 +1,4 @@
-package net.tutla.tums.mixin;
+package net.tutla.tums.common.mixins;
 
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -10,23 +10,26 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/** Sees how much of an item was picked up. Minecraft and the loaders skip their own hooks when only a part of it fits */
 @Mixin(ItemEntity.class)
-public class ItemEntityMixin {
+public abstract class ItemEntityMixin {
     @Unique
     private ItemStack tums$before = ItemStack.EMPTY;
 
     @Inject(method = "playerTouch", at = @At("HEAD"))
     private void tums$beforePickup(Player player, CallbackInfo ci) {
-        tums$before = ((ItemEntity) (Object) this).getItem().copy();
+        ItemEntity self = (ItemEntity) (Object) this;
+        tums$before = self.level().isClientSide() || self.isRemoved() ? ItemStack.EMPTY : self.getItem().copy();
     }
 
-    // only reached when at least some of it was picked up
-    @Inject(method = "playerTouch", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;onItemPickup(Lnet/minecraft/world/entity/item/ItemEntity;)V"))
-    private void tums$pickup(Player player, CallbackInfo ci) {
+    @Inject(method = "playerTouch", at = @At("RETURN"))
+    private void tums$afterPickup(Player player, CallbackInfo ci) {
+        if (tums$before.isEmpty()) return;
         ItemEntity self = (ItemEntity) (Object) this;
         // when all of it was, the item is removed and has its old count again
         int left = self.isRemoved() ? 0 : self.getItem().getCount();
-        TumsEvents.itemPickup(player, tums$before.copyWithCount(tums$before.getCount() - left));
+        int taken = tums$before.getCount() - left;
+        if (taken > 0) TumsEvents.itemPickup(player, tums$before.copyWithCount(taken));
+        tums$before = ItemStack.EMPTY;
     }
 }

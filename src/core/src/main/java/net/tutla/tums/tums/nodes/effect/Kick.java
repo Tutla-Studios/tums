@@ -23,7 +23,7 @@ public class Kick extends PlatformEffect {
 
     public Kick create() {
         Object player = target();
-        String reason = acceptComma() ? text() : "Kicked";
+        String reason = acceptComma() ? message() : "Kicked";
         onServer(server -> server.kick(player, reason));
         return this;
     }

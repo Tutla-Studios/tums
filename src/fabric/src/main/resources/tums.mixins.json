@@ -6,7 +6,6 @@
   "mixins": [
     "BlockItemMixin",
     "CommandsMixin",
-    "ItemEntityMixin",
     "ServerPlayerMixin"
   ],
   "injectors": {

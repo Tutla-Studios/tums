@@ -17,7 +17,8 @@ public class RunCommand extends PlatformEffect {
     }
 
     public RunCommand create() {
-        String command = text();
+        String command = text().strip();
+        if (command.isEmpty() || command.equals("/")) interpreter.error("EffectError", "There is no command to run", null);
         onServer(server -> server.runCommand(command.startsWith("/") ? command.substring(1) : command));
         return this;
     }

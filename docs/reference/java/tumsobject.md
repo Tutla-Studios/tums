@@ -10,13 +10,29 @@ isdoc: true
 
 A variable that is something of the game's: a player, an entity, an item or a block. Each loader has its own.
 
-Its properties are read all at once, on the game's thread, when it is made and whenever the change effect changes one. So a script's thread reads them without touching the game.
+Its properties are read all at once, on the game's thread, when it is made and whenever the change effect changes one. So a script's thread reads them without touching the game. `renew` reads them again when they may be old.
 
 ```java
 import net.tutla.tums.platform.object.TumsObject;
 ```
 
 ## Members
+
+### `public final void renew()`
+
+Reads the properties again if they may have changed since. They stay as they were for something that is gone. For a script's thread: this waits for the game.
+
+### `public final void justRead()`
+
+For after an effect that has read the properties itself, so they are not read twice
+
+### `public final void keep()`
+
+Keeps the properties as they are now until a script changes one, like those of a block that is broken
+
+### `public TumsObject copy()`
+
+One of its own for another run of a script, which can give it properties
 
 ### `public final void refresh()`
 
@@ -35,6 +51,12 @@ Returns the id in full: Speed as minecraft:speed
 ### `public boolean isType(String id)`
 
 Whether this is a thing of that type, so `event_item == ITEM_DIAMOND` works
+
+### `public boolean equals(Object other)`
+
+Whether it is the same player, entity or block, or an item that is just the same
+
+### `public int hashCode()`
 
 ### `public String toString()`
 
