@@ -12,7 +12,7 @@
 #   neoforge  src/neoforge/run/tums/scripts
 #   paper     src/paper/run/plugins/Tums/scripts
 #
-# so scripts of your own in there are deleted. Logs end up in build/tums-tests/<loader>.log.
+# so scripts of your own in there are deleted. The pictures and models the tests use, in tests/looks, go in its looks folder. Logs end up in build/tums-tests/<loader>.log.
 #
 # A test is a .tsn file in tests/ named NN_<name>.tsn. It prints "[T] <name> start" first and
 # "[T] <name> ok" once everything it checks has worked. Two comment lines change how it is run:
@@ -112,6 +112,8 @@ for loader in $LOADERS; do
     dir="$(scripts_dir "$loader")"
     mkdir -p "$dir"
     rm -f "$dir"/*.tsn
+    mkdir -p "$dir/looks"
+    cp -r "$TESTS/looks/." "$dir/looks/"
     names=()
     for file in "$TESTS"/*.tsn; do
         case " $(test_loaders "$file") " in *" $loader "*)

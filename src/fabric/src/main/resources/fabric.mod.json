@@ -22,6 +22,7 @@
   },
   "mixins": [
     "tums.mixins.json",
+    "tums.common.mixins.json",
     {
       "config": "tums.client.mixins.json",
       "environment": "client"

@@ -92,4 +92,4 @@ A server effect, or `loop all players in server` in a server event, while no ser
 A client effect on a server.
 
 ### CustomContentError
-`create custom` could not add it: the script is on Spigot/Paper, the game was not restarted since, or the thing it is made `from` does not fit.
+`create custom` could not add it: the script is on Spigot/Paper, the game was not restarted since, the thing it is made `from` does not fit, or its `texture` or `model` cannot be used. It says which.

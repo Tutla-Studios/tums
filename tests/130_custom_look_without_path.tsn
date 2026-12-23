@@ -1,0 +1,4 @@
+# expect error
+print "[T] custom_look_without_path start"
+create custom item "look_pathless" texture as x
+print "wrong: there is no path"

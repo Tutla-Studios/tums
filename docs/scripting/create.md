@@ -111,10 +111,47 @@ An entity has to be made from something living, so not from an arrow or a boat.
 
 ### How it looks
 
-Without a picture an item and a block look like what they are made from. To give one a look of its own, put a picture with its name in the `tums/textures/` folder, next to `scripts`: `tums/textures/ruby_sword.png`. A block has the picture on all sides, and needs one if it is made from a block that is put together from parts, like a fence. An entity always looks like the one it is made from.
+Without anything else it looks like what it is made from. `texture` gives it a picture of your own and `model` a shape of your own:
 
-The files Tums makes for the game from that are in `tums/generated/`. It writes them again every time, so do not change anything there.
+```lua
+create custom item "ruby" from ITEM_DIAMOND texture "images/ruby.png" as ruby
+create custom block "ruby_lamp" from BLOCK_GLOWSTONE model "models/ruby_lamp.json" as ruby_lamp
+create custom entity "ruby_ghost" from ENTITY_ZOMBIE texture "images/ruby_ghost.png" as ruby_ghost
+```
+
+They go after `from`, or after the name if there is no `from`. You can use one of them or both.
+
+The path is text in quotes, and goes from the scripts folder. So `"images/ruby.png"` is `tums/scripts/images/ruby.png`. A full path works too, like `"/home/steve/ruby.png"` or `"C:/Users/Steve/ruby.png"`. Always write `/` between the folders, also on Windows. Like the name, it has to be written out.
+
+If the file is not there or cannot be used, that line is a `CustomContentError` which says why. The game still has the item, block or entity, so nothing goes missing from your world. **Restart the game** after changing a file.
+
+#### Textures
+
+A texture is a `.png` picture.
+
+| | What the picture is |
+| --- | --- |
+| Item | The item itself, usually 16 by 16 pixels |
+| Block | Every side of the block, usually 16 by 16 pixels |
+| Entity | The skin of the entity it is made from, so with every part in the same place as in the game's own picture. Its young, its armor and extra layers like a sheep's wool keep the game's look. One made from an ender dragon cannot have a texture |
+
+For an item or a block that moves, put Minecraft's animation file next to the picture, called `ruby.png.mcmeta`.
+
+An item or a block without `texture` and `model` also uses the picture with its name in the `tums/textures/` folder, next to `scripts`, if there is one: `tums/textures/ruby.png`.
+
+#### Models
+
+A model is a `.json` file, the kind resource packs use for items and blocks. In [Blockbench](https://www.blockbench.net) make a *Java Block/Item* and use *Export Block/Item Model*. A `.bbmodel` file does not work.
+
+- Its pictures belong next to it. If the model uses the picture `ruby_lamp`, Tums looks for `ruby_lamp.png` in the same folder. The game's own, like `block/stone`, work as well
+- With `texture` too, that picture is used for all of the model
+- A block with a model still fills a whole block when you walk into it
+- An entity can have one as well. It stands on the bottom of the model with the north side in front, and turns and grows with the entity, but its parts do not move and it does not show what it holds or wears. How big it is to hit comes from what it is made from
+
+The files Tums makes for the game from all this are in `tums/generated/`. It writes them again every time, so do not change anything there.
 
 ### On a server
 
-Everyone who joins a server with custom things needs Tums, with the same `create custom` lines in their own scripts. The pictures are not sent by the server either, so they need those too to see them.
+Everyone who joins a server with custom things needs Tums, with the same `create custom` lines in their own scripts. The server does not send the pictures and models either, so they need those files too.
+
+If several scripts create the same custom thing, the first script by name decides what it is made from and how it looks.

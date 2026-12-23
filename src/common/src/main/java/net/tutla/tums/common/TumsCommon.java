@@ -40,7 +40,7 @@ public final class TumsCommon {
         objects = loaderObjects;
         Tums.setGameNames(new TumsGameNames());
         Tums.init(gameDir.resolve("tums"));
-        pack = environment == MinecraftEnvironment.CLIENT ? new TumsPack(Tums.getTumsDir()) : null;
+        pack = environment == MinecraftEnvironment.CLIENT ? new TumsPack(Tums.getTumsDir(), Tums.getScriptsDir()) : null;
         customContent = new TumsCustomContent(pack);
         Tums.setCustomContent(customContent);
         if (environment == MinecraftEnvironment.CLIENT) {

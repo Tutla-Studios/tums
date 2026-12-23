@@ -12,6 +12,9 @@ description = '''
 A Minecraft Mod that makes Minecraft Modding simpler
 '''
 
+[[mixins]]
+config = "tums.common.mixins.json"
+
 [[dependencies.tums]]
 modId = "neoforge"
 type = "required"

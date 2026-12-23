@@ -40,8 +40,11 @@ public final class TumsCustomContent implements CustomContent {
     private static final String DEFAULT_ITEM = "minecraft:paper";
     private static final String DEFAULT_BLOCK = "minecraft:stone";
 
-    /** @param base the id of what it is made from, which is there */
-    record Custom(Blueprint.Kind kind, String name, Identifier base) {
+    /**
+     * @param base   the id of what it is made from, which is there
+     * @param shaped whether the script gives it a model
+     */
+    record Custom(Blueprint.Kind kind, String name, Identifier base, boolean shaped) {
         Identifier id() {
             return Identifier.fromNamespaceAndPath(NAMESPACE, name);
         }
@@ -52,9 +55,11 @@ public final class TumsCustomContent implements CustomContent {
     private final CountDownLatch ready = new CountDownLatch(1);
     private final Map<String, Custom> all = new LinkedHashMap<>();
     private final Map<String, String> problems = new LinkedHashMap<>();
+    /** The ones that are there, but do not look as the script says. They stay, as a world may have them in it */
+    private final Map<String, String> lookProblems = new LinkedHashMap<>();
     private final Map<String, Block> blocks = new LinkedHashMap<>();
     private final Map<EntityType<? extends LivingEntity>, EntityType<?>> entities = new LinkedHashMap<>();
-    /** The items and blocks with a picture of their own, only known on a client */
+    /** How they look, only known on a client */
     private final TumsPack pack;
 
     /** @param pack where to put how they look, or null on a server */
@@ -69,10 +74,13 @@ public final class TumsCustomContent implements CustomContent {
                 problems.put(key, problem);
                 continue;
             }
-            Custom custom = new Custom(declaration.kind(), declaration.name(), base);
+            Custom custom = new Custom(declaration.kind(), declaration.name(), base, declaration.model() != null);
             problems.remove(key);
             all.put(key, custom);
-            if (pack != null) pack.add(custom);
+            if (pack != null) {
+                String wrong = pack.add(custom, declaration.texture(), declaration.model());
+                if (wrong != null) lookProblems.put(key, wrong);
+            }
         }
         if (pack != null) pack.write();
     }
@@ -114,7 +122,7 @@ public final class TumsCustomContent implements CustomContent {
             Thread.currentThread().interrupt();
         }
         String key = key(kind, name);
-        if (all.containsKey(key)) return null;
+        if (all.containsKey(key)) return lookProblems.get(key);
         return problems.getOrDefault(key, "The game does not have the custom " + kind.name().toLowerCase() + " " + name
                 + " yet, restart it to add it");
     }
@@ -138,7 +146,8 @@ public final class TumsCustomContent implements CustomContent {
                     .strength(base.defaultDestroyTime(), base.getExplosionResistance())
                     .friction(base.getFriction())
                     .lightLevel(it -> light);
-            if (!state.canOcclude()) properties.noOcclusion();
+            // with a model it may not fill the whole block, and the sides of its neighbours can be seen past it
+            if (custom.shaped || !state.canOcclude()) properties.noOcclusion();
             Private.copy(BlockBehaviour.Properties.class, "blockSoundSet", base.properties(), properties);
             Block block = new CustomBlock(properties);
             blocks.put(custom.name, block);
@@ -156,7 +165,7 @@ public final class TumsCustomContent implements CustomContent {
             ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, custom.id());
             Item item = new Item(new Item.Properties().setId(key));
             copyComponents(ResourceKey.create(Registries.ITEM, custom.base), key, item.getDescriptionId(),
-                    pack != null && pack.hasTexture(custom.name) ? custom.id() : null);
+                    pack != null && pack.hasItemLook(custom.name) ? custom.id() : null);
             register.accept(custom.id(), item);
         }
     }

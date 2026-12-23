@@ -23,11 +23,15 @@ import java.util.stream.Stream;
 public interface CustomContent {
     String NAMESPACE = "tums";
 
-    /** @return why the game does not have it, or null if it does */
+    /** @return why the game does not have it or cannot show it as the script says, or null if all is well */
     String problem(Blueprint.Kind kind, String name);
 
-    /** @param base the id of what it is made from, or null if the script does not say */
-    record Declaration(Blueprint.Kind kind, String name, String base) {}
+    /**
+     * @param base    the id of what it is made from, or null if the script does not say
+     * @param texture the picture as the script writes it, which is a path from the scripts folder, or null
+     * @param model   the same for its model
+     */
+    record Declaration(Blueprint.Kind kind, String name, String base, String texture, String model) {}
 
     static Blueprint.Kind kind(Token token) {
         if (token.type == TumsTokenType.ITEM) return Blueprint.Kind.ITEM;
@@ -73,8 +77,19 @@ public interface CustomContent {
             Blueprint.Kind kind = kind(tokens.get(i + 2));
             Token name = tokens.get(i + 3);
             if (kind == null || name.type != PrebuiltTusanTokenType.STRING || !isName(Utils.unquote(name.value))) continue;
-            boolean from = i + 5 < tokens.size() && tokens.get(i + 4).type == TumsTokenType.FROM;
-            found.add(new Declaration(kind, Utils.unquote(name.value), from ? base(tokens.get(i + 5)) : null));
+            int at = i + 4;
+            String base = null, texture = null, model = null;
+            if (at + 1 < tokens.size() && tokens.get(at).type == TumsTokenType.FROM) {
+                base = base(tokens.get(at + 1));
+                at += 2;
+            }
+            for (; at + 1 < tokens.size() && tokens.get(at + 1).type == PrebuiltTusanTokenType.STRING; at += 2) {
+                String path = Utils.unquote(tokens.get(at + 1).value);
+                if (tokens.get(at).type == TumsTokenType.TEXTURE) texture = path;
+                else if (tokens.get(at).type == TumsTokenType.MODEL) model = path;
+                else break;
+            }
+            found.add(new Declaration(kind, Utils.unquote(name.value), base, texture, model));
         }
     }
 }

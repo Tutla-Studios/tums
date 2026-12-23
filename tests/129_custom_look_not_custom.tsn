@@ -1,0 +1,4 @@
+# expect error
+print "[T] custom_look_not_custom start"
+create item ITEM_DIAMOND texture "looks/images/gem.png" as x
+print "wrong: that is not custom"

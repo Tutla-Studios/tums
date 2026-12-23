@@ -11,11 +11,14 @@ import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.Utils;
 import net.tutla.tums.tusan.Variable;
 import net.tutla.tums.tusan.lexer.Token;
+import net.tutla.tums.tusan.lexer.TokenType;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.base.Words;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /// Makes an item, a block or an entity that you can customize with `change`, and then `give`, `place` or `spawn` as often as you like. [Making your own things](https://wiki.tutla.net/tums/scripting/create) explains it step by step.
 ///
@@ -37,19 +40,23 @@ import java.util.Map;
 ///
 /// - The name is text in quotes, with only `a-z`, `0-9` and `_`. The game reads it from your scripts when it starts, so restart after adding one
 /// - It starts out like the thing it is made `from`, which has to be written out as a name like `ITEM_DIAMOND` or as text. An item and a block can leave it out, and are made from paper and stone then. An entity cannot
-/// - [Making your own things](https://wiki.tutla.net/tums/scripting/create#custom-things) tells what is copied, and how to give one a look of its own
+/// - [Making your own things](https://wiki.tutla.net/tums/scripting/create#custom-things) tells what is copied
+/// - `texture` gives it a picture of your own, a `.png` file, and `model` a shape of your own, a `.json` file from a program like Blockbench. Use either or both. The path is text in quotes, from the scripts folder or a full one. [Its looks](https://wiki.tutla.net/tums/scripting/create#how-it-looks) has all about them
 ///
 /// ```lua
 /// create custom item "ruby_sword" from ITEM_DIAMOND_SWORD as ruby_sword
 /// change ruby_sword's ENCHANTMENT_FIRE_ASPECT to 2
+///
+/// create custom item "ruby" from ITEM_DIAMOND texture "images/ruby.png" as ruby
+/// create custom block "ruby_lamp" from BLOCK_GLOWSTONE model "models/ruby_lamp.json" as ruby_lamp
 /// ```
 ///
 /// @tums.usage create item [type] as [name]
 /// @tums.usage create block [type] as [name]
 /// @tums.usage create entity [type] as [name]
-/// @tums.usage create custom item [text] from [type] as [name]
-/// @tums.usage create custom block [text] from [type] as [name]
-/// @tums.usage create custom entity [text] from [type] as [name]
+/// @tums.usage create custom item [text] from [type] texture [file] model [file] as [name]
+/// @tums.usage create custom block [text] from [type] texture [file] model [file] as [name]
+/// @tums.usage create custom entity [text] from [type] texture [file] model [file] as [name]
 public class Create extends PlatformEffect {
     public Create(TusanContext ctx) {
         super(ctx);
@@ -65,6 +72,10 @@ public class Create extends PlatformEffect {
         }
         interpreter.tokenManager.nextToken();
         String id = custom ? customId(kind) : id(kind);
+        if (!custom && nextIsLook()) {
+            interpreter.error("SyntaxError", "Only something made with create custom can have a texture or a model",
+                    List.of("Like create custom item \"ruby\" texture \"ruby.png\" as ruby"));
+        }
 
         interpreter.tokenManager.expectToken(PrebuiltTusanTokenType.KEYWORD, "as");
         Token name = interpreter.tokenManager.nextToken();
@@ -87,6 +98,11 @@ public class Create extends PlatformEffect {
         return id;
     }
 
+    private boolean nextIsLook() {
+        TokenType next = interpreter.tokenManager.getNextToken().type;
+        return next == TumsTokenType.TEXTURE || next == TumsTokenType.MODEL;
+    }
+
     // Everything here has to be written out, as CustomContent finds it without running the script
     private String customId(Blueprint.Kind kind) {
         Token text = interpreter.currentToken;
@@ -99,6 +115,15 @@ public class Create extends PlatformEffect {
             expect(TumsTokenType.FROM);
             if (CustomContent.base(interpreter.currentToken) == null) {
                 interpreter.error("SyntaxError", "from needs a name like " + kind.names + "_... or text in quotes", null);
+            }
+        }
+        Set<TokenType> looks = new HashSet<>();
+        while (nextIsLook()) {
+            Token word = interpreter.tokenManager.nextToken();
+            if (!looks.add(word.type)) interpreter.error("SyntaxError", "There can only be one " + word.value, null);
+            if (interpreter.tokenManager.nextToken().type != PrebuiltTusanTokenType.STRING) {
+                interpreter.error("SyntaxError", word.value + " needs the path of a file in quotes",
+                        List.of("Like " + word.value + (word.type == TumsTokenType.MODEL ? " \"models/ruby.json\"" : " \"images/ruby.png\"")));
             }
         }
         CustomContent content = Tums.getCustomContent();

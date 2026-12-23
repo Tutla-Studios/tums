@@ -39,6 +39,7 @@ import java.util.function.Consumer;
 /// - `[thing]` - A variable holding a player, an entity, an item or a block, or a property that holds one: `event_player's held_item`
 /// - `[property]` - The name of a property
 /// - `[ordinal]` - Which item: `1st`, `2nd`, `3rd`, `4th` and so on
+/// - `[file]` - The path of a file as text in quotes, from the scripts folder or a full one: `"images/ruby.png"`
 /// - `[direction]` - `forward`, `backward`, `left` or `right`
 ///
 /// Where an effect works depends on the side it acts on. [Effects](https://wiki.tutla.net/tums/scripting/basic/effects#client-and-server) explains which side your script runs on.

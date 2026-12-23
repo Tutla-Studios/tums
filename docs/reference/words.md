@@ -24,7 +24,7 @@ Every line starts with one of these, or with a structure.
 
 ## Words inside of effects and structures
 
-`of` `else` `elseif` `then` `to` `do` `as` `times` `items` `characters` `all` `by` `custom` `item` `block` `entity` `from` `at` `for` `forward` `backward` `left` `right` `players` `server`
+`of` `else` `elseif` `then` `to` `do` `as` `times` `items` `characters` `all` `by` `custom` `item` `block` `entity` `from` `at` `for` `forward` `backward` `left` `right` `texture` `model` `players` `server`
 
 ## Operators
 

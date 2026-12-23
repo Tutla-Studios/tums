@@ -30,6 +30,7 @@ These are written as they are, and cannot be an expression:
 - `[thing]` - A variable holding a player, an entity, an item or a block, or a property that holds one: `event_player's held_item`
 - `[property]` - The name of a property
 - `[ordinal]` - Which item: `1st`, `2nd`, `3rd`, `4th` and so on
+- `[file]` - The path of a file as text in quotes, from the scripts folder or a full one: `"images/ruby.png"`
 - `[direction]` - `forward`, `backward`, `left` or `right`
 
 Where an effect works depends on the side it acts on. [Effects](/tums/scripting/basic/effects#client-and-server) explains which side your script runs on.
@@ -117,9 +118,9 @@ end
 create item [type] as [name]
 create block [type] as [name]
 create entity [type] as [name]
-create custom item [text] from [type] as [name]
-create custom block [text] from [type] as [name]
-create custom entity [text] from [type] as [name]
+create custom item [text] from [type] texture [file] model [file] as [name]
+create custom block [text] from [type] texture [file] model [file] as [name]
+create custom entity [text] from [type] texture [file] model [file] as [name]
 ```
 
 |  |  |
@@ -148,11 +149,15 @@ With `custom` it is a new item, block or entity that the game did not have, call
 
 - The name is text in quotes, with only `a-z`, `0-9` and `_`. The game reads it from your scripts when it starts, so restart after adding one
 - It starts out like the thing it is made `from`, which has to be written out as a name like `ITEM_DIAMOND` or as text. An item and a block can leave it out, and are made from paper and stone then. An entity cannot
-- [Making your own things](/tums/scripting/create#custom-things) tells what is copied, and how to give one a look of its own
+- [Making your own things](/tums/scripting/create#custom-things) tells what is copied
+- `texture` gives it a picture of your own, a `.png` file, and `model` a shape of your own, a `.json` file from a program like Blockbench. Use either or both. The path is text in quotes, from the scripts folder or a full one. [Its looks](/tums/scripting/create#how-it-looks) has all about them
 
 ```lua
 create custom item "ruby_sword" from ITEM_DIAMOND_SWORD as ruby_sword
 change ruby_sword's ENCHANTMENT_FIRE_ASPECT to 2
+
+create custom item "ruby" from ITEM_DIAMOND texture "images/ruby.png" as ruby
+create custom block "ruby_lamp" from BLOCK_GLOWSTONE model "models/ruby_lamp.json" as ruby_lamp
 ```
 
 ## For both sides

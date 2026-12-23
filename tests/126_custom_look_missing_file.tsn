@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] custom_look_missing_file start"
+create custom item "look_missing" texture "looks/images/nothing.png" as x
+print "wrong: there is no such picture"

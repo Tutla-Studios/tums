@@ -17,6 +17,7 @@ public class TumsLanguageInitializer {
     private static final List<TumsTokenType> WORDS = List.of(TumsTokenType.CUSTOM, TumsTokenType.ITEM, TumsTokenType.BLOCK,
             TumsTokenType.ENTITY, TumsTokenType.FROM, TumsTokenType.AT, TumsTokenType.FOR,
             TumsTokenType.FORWARD, TumsTokenType.BACKWARD, TumsTokenType.LEFT, TumsTokenType.RIGHT,
+            TumsTokenType.TEXTURE, TumsTokenType.MODEL,
             TumsTokenType.PLAYERS, TumsTokenType.SERVER);
 
     public static void init(){

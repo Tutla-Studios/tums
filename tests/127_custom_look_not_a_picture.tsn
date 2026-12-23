@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] custom_look_not_a_picture start"
+create custom block "look_text" texture "looks/images/not_a_picture.png" as x
+print "wrong: that is not a picture"

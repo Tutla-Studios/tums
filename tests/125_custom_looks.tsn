@@ -1,0 +1,14 @@
+# fabric neoforge
+# the files are in tests/looks, which is copied to the scripts folder
+print "[T] custom_looks start"
+create custom item "look_gem" from ITEM_DIAMOND texture "looks/images/gem.png" as gem
+create custom item "look_wand" model "looks/models/statue.json" as wand
+create custom item "look_both" from ITEM_STICK model "looks/models/statue.json" texture "looks/images/ore.png" as both
+create custom block "look_ore" from BLOCK_STONE texture "looks/images/../images/ore.png" as ore
+create custom block "look_statue" model "looks\\models\\statue.json" as statue
+create custom entity "look_zombie" from ENTITY_ZOMBIE texture "looks/images/zombie.png" as blue
+create custom entity "look_golem" from ENTITY_COW model "looks/models/statue.json" as golem
+if gem's type != "tums:look_gem" then
+    print "wrong: type"
+end
+print "[T] custom_looks ok"

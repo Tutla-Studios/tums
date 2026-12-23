@@ -1,0 +1,5 @@
+# fabric neoforge
+# expect error
+print "[T] custom_look_model_without_picture start"
+create custom item "look_bare" model "looks/models/no_picture.json" as x
+print "wrong: the picture of the model is nowhere"
