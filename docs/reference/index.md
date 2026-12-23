@@ -18,7 +18,7 @@ The whole of Tums, as the code has it. Every page here is generated from the sou
 | [Structures](/tums/reference/structures) | The 7 words that decide what runs, like `if` and `loop` |
 | [Operators](/tums/reference/operators) | The 22 operators, and which comes first |
 | [Names in the game](/tums/reference/names) | The 8 kinds of names, like `ITEM_DIAMOND` |
-| [Reserved words](/tums/reference/words) | The 116 words that cannot be a name |
+| [Reserved words](/tums/reference/words) | The 118 words that cannot be a name |
 | [Errors](/tums/reference/errors) | The 21 errors, and what causes them |
 | [Java API](/tums/reference/java) | The 34 classes a mod or plugin works with |
 

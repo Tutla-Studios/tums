@@ -1,6 +1,9 @@
 package net.tutla.tums.platform;
 
 import net.tutla.tums.platform.object.Blueprint;
+import net.tutla.tums.platform.object.TumsObject;
+
+import java.util.List;
 
 /**
  * What the server effects do, implemented once for the mod loaders and once for Spigot/Paper.
@@ -13,6 +16,9 @@ import net.tutla.tums.platform.object.Blueprint;
 public interface ServerActions {
     /** Runs the action on the server's thread and waits for it, see {@link GameThread#run} */
     void run(Runnable action);
+
+    /** Everyone who is online */
+    List<TumsObject> players();
 
     void send(Object player, String text);
 

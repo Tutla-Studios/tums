@@ -47,4 +47,8 @@ public enum TumsTokenType implements TokenType {
     BACKWARD,
     LEFT,
     RIGHT,
+
+    // words of loop all players in server
+    PLAYERS,
+    SERVER,
 }

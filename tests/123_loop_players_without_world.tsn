@@ -1,0 +1,8 @@
+# fabric neoforge
+# expect error
+# the game is still at its title screen, so there is no server to have players
+print "[T] loop_players_without_world start"
+loop all players in server
+    print "wrong: looped without a world"
+end
+print "wrong: ran after looping without a world"

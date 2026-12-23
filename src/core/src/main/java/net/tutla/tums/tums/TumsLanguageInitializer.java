@@ -13,10 +13,11 @@ import java.util.List;
 import java.util.Locale;
 
 public class TumsLanguageInitializer {
-    // the words the effects are written with. Reserved, like the names of the effects
+    // the words the effects and `loop all players in server` are written with. Reserved, like the names of the effects
     private static final List<TumsTokenType> WORDS = List.of(TumsTokenType.CUSTOM, TumsTokenType.ITEM, TumsTokenType.BLOCK,
             TumsTokenType.ENTITY, TumsTokenType.FROM, TumsTokenType.AT, TumsTokenType.FOR,
-            TumsTokenType.FORWARD, TumsTokenType.BACKWARD, TumsTokenType.LEFT, TumsTokenType.RIGHT);
+            TumsTokenType.FORWARD, TumsTokenType.BACKWARD, TumsTokenType.LEFT, TumsTokenType.RIGHT,
+            TumsTokenType.PLAYERS, TumsTokenType.SERVER);
 
     public static void init(){
         TumsAPI.getGlobalTusan().registerLexerRule(

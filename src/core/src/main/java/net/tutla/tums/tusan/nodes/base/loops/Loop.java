@@ -1,5 +1,7 @@
 package net.tutla.tums.tusan.nodes.base.loops;
 
+import net.tutla.tums.tums.TumsTokenType;
+import net.tutla.tums.tums.nodes.effect.Players;
 import net.tutla.tums.tusan.TusanContext;
 import net.tutla.tums.tusan.Variable;
 import net.tutla.tums.tusan.node.Node;
@@ -43,6 +45,35 @@ import java.util.Map;
 ///
 /// With `as [name]` at the end the item is in a variable of your own instead of `loop_item`, which is how to put one loop inside another. It works on every `loop`: `loop 10 times as x`.
 ///
+/// ## Every player
+///
+/// ```lua
+/// on player_death
+///     loop all players in server as player
+///         send event_player + " died" to player
+///     end
+/// end
+/// ```
+///
+/// Runs once for everyone who is online, and not at all when nobody is. Each is a [player](https://wiki.tutla.net/tums/scripting/types/player), just like `event_player`. Who is online is looked up once, when the loop starts. An effect on someone who left since is an `EffectError`.
+///
+/// It works on both [sides](https://wiki.tutla.net/tums/scripting/basic/effects#client-and-server):
+///
+/// - On the server it goes through all players of the server, in every world
+/// - On the client it goes through the player list of the server you are on, the one you see when you hold Tab, with you in it. Players near you have the properties your game knows. Of those too far away to see it only knows `name`, `uuid`, `type`, `gamemode` and `ping`: anything else, like `health`, is `nothing`
+///
+/// ```lua
+/// on key_press
+///     if event_key == "p" then
+///         loop all players in server as player
+///             if player's ping > 200 then
+///                 show player + " has a slow connection"
+///             end
+///         end
+///     end
+/// end
+/// ```
+///
 /// ## While
 ///
 /// ```lua
@@ -75,7 +106,8 @@ import java.util.Map;
 /// @tums.structure loop [number] times as [name]\n    ...\nend
 /// @tums.structure loop all items in [list] as [name]\n    ...\nend
 /// @tums.structure loop all characters in [text] as [name]\n    ...\nend
-/// @tums.does Runs once for every number from 0, item or character. `as [name]` can be left out, and the variable is `loop_item` then
+/// @tums.structure loop all players in server as [name]\n    ...\nend
+/// @tums.does Runs once for every number from 0, item, character or player who is online. `as [name]` can be left out, and the variable is `loop_item` then
 public class Loop extends Node {
     private Integer pos;
     private int bodyEnd;
@@ -90,9 +122,16 @@ public class Loop extends Node {
 
     public Loop create(){
         if (token.type == PrebuiltTusanTokenType.KEYWORD && token.value.equals("all")) {
-            String target = interpreter.tokenManager.expectTokenClassic("KEYWORD:items|KEYWORD:characters").value;
-            interpreter.tokenManager.expectToken(PrebuiltTusanTokenType.LOGIC, "in");
-            if (target.equals("characters") || target.equals("items")){
+            if (interpreter.tokenManager.getNextToken().type == TumsTokenType.PLAYERS) {
+                interpreter.tokenManager.nextToken();
+                interpreter.tokenManager.expectToken(PrebuiltTusanTokenType.LOGIC, "in");
+                interpreter.tokenManager.expectTokenType(TumsTokenType.SERVER);
+                if (interpreter.caughtError) return this;
+                times = new Players(ctx).create().value;
+            } else {
+                Token target = interpreter.tokenManager.expectTokenClassic("KEYWORD:items|KEYWORD:characters");
+                if (target == null) return this;
+                interpreter.tokenManager.expectToken(PrebuiltTusanTokenType.LOGIC, "in");
                 interpreter.tokenManager.nextToken();
                 times = new Expression(ctx).create().value;
             }

@@ -3,6 +3,7 @@ package net.tutla.tums.common;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
@@ -12,12 +13,18 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.tutla.tums.Tums;
 import net.tutla.tums.platform.ClientActions;
 import net.tutla.tums.platform.GameThread;
 import net.tutla.tums.platform.Walk;
+import net.tutla.tums.platform.object.TumsObject;
+import net.tutla.tums.tums.objects.TumsListedPlayer;
+import net.tutla.tums.tusan.Variable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -45,6 +52,26 @@ final class TumsClientActions implements ClientActions {
             if (client.player == null) throw new IllegalArgumentException("You are not in a world");
             action.accept(client.player);
         });
+    }
+
+    @Override
+    public List<TumsObject> players() {
+        List<TumsObject> all = new ArrayList<>();
+        player(you -> {
+            for (PlayerInfo listed : you.connection.getListedOnlinePlayers()) {
+                Player near = you.level().getPlayerByUUID(listed.getProfile().id());
+                if (near == null) {
+                    all.add(new TumsListedPlayer("player", listed.getProfile().name(), listed.getProfile().id(),
+                            listed.getGameMode().getName(), listed.getLatency()));
+                } else {
+                    TumsObject player = TumsCommon.objects().player("player", near);
+                    // only the list has it on the client
+                    player.properties.put("ping", new Variable("ping", (double) listed.getLatency(), null));
+                    all.add(player);
+                }
+            }
+        });
+        return all;
     }
 
     @Override

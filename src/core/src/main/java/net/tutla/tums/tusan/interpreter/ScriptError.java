@@ -78,7 +78,7 @@ package net.tutla.tums.tusan.interpreter;
 /// The game could not do it: the player is not online, there is no item by that name, a property can only be read, or its value is too high. It says which. It is also given if the game does not respond in 10 seconds.
 ///
 /// ### NoServer
-/// A server effect while no server runs here: before `server_start`, or in your own game while you are not in a singleplayer world.
+/// A server effect, or `loop all players in server` in a server event, while no server runs here: before `server_start`, or in your own game while you are not in a singleplayer world.
 ///
 /// ### NoClient
 /// A client effect on a server.

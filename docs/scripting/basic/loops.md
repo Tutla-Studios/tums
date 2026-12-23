@@ -36,6 +36,35 @@ A TSON goes through its values. `items` and `characters` do the same, so use the
 
 With `as [name]` at the end the item is in a variable of your own instead of `loop_item`, which is how to put one loop inside another. It works on every `loop`: `loop 10 times as x`.
 
+## Every player
+
+```lua
+on player_death
+    loop all players in server as player
+        send event_player + " died" to player
+    end
+end
+```
+
+Runs once for everyone who is online, and not at all when nobody is. Each is a [player](/tums/scripting/types/player), just like `event_player`. Who is online is looked up once, when the loop starts. An effect on someone who left since is an `EffectError`.
+
+It works on both [sides](/tums/scripting/basic/effects#client-and-server):
+
+- On the server it goes through all players of the server, in every world
+- On the client it goes through the player list of the server you are on, the one you see when you hold Tab, with you in it. Players near you have the properties your game knows. Of those too far away to see it only knows `name`, `uuid`, `type`, `gamemode` and `ping`: anything else, like `health`, is `nothing`
+
+```lua
+on key_press
+    if event_key == "p" then
+        loop all players in server as player
+            if player's ping > 200 then
+                show player + " has a slow connection"
+            end
+        end
+    end
+end
+```
+
 ## While
 
 ```lua

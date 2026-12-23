@@ -73,6 +73,7 @@ public abstract class TumsObject extends Variable implements HasProperties {
             if (it.set() != null) names.add(name);
         });
         all.families.keySet().forEach(prefix -> names.add(prefix + "..."));
+        if (names.isEmpty()) throw new IllegalArgumentException(this + " has nothing that can be changed from here");
         throw new IllegalArgumentException(this + " has no property called " + property + ". You can change: " + String.join(", ", names));
     }
 

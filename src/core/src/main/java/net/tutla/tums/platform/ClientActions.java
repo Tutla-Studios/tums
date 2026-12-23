@@ -1,10 +1,17 @@
 package net.tutla.tums.platform;
 
+import net.tutla.tums.platform.object.TumsObject;
+
+import java.util.List;
+
 /**
  * What the client effects do, on the player whose game this is. Only there on a game client. The same rules
  * as {@link ServerActions} apply, with the client's thread in place of the server's.
  */
 public interface ClientActions {
+    /** Everyone in the player list of the server you are on, you too */
+    List<TumsObject> players();
+
     /** @param text a chat message, or a command when it starts with a slash */
     void send(String text);
 

@@ -16,6 +16,10 @@ import net.tutla.tums.platform.ClientActions;
 
 ## Members
 
+### `List<TumsObject> players()`
+
+Everyone in the player list of the server you are on, you too
+
 ### `void send(String text)`
 
 - `text`: a chat message, or a command when it starts with a slash

@@ -7,6 +7,7 @@ import net.tutla.tums.platform.ServerActions;
 import net.tutla.tums.platform.Walk;
 import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.EntityWalker;
+import net.tutla.tums.platform.object.TumsObject;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -21,6 +22,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** The server effects. Only Bukkit API is used, so this works on Spigot too. */
@@ -36,6 +39,13 @@ final class TumsPaperActions implements ServerActions {
     public void run(Runnable action) {
         if (!plugin.isEnabled()) throw new IllegalStateException("The server is stopping");
         GameThread.run(task -> Bukkit.getScheduler().runTask(plugin, task), action);
+    }
+
+    @Override
+    public List<TumsObject> players() {
+        List<TumsObject> all = new ArrayList<>();
+        run(() -> Bukkit.getOnlinePlayers().forEach(player -> all.add(new PaperPlayer("player", player))));
+        return all;
     }
 
     // a player who left and came back, or an entity whose chunk was loaded again, is another object: always look

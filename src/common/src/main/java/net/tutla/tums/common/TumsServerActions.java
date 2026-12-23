@@ -25,9 +25,12 @@ import net.tutla.tums.platform.ServerActions;
 import net.tutla.tums.platform.Walk;
 import net.tutla.tums.platform.object.Blueprint;
 import net.tutla.tums.platform.object.EntityWalker;
+import net.tutla.tums.platform.object.TumsObject;
 import net.tutla.tums.tums.objects.TumsBlock;
 import net.tutla.tums.tums.objects.TumsItem;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** The server effects on Fabric and NeoForge, for a dedicated server or the one inside a singleplayer game. */
@@ -51,6 +54,13 @@ public final class TumsServerActions implements ServerActions {
     @Override
     public void run(Runnable action) {
         GameThread.run(server, action);
+    }
+
+    @Override
+    public List<TumsObject> players() {
+        List<TumsObject> all = new ArrayList<>();
+        run(() -> server.getPlayerList().getPlayers().forEach(player -> all.add(TumsCommon.objects().player("player", player))));
+        return all;
     }
 
     // The target can be a client's copy of an entity, or a player who has respawned since: always look up the

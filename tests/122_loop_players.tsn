@@ -1,0 +1,10 @@
+# paper
+# nobody is on the test server, so the lines inside must not run and the ones after it must
+print "[T] loop_players start"
+loop all players in server as player
+    print "wrong: " + player's name
+end
+loop all players in server
+    print "wrong: " + loop_item
+end
+print "[T] loop_players ok"

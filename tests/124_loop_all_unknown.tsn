@@ -1,0 +1,6 @@
+# expect error
+print "[T] loop_all_unknown start"
+loop all cows in server
+    print "wrong: looped over cows"
+end
+print "wrong: ran after an unknown loop"

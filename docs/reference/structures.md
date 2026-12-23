@@ -48,9 +48,13 @@ end
 loop all characters in [text] as [name]
     ...
 end
+
+loop all players in server as [name]
+    ...
+end
 ```
 
-Runs once for every number from 0, item or character. `as [name]` can be left out, and the variable is `loop_item` then. Read more in [its guide](/tums/scripting/basic/loops).
+Runs once for every number from 0, item, character or player who is online. `as [name]` can be left out, and the variable is `loop_item` then. Read more in [its guide](/tums/scripting/basic/loops).
 
 ## while
 

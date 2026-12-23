@@ -22,6 +22,10 @@ import net.tutla.tums.platform.ServerActions;
 
 Runs the action on the server's thread and waits for it, see `GameThread.run`
 
+### `List<TumsObject> players()`
+
+Everyone who is online
+
 ### `void send(Object player, String text)`
 
 ### `void title(Object player, String title, String subtitle)`
