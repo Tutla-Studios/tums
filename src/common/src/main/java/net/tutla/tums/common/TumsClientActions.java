@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.resources.Identifier;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.tutla.tums.Tums;
 import net.tutla.tums.platform.ClientActions;
+import net.tutla.tums.platform.GameNames;
 import net.tutla.tums.platform.GameThread;
 import net.tutla.tums.platform.Walk;
 import net.tutla.tums.platform.object.TumsObject;
@@ -63,20 +65,47 @@ final class TumsClientActions implements ClientActions {
     @Override
     public List<TumsObject> players() {
         List<TumsObject> all = new ArrayList<>();
-        player(you -> {
-            for (PlayerInfo listed : you.connection.getListedOnlinePlayers()) {
-                Player near = you.level().getPlayerByUUID(listed.getProfile().id());
-                if (near == null) {
-                    all.add(new TumsListedPlayer("player", listed.getProfile().name(), listed.getProfile().id(),
-                            listed.getGameMode().getName(), listed.getLatency()));
-                } else {
-                    TumsPlayer player = TumsCommon.objects().player("player", near);
-                    player.setListedPing(listed.getLatency());
-                    all.add(player);
-                }
-            }
-        });
+        player(you -> you.connection.getListedOnlinePlayers().forEach(listed -> all.add(listed(you, listed))));
         return all;
+    }
+
+    // one who is not near is only known by what the player list has
+    private static TumsObject listed(LocalPlayer you, PlayerInfo listed) {
+        Player near = you.level().getPlayerByUUID(listed.getProfile().id());
+        if (near == null) {
+            return new TumsListedPlayer("player", listed.getProfile().name(), listed.getProfile().id(),
+                    listed.getGameMode().getName(), listed.getLatency());
+        }
+        TumsPlayer player = TumsCommon.objects().player("player", near);
+        player.setListedPing(listed.getLatency());
+        return player;
+    }
+
+    @Override
+    public List<String> playerNames() {
+        LocalPlayer you = Minecraft.getInstance().player;
+        if (you == null) return List.of();
+        return you.connection.getListedOnlinePlayers().stream().map(listed -> listed.getProfile().name()).toList();
+    }
+
+    @Override
+    public TumsObject player(String name) {
+        LocalPlayer you = Minecraft.getInstance().player;
+        if (you == null) return null;
+        return you.connection.getListedOnlinePlayers().stream().filter(listed -> listed.getProfile().name().equalsIgnoreCase(name))
+                .findFirst().map(listed -> listed(you, listed)).orElse(null);
+    }
+
+    @Override
+    public List<String> names(GameNames.Kind kind) {
+        LocalPlayer you = Minecraft.getInstance().player;
+        if (you == null) return List.of();
+        return switch (kind) {
+            case ENCHANTMENT -> you.connection.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElementIds()
+                    .map(key -> key.identifier().toString()).toList();
+            case WORLD -> you.connection.levels().stream().map(key -> key.identifier().toString()).toList();
+            default -> List.of();
+        };
     }
 
     @Override

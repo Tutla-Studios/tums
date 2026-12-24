@@ -1,0 +1,5 @@
+# expect error
+print "[T] command_wrong_name start"
+command "/Tums"
+end
+print "wrong: took the name"

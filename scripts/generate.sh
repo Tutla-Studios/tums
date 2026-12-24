@@ -110,6 +110,7 @@ Scripting/Basics	Functions	scripting/basic/functions
 Scripting/Basics	Loops	scripting/basic/loops
 Scripting/Basics	If Statements	scripting/basic/if
 Scripting	Events	scripting/events
+Scripting	Commands	scripting/commands
 Scripting	Making your own things	scripting/create
 Scripting/Types	Player	scripting/types/player
 Scripting/Types	Entity	scripting/types/entity

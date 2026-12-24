@@ -1,0 +1,7 @@
+# expect error
+print "[T] command_twice start"
+command "tums_twice"
+end
+command "tums_twice" (a)
+end
+print "wrong: made it twice"

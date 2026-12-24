@@ -43,7 +43,9 @@ final class TumsPaperActions implements ServerActions {
     @Override
     public void run(Runnable action) {
         if (!plugin.isEnabled()) throw new IllegalStateException("The server is stopping");
-        GameThread.run(task -> Bukkit.getScheduler().runTask(plugin, task), action);
+        GameThread.run(task -> {
+            if (Bukkit.isPrimaryThread()) task.run(); else Bukkit.getScheduler().runTask(plugin, task);
+        }, action);
     }
 
     /** Runs something on the server's thread, for reading a player, entity, item or block again. Null while it stops */
@@ -57,6 +59,17 @@ final class TumsPaperActions implements ServerActions {
         List<TumsObject> all = new ArrayList<>();
         run(() -> Bukkit.getOnlinePlayers().forEach(player -> all.add(new PaperPlayer("player", player))));
         return all;
+    }
+
+    @Override
+    public List<String> playerNames() {
+        return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+    }
+
+    @Override
+    public TumsObject player(String name) {
+        Player player = Bukkit.getPlayerExact(name);
+        return player == null ? null : new PaperPlayer("player", player);
     }
 
     // a player who left and came back, or an entity whose chunk was loaded again, is another object: always look

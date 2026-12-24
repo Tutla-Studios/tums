@@ -1,5 +1,7 @@
 package net.tutla.tums.platform;
 
+import java.util.List;
+
 /** What the game has, to catch a misspelled name like ITEM_DIAMNOD where it is written */
 public interface GameNames {
     /**
@@ -8,6 +10,9 @@ public interface GameNames {
      * worlds are only known once a server runs
      */
     boolean exists(Kind kind, String id);
+
+    /** The ids of everything there is of a kind, in full, or none if that is not known. Only on the game's thread */
+    List<String> names(Kind kind);
 
     /// Things in the game have a name you can write without quotes: what kind of thing it is, a `_`, and its id in capitals. The id is the one Minecraft itself uses, which you see in commands like `/give`.
     ///

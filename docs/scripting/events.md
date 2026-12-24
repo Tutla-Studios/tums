@@ -2,7 +2,7 @@
 title: "Events"
 summary: "Doing something when something happens in the game"
 created: "2026-05-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -43,7 +43,7 @@ on player_join
 end
 ```
 
-What you made with `create` is the exception: there is only one of it, which all events share.
+What you made with `create` is an exception: there is only one of it, which all events share. So is a list that the argument of a [command](/tums/scripting/commands#choices-that-change) points to.
 
 ## When they run
 

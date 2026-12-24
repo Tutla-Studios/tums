@@ -2,7 +2,7 @@
 title: "Operators"
 summary: "Every operator, and which comes first"
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -25,8 +25,8 @@ The higher the level, the earlier it is worked out: `*` is level 6 and `+` is le
 | 4 | `>=` | numbers | `true` if the first is bigger or the same | `1 >= 2` is `false` |
 | 4 | `contains` | a list, then anything | `true` if the list has it | `[1, 2] contains 2` is `true` |
 | 4 | `in` | anything, then a list | `true` if the list has it | `2 in [1, 2]` is `true` |
-| 5 | `+` | numbers, or texts | The sum, or the texts put together. One of the texts can be a player, an entity, an item or a block | `"a" + "b"` is `ab` |
-| 5 | `-` | numbers | The difference | `5 - 3` is `2.0` |
+| 5 | `+` | numbers, texts, or a list and anything | The sum, or the texts put together. One of the texts can be a player, an entity, an item or a block. For a list, a new list with the value at its end, or with all values of a second list | `"a" + "b"` is `ab` |
+| 5 | `-` | numbers, or a list and anything | The difference. For a list, a new list without that value, or without all values of a second list | `5 - 3` is `2.0` |
 | 6 | `*` | numbers, or a text and a number | The product, or the text repeated | `"ab" * 2` is `abab` |
 | 6 | `/` | numbers | The quotient. Dividing by 0 is a `ZeroDivisionError` | `3 / 2` is `1.5` |
 | 6 | `%` | numbers | The remainder. Of 0 it is a `ZeroDivisionError` | `7 % 3` is `1.0` |

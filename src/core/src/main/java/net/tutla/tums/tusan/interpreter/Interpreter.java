@@ -230,21 +230,26 @@ public class Interpreter {
     /// Reports an error with the position it happened at, and stops the script by throwing a `ScriptError`, which `compile()` catches
     public void error(String name, String detail, List<String> notes){
         if (!caughtError){
-            System.out.println("================ ERROR ================");
-            System.out.println(name+" : "+detail);
-            System.out.println("============== POSITION ===============");
-            System.out.println(arrowsAtPosition());
-            if (notes != null){
-                System.out.println("================ NOTES ================");
-                for (String note : notes){
-                    System.out.println(note);
-                }
-            }
-            System.out.println("=======================================");
+            printError(name, detail, arrowsAtPosition(), notes);
             meetEnd();
         }
         caughtError = true;
         throw new ScriptError(name, detail); // stop right here: nothing else on the line or in the script runs
+    }
+
+    /// Prints an error the way `error` does, without stopping anything. The position is what `arrowsAtPosition` returned
+    public static void printError(String name, String detail, String position, List<String> notes){
+        System.out.println("================ ERROR ================");
+        System.out.println(name+" : "+detail);
+        System.out.println("============== POSITION ===============");
+        System.out.println(position);
+        if (notes != null){
+            System.out.println("================ NOTES ================");
+            for (String note : notes){
+                System.out.println(note);
+            }
+        }
+        System.out.println("=======================================");
     }
 
     /// Returns the code around the current position, with arrows pointing at the current token. Used by `error`

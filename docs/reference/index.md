@@ -2,7 +2,7 @@
 title: "Reference"
 summary: "Every effect, event, property, word and error, and the Java API"
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -15,11 +15,11 @@ The whole of Tums, as the code has it. Every page here is generated from the sou
 | [Effects](/tums/reference/effects) | The 26 effects, with every way to write them |
 | [Events](/tums/reference/events) | The 35 events, with their variables |
 | [Properties](/tums/reference/properties) | The 81 properties of players, entities, items and blocks |
-| [Structures](/tums/reference/structures) | The 7 words that decide what runs, like `if` and `loop` |
+| [Structures](/tums/reference/structures) | The 8 words that decide what runs, like `if` and `loop` |
 | [Operators](/tums/reference/operators) | The 22 operators, and which comes first |
 | [Names in the game](/tums/reference/names) | The 8 kinds of names, like `ITEM_DIAMOND` |
-| [Reserved words](/tums/reference/words) | The 120 words that cannot be a name |
-| [Errors](/tums/reference/errors) | The 23 errors, and what causes them |
+| [Reserved words](/tums/reference/words) | The 132 words that cannot be a name |
+| [Errors](/tums/reference/errors) | The 24 errors, and what causes them |
 | [Java API](/tums/reference/java) | The 34 classes a mod or plugin works with |
 
 Tums has no commands of its own. Scripts are read when the game or the server starts.

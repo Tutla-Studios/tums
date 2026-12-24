@@ -19,7 +19,7 @@ public final class Words {
         if (token.type == PrebuiltTusanTokenType.IDENTIFIER || !token.value.matches(WORD)) return null;
         if (token.group == PrebuiltTusanTokenGroup.EFFECT) return "an effect";
         if (token.group == PrebuiltTusanTokenGroup.EVENT) return "an event";
-        if (token.type == PrebuiltTusanTokenType.TYPE) return "a type";
+        if (token.group == PrebuiltTusanTokenGroup.TYPE) return "a type";
         if (token.type == PrebuiltTusanTokenType.TIME) return "a unit of time";
         if (token.type == PrebuiltTusanTokenType.CONSTANT) return "the name of something in the game";
         return "a keyword";

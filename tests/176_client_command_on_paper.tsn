@@ -1,0 +1,6 @@
+# paper
+# expect error
+print "[T] client_command_on_paper start"
+client_command "tums_client"
+end
+print "wrong: there is no client here"

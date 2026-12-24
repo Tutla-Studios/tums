@@ -235,19 +235,27 @@ public class TumsAPI {
         List<Interpreter> handlers = Tums.getRegister().handlers(event);
         if (handlers == null) return; // not an event any script can listen to
         for (Interpreter handler : handlers){
-            HashMap<String, Variable> own = copy(variables);
-            ScriptRun run = handler.data.script.next();
-            EVENTS.execute(() -> {
-                run.begin();
-                try {
-                    runHandler(handler, own, env);
-                } catch (Throwable e) {
-                    e.printStackTrace(); // one broken handler does not stop the others
-                } finally {
-                    run.end();
-                }
-            });
+            start(handler, copy(variables), env);
         }
+    }
+
+    private static void start(Interpreter handler, HashMap<String, Variable> variables, MinecraftEnvironment env){
+        ScriptRun run = handler.data.script.next();
+        EVENTS.execute(() -> {
+            run.begin();
+            try {
+                runHandler(handler, variables, env);
+            } catch (Throwable e) {
+                e.printStackTrace(); // one broken handler does not stop the others
+            } finally {
+                run.end();
+            }
+        });
+    }
+
+    /// Runs the lines of a script's command like those of an event, with these variables. Returns straight away. Tums does this itself when someone uses the command
+    public static void runCommand(Interpreter lines, HashMap<String, Variable> variables, MinecraftEnvironment env){
+        start(lines, variables, env);
     }
 
     @SuppressWarnings("unchecked")

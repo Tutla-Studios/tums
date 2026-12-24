@@ -2,7 +2,7 @@
 title: "Reserved words"
 summary: "The words that cannot be a name"
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -20,11 +20,11 @@ Every line starts with one of these, or with a structure.
 
 ## Structures
 
-`if` `on` `loop` `while` `function` `end` `return` `break`
+`if` `on` `loop` `while` `function` `command` `client_command` `end` `return` `break`
 
 ## Words inside of effects and structures
 
-`of` `else` `elseif` `then` `to` `do` `as` `times` `items` `characters` `all` `by` `custom` `item` `block` `entity` `from` `at` `for` `forward` `backward` `left` `right` `texture` `model` `players` `server`
+`of` `else` `elseif` `then` `to` `do` `as` `times` `items` `characters` `all` `by` `custom` `item` `block` `entity` `from` `at` `for` `forward` `backward` `left` `right` `texture` `model` `players` `server` `permission`
 
 ## Operators
 
@@ -39,6 +39,12 @@ Every line starts with one of these, or with a structure.
 For the [parameters of a function](/tums/scripting/basic/functions#parameters). In capitals only.
 
 `NUMBER` `STRING` `BOOL` `NOTHING` `LIST` `TSON` `ANY`
+
+## Types of arguments
+
+For the [arguments of a command](/tums/scripting/commands#arguments), next to `STRING`, `NUMBER` and `BOOL`. In capitals only.
+
+`TEXT` `PLAYER` `ITEM` `BLOCK` `ENTITY` `EFFECT` `ENCHANTMENT` `GAMEMODE` `WORLD`
 
 ## Units of time
 

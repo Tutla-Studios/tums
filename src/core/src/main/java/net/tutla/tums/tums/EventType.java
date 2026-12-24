@@ -35,7 +35,7 @@ package net.tutla.tums.tums;
 /// end
 /// ```
 ///
-/// What you made with `create` is the exception: there is only one of it, which all events share.
+/// What you made with `create` is an exception: there is only one of it, which all events share. So is a list that the argument of a [command](https://wiki.tutla.net/tums/scripting/commands#choices-that-change) points to.
 ///
 /// ## When they run
 ///

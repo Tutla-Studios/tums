@@ -11,6 +11,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /// What a script has made: its variables, functions and event handlers. A function call has its own, with the script's as its `parent`, and an event run has a copy.
 public class InterpreterData {
@@ -28,6 +29,9 @@ public class InterpreterData {
     public final ScriptRun.Script script = new ScriptRun.Script();
     /// The scope this one falls back on for variables it does not have: the script's, for a function call or an event run. `null` for a script itself
     public InterpreterData parent;
+    // the lists commands point to: every run of the script reads and changes the same ones. They are not in vars
+    private Map<String, Variable> shared = new ConcurrentHashMap<>();
+    private boolean copy = false;
 
     /// Creates the data to start a script with. Any argument can be `null`, for none
     public InterpreterData(HashMap<String, Variable> vars, HashMap<String, FunctionRegistry> funcs, HashMap<String, Variable> local, List<Runnable> asyncTasks) {
@@ -42,6 +46,8 @@ public class InterpreterData {
     public InterpreterData child() {
         InterpreterData scope = new InterpreterData(null, funcs, null, asyncTasks);
         scope.parent = this;
+        scope.shared = shared;
+        scope.copy = copy;
         return scope;
     }
 
@@ -52,14 +58,33 @@ public class InterpreterData {
         return scope;
     }
 
-    /// A deep copy for an event run: its own variables (lists, TSON and properties copied too, so nothing it changes reaches this one) and its own function table. It registers no events
+    /// A deep copy for an event run: its own variables (lists, TSON and properties copied too, so nothing it changes reaches this one) and its own function table. Only what was shared with `share` is the same. It registers no events
     public InterpreterData copy() {
         IdentityHashMap<Object, Object> seen = new IdentityHashMap<>();
         HashMap<String, Variable> varsCopy = new HashMap<>();
         for (Map.Entry<String, Variable> entry : vars.entrySet()) {
             varsCopy.put(entry.getKey(), (Variable) copyValue(entry.getValue(), seen));
         }
-        return new InterpreterData(varsCopy, new HashMap<>(funcs), null, new ArrayList<>());
+        InterpreterData run = new InterpreterData(varsCopy, new HashMap<>(funcs), null, new ArrayList<>());
+        run.shared = shared;
+        run.copy = true;
+        return run;
+    }
+
+    /// Whether this is for a run of an event or a command, and not the script itself
+    public boolean isCopy() {
+        return copy;
+    }
+
+    /// Makes a variable of the script one that is not copied for a run: events, commands and functions all have the same one from now on
+    public void share(String name) {
+        Variable variable = root().vars.remove(name);
+        if (variable != null) shared.put(name, variable);
+    }
+
+    /// The variable by this name that was shared with `share`, or `null` if there is none
+    public Variable shared(String name) {
+        return shared.get(name);
     }
 
     /// A copy of a value a script can use: a list, a TSON, a variable or something of the game's is a new one, with everything in it
@@ -105,11 +130,11 @@ public class InterpreterData {
     }
 
     /// The variables of the nearest scope, this one first, that has a variable by this name, or `null` if none does
-    public HashMap<String, Variable> scopeOf(String name) {
+    public Map<String, Variable> scopeOf(String name) {
         for (InterpreterData scope = this; scope != null; scope = scope.parent) {
             if (scope.vars.containsKey(name)) return scope.vars;
         }
-        return null;
+        return shared.containsKey(name) ? shared : null;
     }
 
     /// Whether this scope or one it falls back on has a variable by this name

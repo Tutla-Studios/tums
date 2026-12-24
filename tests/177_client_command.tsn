@@ -1,0 +1,9 @@
+# fabric neoforge
+print "[T] client_command start"
+client_command "tums_client" (a: NUMBER = 1)
+    print "wrong: ran by itself"
+end
+client_command "tums_client sub"
+    print "wrong: ran by itself"
+end
+print "[T] client_command ok"

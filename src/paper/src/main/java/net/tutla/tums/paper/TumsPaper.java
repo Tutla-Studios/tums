@@ -15,7 +15,7 @@ import java.nio.file.Path;
 /// 1. Put the Tums jar in `libs/`, add it as a `compileOnly` dependency in `build.gradle`, and put the same jar in your server's `plugins` folder:
 /// ```groovy
 /// dependencies {
-///     compileOnly files("libs/tums-1.1.0-26.4.1.jar")
+///     compileOnly files("libs/tums-1.2.0-26.4.1.jar")
 /// }
 /// ```
 /// 2. Depend on it in your `plugin.yml`, so Tums is loaded before your plugin:
@@ -53,6 +53,7 @@ import java.nio.file.Path;
 /// @tums.summary Using Tums from a Spigot or Paper plugin
 public final class TumsPaper extends JavaPlugin {
     private static TumsPaper instance;
+    private final TumsPaperCommands commands = new TumsPaperCommands(this);
 
     /// Called by the server when Tums loads, before any plugin is enabled. Sets up Tums in `plugins/Tums/`
     @Override
@@ -69,6 +70,7 @@ public final class TumsPaper extends JavaPlugin {
         // Defer script execution so dependent plugins can register syntax in their onEnable first.
         getServer().getScheduler().runTask(this, () -> {
             Tums.runScripts(MinecraftEnvironment.SERVER);
+            commands.start();
             TumsAPI.executeEvent("SERVER_START", null, MinecraftEnvironment.SERVER);
         });
         getServer().getPluginManager().registerEvents(new TumsPaperEvents(this), this);
@@ -77,6 +79,7 @@ public final class TumsPaper extends JavaPlugin {
     /// Called by the server when Tums is disabled
     @Override
     public void onDisable() {
+        commands.stop();
         Tums.setServerActions(null);
         instance = null;
     }

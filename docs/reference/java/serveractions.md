@@ -2,7 +2,7 @@
 title: "ServerActions"
 summary: "What the server effects do, implemented once for the mod loaders and once for Spigot/Paper."
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -25,6 +25,14 @@ Runs the action on the server's thread and waits for it, see `GameThread.run`
 ### `List<TumsObject> players()`
 
 Everyone who is online
+
+### `List<String> playerNames()`
+
+The names of everyone who is online. Only on the server's thread
+
+### `TumsObject player(String name)`
+
+The player by this name, in whichever capitals, or null if they are not online. Only on the server's thread
 
 ### `void send(Object player, String text)`
 

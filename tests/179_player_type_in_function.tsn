@@ -1,0 +1,5 @@
+# expect error
+print "[T] player_type_in_function start"
+function f(who: PLAYER):
+end
+print "wrong: only a command has that type"

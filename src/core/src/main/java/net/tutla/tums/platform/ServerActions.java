@@ -20,6 +20,12 @@ public interface ServerActions {
     /** Everyone who is online */
     List<TumsObject> players();
 
+    /** The names of everyone who is online. Only on the server's thread */
+    List<String> playerNames();
+
+    /** The player by this name, in whichever capitals, or null if they are not online. Only on the server's thread */
+    TumsObject player(String name);
+
     void send(Object player, String text);
 
     void title(Object player, String title, String subtitle);

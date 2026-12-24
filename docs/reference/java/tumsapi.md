@@ -2,7 +2,7 @@
 title: "TumsAPI"
 summary: "Mods and plugins can add effects of their own to Tums, run scripts, and fire its events."
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -49,3 +49,7 @@ Queues a script to compile and run on the Tums script thread, after the scripts 
 ### `public static void executeEvent(String name, HashMap<String, Variable> variables, MinecraftEnvironment env)`
 
 Fires an event: every handler listening to it runs on its own thread with a copy of the given variables, on its own copy of its script, so nothing it does reaches the script, the registry or any other run. Handlers of the same script begin in the order the events were fired. Returns straight away
+
+### `public static void runCommand(Interpreter lines, HashMap<String, Variable> variables, MinecraftEnvironment env)`
+
+Runs the lines of a script's command like those of an event, with these variables. Returns straight away. Tums does this itself when someone uses the command

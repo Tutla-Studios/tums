@@ -1,0 +1,50 @@
+# paper
+# uses its commands as the console, once the other tests are done
+set homes to ["base"]
+set copied to ["base"]
+command "tums_home" (name: homes)
+    if name != "my house" then
+        print "wrong: name"
+    end
+    set homes to homes - name
+end
+command "tums_home add" (name: TEXT)
+    set homes to homes + name
+    set copied to copied + name
+end
+command "tums_kit" (name: ["pvp", "archer"], what: ITEM, amount: NUMBER = 1, fast: BOOL = false)
+    print "kit " + name + " " + what
+    if name != "archer" or what != ITEM_STONE or amount != 2.5 or fast != true then
+        print "wrong: arguments"
+    end
+    if event_player != nothing then
+        print "wrong: the console is no player"
+    end
+    set homes to homes + "kit"
+end
+on server_start
+    wait 20
+    print "[T] command_runs start"
+    run_command "tums_home add my house"
+    wait 0.2
+    if homes != ["base", "my house"] then
+        print "wrong: the event does not see what the command added"
+        print homes
+    end
+    if copied != ["base"] then
+        print "wrong: a variable no command points to was shared"
+    end
+    run_command "tums_home 'my house'"
+    run_command "tums_home nowhere"
+    run_command "tums_home \"my house\""
+    run_command "tums_kit archer stone 2.5 TRUE"
+    run_command "tums_kit archer stoone 2.5 true"
+    run_command "tums_kit archer stone x true"
+    wait 0.2
+    if homes != ["base", "kit"] then
+        print "wrong: what is left"
+        print homes
+    end
+    set homes to homes + "event"
+    print "[T] command_runs ok"
+end

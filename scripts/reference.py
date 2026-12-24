@@ -360,16 +360,23 @@ def gen_operators():
     return count
 
 
-STRUCTURES = [("on", "tums/nodes/structure/On", "scripting/events"), ("if", "tusan/nodes/base/If", "scripting/basic/if"),
+STRUCTURES = [("on", "tums/nodes/structure/On", "scripting/events"),
+              ("command", "tums/nodes/structure/Command", "scripting/commands"), ("if", "tusan/nodes/base/If", "scripting/basic/if"),
               ("loop", "tusan/nodes/base/loops/Loop", "scripting/basic/loops"), ("while", "tusan/nodes/base/loops/While", "scripting/basic/loops#while"),
               ("function", "tusan/nodes/base/function/FunctionNode", "scripting/basic/functions"),
               ("return", "tusan/nodes/base/Return", "scripting/basic/functions#giving-back-a-value"),
               ("break", "tusan/nodes/base/Statement", "scripting/basic/loops#break")]
 
 
+def command_words(setup):
+    words = re.search(r"for \(TumsTokenType type : List\.of\(([^)]*)\)\) \{\s*rule\(type, PrebuiltTusanTokenGroup\.STRUCTURE\)", setup)
+    return [w.lower() for w in re.findall(r"TumsTokenType\.(\w+)", words[1])] if words else fail("cannot find the structures of TumsLanguageInitializer")
+
+
 def gen_structures():
-    linked = set(re.findall(r"linkNodeToStatement\(PrebuiltTusanTokenType\.(\w+),", read(CORE + "tusan/lang/Tusan.java") + read(CORE + "tums/TumsLanguageInitializer.java")))
-    missing = {w.lower() for w in linked} - {s[0] for s in STRUCTURES}
+    setup = read(CORE + "tums/TumsLanguageInitializer.java")
+    linked = set(re.findall(r"linkNodeToStatement\(PrebuiltTusanTokenType\.(\w+),", read(CORE + "tusan/lang/Tusan.java") + setup)) | set(command_words(setup))
+    missing = {w.lower() for w in linked} - {s[0] for s in STRUCTURES} - {"client_command"}  # which is on the page of command
     if missing:
         fail(f"these structures are not in STRUCTURES: {sorted(missing)}")
     body = ["What decides which lines of a script run, and how often. `...` is any number of lines, and what is in square brackets is yours to fill in.", ""]
@@ -379,7 +386,7 @@ def gen_structures():
             fail(f"{path} needs a @tums.structure and a @tums.does")
         body += ["## " + word, "", "```lua", "\n\n".join(t.replace("\\n", "\n") for t in tags["tums.structure"]), "```", "",
                  tags["tums.does"][0] + f". Read more in [its guide](/tums/{guide}).", ""]
-    page("reference/structures", "Structures", "on, if, loop, while, function, return and break", "\n".join(body))
+    page("reference/structures", "Structures", "on, command, if, loop, while, function, return and break", "\n".join(body))
     return len(STRUCTURES)
 
 
@@ -419,10 +426,11 @@ def gen_words():
     values = strings(re.search(r"BOOL, WordedPattern\.makeWordedPattern\(List\.of\(([^)]*)\)", tusan)[1]) + strings(re.search(r"NOTHING, WordedPattern\.makeOneWordPattern\(([^)]*)\)", tusan)[1])
     logic = re.findall(r"[a-z]{2,}", re.sub(r"\\\\b", " ", re.search(r'LOGIC, "([^"]*)"', tusan)[1])) + ["is"]
     groups = [("Effects", "Every line starts with one of these, or with a structure.", [e["word"] for e in found]),
-              ("Structures", "", strings(java_list(lexer, "structures")) + ["end", "return", "break"]),
+              ("Structures", "", strings(java_list(lexer, "structures")) + command_words(setup) + ["end", "return", "break"]),
               ("Words inside of effects and structures", "", strings(java_list(lexer, "keywords")) + [w.lower() for w in re.findall(r"TumsTokenType\.(\w+)", java_list(setup, "WORDS"))]),
               ("Operators", "", logic), ("Values", "", values),
               ("Types", "For the [parameters of a function](/tums/scripting/basic/functions#parameters). In capitals only.", types),
+              ("Types of arguments", "For the [arguments of a command](/tums/scripting/commands#arguments), next to `STRING`, `NUMBER` and `BOOL`. In capitals only.", strings(java_list(setup, "ARGUMENT_TYPES"))),
               ("Units of time", "With an `s` at the end too.", units),
               ("Events", "These are reserved in lower case, in capitals and anything in between.", [e["word"] for e in events()])]
     body = ["The words the language uses itself. None of them can be the name of a variable, a function or a parameter: that is a `ReservedWord` error. Except for events they are only reserved exactly as written, so `Title` is fine and `title` is not.", "",

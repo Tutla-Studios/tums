@@ -2,7 +2,7 @@
 title: "Errors"
 summary: "What every error means"
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -52,7 +52,7 @@ A list with a comma or a `]` missing.
 A TSON whose names are not words or text in quotes, like `{1: 2}`.
 
 ### InvalidType
-The type after a parameter is not one of `NUMBER`, `STRING`, `BOOL`, `NOTHING`, `LIST`, `TSON` and `ANY`.
+The type after a parameter is not one of `NUMBER`, `STRING`, `BOOL`, `NOTHING`, `LIST`, `TSON` and `ANY`. Or the type of an argument is not one a [command](/tums/scripting/commands) has.
 
 ### InvalidComparison
 A comparison the language does not know. The usual ones never give this.
@@ -95,7 +95,10 @@ The game could not do it: the player is not online, there is no item by that nam
 A server effect, or `loop all players in server` in a server event, while no server runs here: before `server_start`, or in your own game while you are not in a singleplayer world.
 
 ### NoClient
-A client effect on a server.
+A client effect or a `client_command` on a server.
+
+### CommandError
+A `command` or `client_command` has a name that the game, a mod, a plugin or a script already has.
 
 ### CustomContentError
 `create custom` could not add it: the script is on Spigot/Paper, the game was not restarted since, the thing it is made `from` does not fit, or its `texture` or `model` cannot be used. It says which.

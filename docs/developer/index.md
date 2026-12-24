@@ -2,7 +2,7 @@
 title: "Getting started"
 summary: "Adding your own syntax to Tums from a mod or plugin"
 created: "2026-05-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -122,3 +122,4 @@ side = "BOTH"
 - `runAllScripts(Path scriptsDir, Tusan tusan, MinecraftEnvironment environment)` - Runs every file in a folder as a script, one after the other. Folders inside of it are skipped. Returns straight away
 - `runScript(Path script, Tusan tusan, MinecraftEnvironment environment)` - Queues a script to compile and run on the Tums script thread, after the scripts queued before it, then registers its data. Returns straight away. See [Interpreter](/tums/developer/interpreter)
 - `executeEvent(String name, HashMap<String, Variable> variables, MinecraftEnvironment env)` - Fires an event: every handler listening to it runs on its own thread with a copy of the given variables, on its own copy of its script, so nothing it does reaches the script, the registry or any other run. Handlers of the same script begin in the order the events were fired. Returns straight away
+- `runCommand(Interpreter lines, HashMap<String, Variable> variables, MinecraftEnvironment env)` - Runs the lines of a script's command like those of an event, with these variables. Returns straight away. Tums does this itself when someone uses the command

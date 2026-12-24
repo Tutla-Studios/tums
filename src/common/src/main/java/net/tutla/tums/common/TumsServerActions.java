@@ -64,6 +64,17 @@ public final class TumsServerActions implements ServerActions {
         return all;
     }
 
+    @Override
+    public List<String> playerNames() {
+        return List.of(server.getPlayerNames());
+    }
+
+    @Override
+    public TumsObject player(String name) {
+        ServerPlayer player = server.getPlayerList().getPlayerByName(name);
+        return player == null ? null : TumsCommon.objects().player("player", player);
+    }
+
     // The target can be a client's copy of an entity, or a player who has respawned since: always look up the
     // one the server has now
     private ServerPlayer player(Object target) {

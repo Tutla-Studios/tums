@@ -1,0 +1,22 @@
+print "[T] list_add start"
+set homes to ["base"]
+set more to homes + "cave" + ["mine", "farm"]
+if more != ["base", "cave", "mine", "farm"] then
+    print "wrong: adding"
+    print more
+end
+if homes != ["base"] then
+    print "wrong: adding changed the list itself"
+end
+set less to more - "cave" - ["mine", "nowhere"]
+if less != ["base", "farm"] then
+    print "wrong: taking out"
+    print less
+end
+if [1, 2, 1] - 1 != [2] then
+    print "wrong: a value that is in it twice"
+end
+if [] + nothing != [nothing] then
+    print "wrong: nothing is a value too"
+end
+print "[T] list_add ok"

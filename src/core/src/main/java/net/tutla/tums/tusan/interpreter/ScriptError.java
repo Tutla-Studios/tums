@@ -44,7 +44,7 @@ package net.tutla.tums.tusan.interpreter;
 /// A TSON whose names are not words or text in quotes, like `{1: 2}`.
 ///
 /// ### InvalidType
-/// The type after a parameter is not one of `NUMBER`, `STRING`, `BOOL`, `NOTHING`, `LIST`, `TSON` and `ANY`.
+/// The type after a parameter is not one of `NUMBER`, `STRING`, `BOOL`, `NOTHING`, `LIST`, `TSON` and `ANY`. Or the type of an argument is not one a [command](https://wiki.tutla.net/tums/scripting/commands) has.
 ///
 /// ### InvalidComparison
 /// A comparison the language does not know. The usual ones never give this.
@@ -87,7 +87,10 @@ package net.tutla.tums.tusan.interpreter;
 /// A server effect, or `loop all players in server` in a server event, while no server runs here: before `server_start`, or in your own game while you are not in a singleplayer world.
 ///
 /// ### NoClient
-/// A client effect on a server.
+/// A client effect or a `client_command` on a server.
+///
+/// ### CommandError
+/// A `command` or `client_command` has a name that the game, a mod, a plugin or a script already has.
 ///
 /// ### CustomContentError
 /// `create custom` could not add it: the script is on Spigot/Paper, the game was not restarted since, the thing it is made `from` does not fit, or its `texture` or `model` cannot be used. It says which.

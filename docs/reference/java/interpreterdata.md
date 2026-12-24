@@ -2,7 +2,7 @@
 title: "InterpreterData"
 summary: "What a script has made: its variables, functions and event handlers."
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -58,13 +58,25 @@ The outermost scope: the script's (or the event run's) own variables, under any 
 
 ### `public InterpreterData copy()`
 
-A deep copy for an event run: its own variables (lists, TSON and properties copied too, so nothing it changes reaches this one) and its own function table. It registers no events
+A deep copy for an event run: its own variables (lists, TSON and properties copied too, so nothing it changes reaches this one) and its own function table. Only what was shared with `share` is the same. It registers no events
+
+### `public boolean isCopy()`
+
+Whether this is for a run of an event or a command, and not the script itself
+
+### `public void share(String name)`
+
+Makes a variable of the script one that is not copied for a run: events, commands and functions all have the same one from now on
+
+### `public Variable shared(String name)`
+
+The variable by this name that was shared with `share`, or `null` if there is none
 
 ### `public static Object copyOf(Object value)`
 
 A copy of a value a script can use: a list, a TSON, a variable or something of the game's is a new one, with everything in it
 
-### `public HashMap<String, Variable> scopeOf(String name)`
+### `public Map<String, Variable> scopeOf(String name)`
 
 The variables of the nearest scope, this one first, that has a variable by this name, or `null` if none does
 

@@ -49,11 +49,20 @@ import java.util.Map;
 /// print names                 # [Amy, Bob]
 /// ```
 ///
+/// `+` and `-` make a new list, with a value added or taken out, and leave the first one as it is:
+///
+/// ```lua
+/// set more to names + "Cat"
+/// print more                  # [Amy, Bob, Cat]
+/// print more - "Bob"          # [Amy, Cat]
+/// ```
+///
 /// ## Where a variable can be used
 ///
 /// - Anywhere in its script after it was set, also when that was inside an `if` or a loop. Scripts do not see each other's variables
 /// - A [function](https://wiki.tutla.net/tums/scripting/basic/functions) can use and change the variables of its script. One it makes itself is gone when it ends
-/// - An [event](https://wiki.tutla.net/tums/scripting/events#variables-in-events) gets a copy of them every time, so what it changes is not there the next time
+/// - An [event](https://wiki.tutla.net/tums/scripting/events#variables-in-events) gets a copy of them every time, so what it changes is not there the next time. A [command](https://wiki.tutla.net/tums/scripting/commands) does too
+/// - A list that the argument of a command [points to](https://wiki.tutla.net/tums/scripting/commands#choices-that-change) is not copied: the whole script shares it
 ///
 /// @tums.title Variables
 /// @tums.summary Remembering values, their properties, and where they can be used

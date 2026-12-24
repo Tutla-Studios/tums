@@ -22,6 +22,7 @@
             "If Statements": "/tums/scripting/basic/if"
         },
         "Events": "/tums/scripting/events",
+        "Commands": "/tums/scripting/commands",
         "Making your own things": "/tums/scripting/create",
         "Types": {
             "Player": "/tums/scripting/types/player",

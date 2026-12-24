@@ -1,8 +1,8 @@
 ---
 title: "Structures"
-summary: "on, if, loop, while, function, return and break"
+summary: "on, command, if, loop, while, function, return and break"
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -19,6 +19,20 @@ end
 ```
 
 Runs the lines every time the [event](/tums/reference/events) happens. The name can be written in lower case or in capitals. Read more in [its guide](/tums/scripting/events).
+
+## command
+
+```lua
+command "[name]" ([arguments])
+    ...
+end
+
+client_command "[name]" ([arguments])
+    ...
+end
+```
+
+Makes a command of the server, and runs the lines every time someone uses it. `client_command` makes one for your own game. Read more in [its guide](/tums/scripting/commands).
 
 ## if
 

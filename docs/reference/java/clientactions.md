@@ -2,7 +2,7 @@
 title: "ClientActions"
 summary: "What the client effects do, on the player whose game this is."
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -23,6 +23,18 @@ Runs the action on the client's thread and waits for it, see `GameThread.run`
 ### `List<TumsObject> players()`
 
 Everyone in the player list of the server you are on, you too
+
+### `List<String> playerNames()`
+
+The names of everyone in that list. Only on the client's thread
+
+### `TumsObject player(String name)`
+
+The player by this name in that list, in whichever capitals, or null if there is none. Only on the client's thread
+
+### `List<String> names(GameNames.Kind kind)`
+
+The ids of the enchantments or worlds of the server you are on. Only on the client's thread
 
 ### `void send(String text)`
 

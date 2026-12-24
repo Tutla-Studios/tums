@@ -2,7 +2,7 @@
 title: "Tums"
 summary: "Platform-agnostic bootstrap for Tums."
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -51,6 +51,10 @@ What names the game has, or `null` if this platform has not said
 What scripts added with create custom, or `null` where they cannot
 
 ### `public static void setCustomContent(CustomContent content)`
+
+### `public static CommandRegistry getCommands()`
+
+The commands scripts have made
 
 ### `public static Path getTumsDir()`
 

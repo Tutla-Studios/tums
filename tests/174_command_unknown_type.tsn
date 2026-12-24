@@ -1,0 +1,5 @@
+# expect error
+print "[T] command_unknown_type start"
+command "tums_type" (a: homes)
+end
+print "wrong: there is no such list"

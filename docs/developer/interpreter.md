@@ -2,7 +2,7 @@
 title: "Interpreter"
 summary: "Running scripts from Java"
 created: "2026-05-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -69,6 +69,7 @@ Numbers have to be a `Double`, like every number in a script.
 - `compile()` - Runs the script
 - `setContext(TusanContext ctx)` - Uses a custom [context](/tums/developer/context) instead of the default one
 - `error(String name, String detail, List<String> notes)` - Reports an error with the position it happened at, and stops the script by throwing a `ScriptError`, which `compile()` catches
+- `printError(String name, String detail, String position, List<String> notes)` - Prints an error the way `error` does, without stopping anything. The position is what `arrowsAtPosition` returned
 - `arrowsAtPosition()` - Returns the code around the current position, with arrows pointing at the current token. Used by `error`
 - `readFileContents(Path path)` - Reads a whole script file
 - `meetEnd()` - Marks the script as finished, so nothing after the current token runs

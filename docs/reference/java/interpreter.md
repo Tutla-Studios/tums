@@ -2,7 +2,7 @@
 title: "Interpreter"
 summary: "An Interpreter runs one script."
 created: "2026-12-23"
-updated: "2026-12-23"
+updated: "2026-12-24"
 isdoc: true
 ---
 
@@ -89,6 +89,10 @@ Uses a custom [context](/tums/developer/context) instead of the default one
 ### `public void error(String name, String detail, List<String> notes)`
 
 Reports an error with the position it happened at, and stops the script by throwing a `ScriptError`, which `compile()` catches
+
+### `public static void printError(String name, String detail, String position, List<String> notes)`
+
+Prints an error the way `error` does, without stopping anything. The position is what `arrowsAtPosition` returned
 
 ### `public String arrowsAtPosition()`
 

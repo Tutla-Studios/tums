@@ -5,6 +5,7 @@ import net.tutla.tums.platform.CustomContent;
 import net.tutla.tums.platform.GameNames;
 import net.tutla.tums.platform.ServerActions;
 import net.tutla.tums.tums.EventType;
+import net.tutla.tums.tums.command.CommandRegistry;
 import net.tutla.tums.tums.TumsLanguageInitializer;
 import net.tutla.tums.tusan.MinecraftEnvironment;
 import net.tutla.tums.tusan.lang.Tusan;
@@ -23,6 +24,8 @@ public final class Tums {
     private static final Tusan tusan = Tusan.tusan(); // primary language
 
     public static InterpreterRegistry register = new InterpreterRegistry();
+
+    private static final CommandRegistry commands = new CommandRegistry();
 
     private static Path tumsDir;
     private static Path scriptsDir;
@@ -101,6 +104,11 @@ public final class Tums {
 
     public static void setCustomContent(CustomContent content) {
         customContent = content;
+    }
+
+    /** The commands scripts have made */
+    public static CommandRegistry getCommands() {
+        return commands;
     }
 
     public static Path getTumsDir() {

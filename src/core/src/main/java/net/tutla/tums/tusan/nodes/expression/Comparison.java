@@ -52,7 +52,7 @@ public class Comparison extends Node {
     }
 
     // 0 (an Integer loop counter) and 0.0 (a number written in a script) are the same number
-    private static boolean same(Object a, Object b){
+    static boolean same(Object a, Object b){
         if (a instanceof Number x && b instanceof Number y) return x.doubleValue() == y.doubleValue();
         // an item, entity or block is the same as the name of its type: event_item == ITEM_DIAMOND
         if (a instanceof TumsObject x && b instanceof String y) return x.isType(y);

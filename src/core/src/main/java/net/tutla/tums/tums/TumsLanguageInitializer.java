@@ -1,6 +1,7 @@
 package net.tutla.tums.tums;
 
 import net.tutla.tums.TumsAPI;
+import net.tutla.tums.tums.nodes.structure.Command;
 import net.tutla.tums.tums.nodes.structure.On;
 import net.tutla.tums.tums.nodes.effect.*;
 import net.tutla.tums.tusan.node.Node;
@@ -13,12 +14,16 @@ import java.util.List;
 import java.util.Locale;
 
 public class TumsLanguageInitializer {
-    // the words the effects and `loop all players in server` are written with. Reserved, like the names of the effects
+    // the words the effects, commands and `loop all players in server` are written with. Reserved, like the names of the effects
     private static final List<TumsTokenType> WORDS = List.of(TumsTokenType.CUSTOM, TumsTokenType.ITEM, TumsTokenType.BLOCK,
             TumsTokenType.ENTITY, TumsTokenType.FROM, TumsTokenType.AT, TumsTokenType.FOR,
             TumsTokenType.FORWARD, TumsTokenType.BACKWARD, TumsTokenType.LEFT, TumsTokenType.RIGHT,
             TumsTokenType.TEXTURE, TumsTokenType.MODEL,
-            TumsTokenType.PLAYERS, TumsTokenType.SERVER);
+            TumsTokenType.PLAYERS, TumsTokenType.SERVER, TumsTokenType.PERMISSION);
+
+    // the types only an argument of a command can have. STRING, NUMBER and BOOL are types already
+    private static final List<String> ARGUMENT_TYPES = List.of("TEXT", "PLAYER", "ITEM", "BLOCK", "ENTITY", "EFFECT",
+            "ENCHANTMENT", "GAMEMODE", "WORLD");
 
     public static void init(){
         TumsAPI.getGlobalTusan().registerLexerRule(
@@ -30,6 +35,14 @@ public class TumsLanguageInitializer {
 
         TumsAPI.getGlobalTusan().linkNodeToStatement(PrebuiltTusanTokenType.ON, On.class);
         TumsAPI.getGlobalTusan().linkNodeToStatement(TumsTokenType.WAIT, Wait.class);
+
+        for (TumsTokenType type : List.of(TumsTokenType.COMMAND, TumsTokenType.CLIENT_COMMAND)) {
+            rule(type, PrebuiltTusanTokenGroup.STRUCTURE);
+            TumsAPI.getGlobalTusan().linkNodeToStatement(type, Command.class);
+        }
+        TumsAPI.getGlobalTusan().registerLexerRule(
+                new LexerRule(TumsTokenType.ARGUMENT_TYPE, WordedPattern.makeWordedPattern(ARGUMENT_TYPES))
+                        .setGroup(PrebuiltTusanTokenGroup.TYPE));
 
         // ITEM_DIAMOND, EFFECT_SPEED...
         TumsAPI.getGlobalTusan().registerLexerRule(

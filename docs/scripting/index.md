@@ -69,6 +69,7 @@ Every script has its own variables and functions, and cannot see those of anothe
 | Remember something | [Variables](/tums/scripting/basic/variable) |
 | Make something happen | [Effects](/tums/scripting/basic/effects) |
 | React to something in the game | [Events](/tums/scripting/events) |
+| Make my own command | [Commands](/tums/scripting/commands) |
 | Only do something sometimes | [If statements](/tums/scripting/basic/if) |
 | Do something more than once | [Loops](/tums/scripting/basic/loops) and [functions](/tums/scripting/basic/functions) |
 | Change a player, a mob, an item or a block | [Player](/tums/scripting/types/player), [entity](/tums/scripting/types/entity), [item](/tums/scripting/types/item) and [block](/tums/scripting/types/block) |

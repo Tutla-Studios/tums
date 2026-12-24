@@ -5,13 +5,16 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * What the Bukkit API has no way to ask, or only Paper's part of it. Each has something to fall back on, for a server
@@ -28,11 +31,43 @@ final class ServerInternals {
 
     /** Whether the server has a command by this name. True if that is not known */
     static boolean hasCommand(String name) {
+        CommandMap commands = commands();
+        return commands == null || commands.getCommand(name) != null;
+    }
+
+    /** Every command there is. Paper has a method for it, Spigot only a map of its own. Null if there is no way to it */
+    static CommandMap commands() {
         try {
-            return call(Bukkit.getServer(), "getCommandMap") instanceof CommandMap commands ? commands.getCommand(name) != null : true;
+            return call(Bukkit.getServer(), "getCommandMap") instanceof CommandMap commands ? commands : null;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            return true;
+            return null;
         }
+    }
+
+    /** Takes a command away again, under each name it has */
+    @SuppressWarnings("unchecked")
+    static void removeCommand(CommandMap commands, Command command) {
+        command.unregister(commands);
+        try {
+            Map<String, Command> known = (Map<String, Command>) call(commands, "getKnownCommands");
+            for (String name : List.copyOf(known.keySet())) {
+                if (known.get(name) == command) known.remove(name);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // it stays there, and does nothing
+        }
+    }
+
+    /** Tells players which commands there are now, so Tab knows them */
+    static void sendCommands() {
+        try {
+            Method sync = Bukkit.getServer().getClass().getDeclaredMethod("syncCommands");
+            sync.setAccessible(true);
+            sync.invoke(Bukkit.getServer());
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // Paper has them already
+        }
+        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
     }
 
     /** Whether it was made invulnerable. Bukkit also says so of a player in the first seconds after joining */

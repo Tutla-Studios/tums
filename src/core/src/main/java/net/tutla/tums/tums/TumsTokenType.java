@@ -53,4 +53,10 @@ public enum TumsTokenType implements TokenType {
     // words of loop all players in server
     PLAYERS,
     SERVER,
+
+    // commands
+    COMMAND,
+    CLIENT_COMMAND,
+    PERMISSION,
+    ARGUMENT_TYPE, // the types only an argument of a command can have
 }

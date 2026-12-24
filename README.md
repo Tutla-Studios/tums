@@ -40,11 +40,9 @@ create item ITEM_DIAMOND_SWORD as sword
 change sword's name to "Excalibur"
 change sword's ENCHANTMENT_SHARPNESS to 5
 
-on player_command
-    if event_command == "excalibur" then
-        give sword to event_player
-        change event_player's EFFECT_SPEED to {level: 2, duration: 30 seconds}
-    end
+command "excalibur" (time: NUMBER = 30)
+    give sword to event_player
+    change event_player's EFFECT_SPEED to {level: 2, duration: time}
 end
 ```
 
@@ -60,7 +58,7 @@ Tums is fully open source and contains API support for creating custom syntax an
 ```yaml
 ├── build.gradle
 ├── libs
-│   └── tums-1.1.0-26.4.1.jar <-- here!
+│   └── tums-1.2.0-26.4.1.jar <-- here!
 ├── settings.gradle
 └── src
 ```
@@ -68,10 +66,10 @@ Tums is fully open source and contains API support for creating custom syntax an
 ```cpp
 dependencies {
     // Fabric
-    implementation files("libs/tums-1.1.0-26.4.1.jar") // <---- HERE!
+    implementation files("libs/tums-1.2.0-26.4.1.jar") // <---- HERE!
 
     // NeoForge
-    implementation files("libs/tums-1.1.0-26.4.1.jar") // <---- HERE!
+    implementation files("libs/tums-1.2.0-26.4.1.jar") // <---- HERE!
 }
 ```
 3. Make your mod depend on Tums and register your syntax through `TumsAPI`, before Tums reads its scripts. [Getting started](https://wiki.tutla.net/tums/developer/) shows how on both loaders.
@@ -81,7 +79,7 @@ dependencies {
 1. Add the plugin jar as a `compileOnly` dependency and put it in your server's `plugins` folder.
 ```cpp
 dependencies {
-    compileOnly files("libs/tums-1.1.0-26.4.1.jar")
+    compileOnly files("libs/tums-1.2.0-26.4.1.jar")
 }
 ```
 2. Depend on it in your `plugin.yml`:

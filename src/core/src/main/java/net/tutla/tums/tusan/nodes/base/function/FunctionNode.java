@@ -10,7 +10,6 @@ import net.tutla.tums.tusan.lexer.Token;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenGroup;
 import net.tutla.tums.tusan.lexer.util.prebuilt.PrebuiltTusanTokenType;
 import net.tutla.tums.tusan.nodes.base.Words;
-import net.tutla.tums.tusan.nodes.expression.Expression;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -91,70 +90,41 @@ public class FunctionNode extends Node { // named this way to avoid any conflict
         Token nameToken = interpreter.currentToken;
         Words.checkName(interpreter, nameToken, "the name of a function");
         if (nameToken.type != PrebuiltTusanTokenType.IDENTIFIER){
-            interpreter.error("SyntaxError", "Expected the function's name after function, got " + describe(nameToken), null);
+            interpreter.error("SyntaxError", "Expected the function's name after function, got " + Parameters.describe(nameToken), null);
         }
         name = nameToken.value;
         if (interpreter.tokenManager.getNextToken().type != PrebuiltTusanTokenType.LEFT_PAR){
-            interpreter.error("SyntaxError", "Expected ( after the function name " + name + ", got " + describe(interpreter.tokenManager.getNextToken()), null);
+            interpreter.error("SyntaxError", "Expected ( after the function name " + name + ", got " + Parameters.describe(interpreter.tokenManager.getNextToken()), null);
         }
         interpreter.tokenManager.nextToken();
 
-        boolean optionalSeen = false;
-        if (interpreter.tokenManager.getNextToken().type != PrebuiltTusanTokenType.RIGHT_PAR){
-            while (true){
-                Token parameterToken = interpreter.tokenManager.nextToken();
-                Words.checkName(interpreter, parameterToken, "the name of a parameter");
-                if (parameterToken.type != PrebuiltTusanTokenType.IDENTIFIER){
-                    interpreter.error("SyntaxError", "Expected a parameter name in " + name + "(), got " + describe(parameterToken), null);
-                }
-                String parameterName = parameterToken.value;
-                if (parameters.stream().anyMatch(p -> p.name.equals(parameterName))){
-                    interpreter.error("SyntaxError", name + "() has two parameters called " + parameterName, null);
-                }
+        parameters = Parameters.read(ctx, name + "()", new Parameters.Reader<FunctionParameter>(){
+            @Override
+            public FunctionParameter make(String parameterName){
                 FunctionParameter parameter = new FunctionParameter(parameterName);
+                parameter.setType(Types.ANY);
+                return parameter;
+            }
 
-                if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.COLON){
-                    interpreter.tokenManager.nextToken();
-                    parameter.setType(Utils.getTypeFromName(interpreter.tokenManager.nextToken()));
-                } else {
-                    parameter.setType(Types.ANY);
+            @Override
+            public void type(FunctionParameter parameter){
+                Token type = interpreter.currentToken;
+                if (type.type != PrebuiltTusanTokenType.TYPE){
+                    interpreter.error("InvalidType", Parameters.describe(type) + " is not a type for a parameter of a function",
+                            List.of("Use NUMBER, STRING, BOOL, NOTHING, LIST, TSON or ANY"));
                 }
+                parameter.setType(Utils.getTypeFromName(type));
+            }
 
-                if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.EQUAL){
-                    optionalSeen = true;
-                    interpreter.tokenManager.nextToken();
-                    interpreter.tokenManager.nextToken();
-                    parameter.setFallback(new Expression(ctx).create().value);
-                    Types given = Utils.getTypeOfValue(parameter.fallback);
-                    // nothing is fine for any type: the parameter was left out
-                    if (parameter.type != Types.ANY && given != Types.NOTHING && given != parameter.type){
-                        interpreter.error("TypeError", "The default of " + parameterName + " in " + name + "() is not a " + parameter.type.name(), null);
-                    }
-                } else if (optionalSeen){
-                    interpreter.error("SyntaxError", "You cannot use required parameters after optional parameters", Arrays.asList("Move the optional parameters to the end of the function"));
-                } else {
-                    parameter.setFallback(null);
-                    parameter.setRequired(true);
-                }
-                parameters.add(parameter);
-
-                Token after = interpreter.tokenManager.getNextToken();
-                if (after.type == PrebuiltTusanTokenType.COMMA){
-                    interpreter.tokenManager.nextToken();
-                    if (interpreter.tokenManager.getNextToken().type == PrebuiltTusanTokenType.RIGHT_PAR){
-                        interpreter.error("SyntaxError", "Expected another parameter after the last , in " + name + "()", List.of("Remove the , before the )"));
-                    }
-                } else if (after.type == PrebuiltTusanTokenType.RIGHT_PAR){
-                    break;
-                } else {
-                    interpreter.error("SyntaxError", "Expected , or ) after the parameter " + parameterName + " in " + name + "(), got " + describe(after),
-                            after.type == PrebuiltTusanTokenType.IDENTIFIER ? List.of("Separate parameters with a comma: " + parameterName + ", " + after.value) : null);
+            @Override
+            public void checkFallback(FunctionParameter parameter){
+                if (parameter.type != Types.ANY && Utils.getTypeOfValue(parameter.fallback) != parameter.type){
+                    interpreter.error("TypeError", "The default of " + parameter.name + " in " + name + "() is not a " + parameter.type.name(), null);
                 }
             }
-        }
-        interpreter.tokenManager.nextToken(); // the )
+        });
         if (interpreter.tokenManager.getNextToken().type != PrebuiltTusanTokenType.COLON){
-            interpreter.error("SyntaxError", "Expected : after the parameters of " + name + "(), got " + describe(interpreter.tokenManager.getNextToken()), List.of("function " + name + "(...):"));
+            interpreter.error("SyntaxError", "Expected : after the parameters of " + name + "(), got " + Parameters.describe(interpreter.tokenManager.getNextToken()), List.of("function " + name + "(...):"));
         }
         interpreter.tokenManager.nextToken();
 
@@ -202,10 +172,5 @@ public class FunctionNode extends Node { // named this way to avoid any conflict
         interpreter.data.funcs.put(name, new FunctionRegistry(parameters, functionInterpreter));
 
         return this;
-    }
-
-    private static String describe(Token token){
-        if (token == null || token.type == PrebuiltTusanTokenType.ENDSCRIPT) return "the end of the script";
-        return token.value.isEmpty() ? token.type.name() : token.value;
     }
 }

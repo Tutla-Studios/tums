@@ -15,6 +15,15 @@ public interface ClientActions {
     /** Everyone in the player list of the server you are on, you too */
     List<TumsObject> players();
 
+    /** The names of everyone in that list. Only on the client's thread */
+    List<String> playerNames();
+
+    /** The player by this name in that list, in whichever capitals, or null if there is none. Only on the client's thread */
+    TumsObject player(String name);
+
+    /** The ids of the enchantments or worlds of the server you are on. Only on the client's thread */
+    List<String> names(GameNames.Kind kind);
+
     /** @param text a chat message, or a command when it starts with a slash */
     void send(String text);
 

@@ -1,0 +1,21 @@
+# only makes them: there is no server to use them on in the menu
+print "[T] command start"
+set choices to ["one", "two"]
+command "tums_a"
+    print "wrong: ran by itself"
+end
+command "tums_a sub" (a, b: NUMBER, c: BOOL = true, d = 2, e: PLAYER = nothing)
+    if a == b then
+        print "wrong: ran by itself"
+    end
+end
+command "tums_b" (a: choices, b: ["x", 1], c: ITEM, d: BLOCK, e: ENTITY, f: EFFECT, g: ENCHANTMENT, h: GAMEMODE, i: WORLD, j: TEXT) permission "tums.b"
+    loop all choices as choice
+        print "wrong: ran by itself"
+    end
+end
+set choices to choices + "three"
+if choices != ["one", "two", "three"] then
+    print "wrong: the list a command points to"
+end
+print "[T] command ok"

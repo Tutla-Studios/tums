@@ -43,14 +43,17 @@ public final class TumsEvents {
     public static void serverStarted(MinecraftServer server) {
         tracker = new PlayerTracker(); // another singleplayer world may have been open before
         Tums.setServerActions(new TumsServerActions(server));
+        TumsCommands.serverStarted(server);
         TumsAPI.executeEvent("SERVER_START", null, MinecraftEnvironment.SERVER);
     }
 
     public static void serverStopped() {
+        TumsCommands.serverStopped();
         Tums.setServerActions(null);
     }
 
     public static void serverTick(MinecraftServer server) {
+        TumsCommands.tick(server);
         tracker.tick(server);
     }
 
