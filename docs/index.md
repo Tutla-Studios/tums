@@ -12,7 +12,7 @@ Tums is a Minecraft project that simplifies Minecraft development by introducing
 
 ## How to install
 
-1. Download the latest version from [Modrinth](https://modrinth.com/mod/tums). The same jar works on every loader, and is for Minecraft 26.2.
+1. Download the latest version from [Modrinth](https://modrinth.com/mod/tums). The same jar works on every loader, and is for Minecraft 26.1.2.
 2. Put it in the right folder:
 
 | Loader       | Put it in  | Scripts go in                                |
@@ -64,7 +64,7 @@ Tums is fully open source and contains API support for creating custom syntax an
 ```yaml
 ├── build.gradle
 ├── libs
-│   └── tums-1.2.0-26.2.jar <-- here!
+│   └── tums-1.2.0-26.1.2.jar <-- here!
 ├── settings.gradle
 └── src
 ```
@@ -72,10 +72,10 @@ Tums is fully open source and contains API support for creating custom syntax an
 ```cpp
 dependencies {
     // Fabric
-    implementation files("libs/tums-1.2.0-26.2.jar") // <---- HERE!
+    implementation files("libs/tums-1.2.0-26.1.2.jar") // <---- HERE!
 
     // NeoForge
-    implementation files("libs/tums-1.2.0-26.2.jar") // <---- HERE!
+    implementation files("libs/tums-1.2.0-26.1.2.jar") // <---- HERE!
 }
 ```
 3. Make your mod depend on Tums and register your syntax through `TumsAPI`, before Tums reads its scripts. [Getting started](/tums/developer/) shows how on both loaders.
@@ -85,7 +85,7 @@ dependencies {
 1. Add the plugin jar as a `compileOnly` dependency and put it in your server's `plugins` folder.
 ```cpp
 dependencies {
-    compileOnly files("libs/tums-1.2.0-26.2.jar")
+    compileOnly files("libs/tums-1.2.0-26.1.2.jar")
 }
 ```
 2. Depend on it in your `plugin.yml`:

@@ -133,7 +133,7 @@ final class TumsClientActions implements ClientActions {
 
     @Override
     public void toast(String title, String text) {
-        client(client -> SystemToast.add(client.gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+        client(client -> SystemToast.add(client.getToastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
                 Component.literal(title), text.isEmpty() ? null : Component.literal(text)));
     }
 
