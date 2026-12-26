@@ -34,8 +34,8 @@ final class PlayerTracker {
         }
         players = now;
 
-        String current = server.getWeatherData().isRaining()
-                ? (server.getWeatherData().isThundering() ? "thunder" : "rain")
+        String current = server.getWorldData().overworldData().isRaining()
+                ? (server.getWorldData().overworldData().isThundering() ? "thunder" : "rain")
                 : "clear";
         for (ServerLevel level : server.getAllLevels()) {
             if (!level.canHaveWeather()) continue;

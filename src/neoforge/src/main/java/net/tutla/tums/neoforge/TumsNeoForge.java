@@ -19,7 +19,6 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -87,7 +86,7 @@ public class TumsNeoForge {
 
         last(LivingDeathEvent.class, event -> TumsEvents.death(event.getEntity(), event.getSource()));
 
-        last(BreakBlockEvent.class, event ->
+        last(BlockEvent.BreakEvent.class, event ->
                 TumsEvents.block("BLOCK_BREAK", event.getPlayer(), event.getPos(), event.getState()));
         last(BlockEvent.EntityPlaceEvent.class, event -> {
             if (event.getEntity() instanceof ServerPlayer player) {

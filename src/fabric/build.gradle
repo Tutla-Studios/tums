@@ -1,5 +1,5 @@
 plugins {
-    id 'dev.architectury.loom-no-remap'
+    id 'dev.architectury.loom'
     id 'architectury-plugin'
     id 'com.gradleup.shadow'
 }
@@ -38,11 +38,12 @@ configurations {
 
 dependencies {
     minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    mappings loom.officialMojangMappings()
 
-    implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
 
-    common(project(':common')) { transitive = false }
+    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
     common project(':core')
@@ -60,11 +61,34 @@ processResources {
 shadowJar {
     from sourceSets.client.output
     configurations = [project.configurations.shadowBundle]
-    archiveClassifier = ''
+    archiveClassifier = 'dev-shadow'
 }
 
 jar {
     archiveClassifier = 'slim'
 }
 
-assemble.dependsOn shadowJar
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier = ''
+}
+
+assemble.dependsOn remapJar
+
+// Before 26.1 the game is obfuscated: Fabric runs with its "intermediary" names and NeoForge with Mojang's, so the
+// common code of the two is not the same. Fabric's copy gets a package of its own, so both fit in the universal jar.
+tasks.register('universalJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
+    dependsOn remapJar
+    from(zipTree(remapJar.archiveFile)) {
+        // the mixin config and the entry point have to say the new package too
+        filesMatching(['tums.common.mixins.json', 'fabric.mod.json']) {
+            filter { it.replace('net.tutla.tums.common.', 'net.tutla.tums.intermediary.common.')
+                    .replace('tums.common.mixins.json', 'tums.fabric-common.mixins.json') }
+        }
+        rename 'tums.common.mixins.json', 'tums.fabric-common.mixins.json'
+    }
+    relocate 'net.tutla.tums.common', 'net.tutla.tums.intermediary.common'
+    relocate 'net.tutla.tums.tums.objects', 'net.tutla.tums.intermediary.objects'
+    archiveClassifier = 'universal'
+}

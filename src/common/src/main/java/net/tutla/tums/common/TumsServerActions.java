@@ -123,7 +123,7 @@ public final class TumsServerActions implements ServerActions {
 
     @Override
     public void actionbar(Object player, String text) {
-        run(() -> player(player).sendOverlayMessage(Component.literal(text)));
+        run(() -> player(player).displayClientMessage(Component.literal(text), true));
     }
 
     @Override

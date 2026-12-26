@@ -128,7 +128,7 @@ final class TumsClientActions implements ClientActions {
 
     @Override
     public void show(String text) {
-        player(player -> player.sendSystemMessage(Component.literal(text)));
+        player(player -> player.displayClientMessage(Component.literal(text), false));
     }
 
     @Override

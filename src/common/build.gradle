@@ -1,5 +1,5 @@
 plugins {
-    id 'dev.architectury.loom-no-remap'
+    id 'dev.architectury.loom'
     id 'architectury-plugin'
 }
 
@@ -9,8 +9,9 @@ architectury {
 
 dependencies {
     minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    mappings loom.officialMojangMappings()
     // Only for the @Environment annotations and Mixin; no Fabric-specific code should live in common.
-    implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
 
     api project(':core')
 }

@@ -1,5 +1,5 @@
 plugins {
-    id 'dev.architectury.loom-no-remap'
+    id 'dev.architectury.loom'
     id 'architectury-plugin'
     id 'com.gradleup.shadow'
 }
@@ -31,9 +31,10 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    mappings loom.officialMojangMappings()
     neoForge "net.neoforged:neoforge:${rootProject.neoforge_version}"
 
-    common(project(':common')) { transitive = false }
+    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
 
     common project(':core')
@@ -55,11 +56,17 @@ processResources {
 
 shadowJar {
     configurations = [project.configurations.shadowBundle]
-    archiveClassifier = ''
+    archiveClassifier = 'dev-shadow'
 }
 
 jar {
     archiveClassifier = 'slim'
 }
 
-assemble.dependsOn shadowJar
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier = ''
+}
+
+assemble.dependsOn remapJar

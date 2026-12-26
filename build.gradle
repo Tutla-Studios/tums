@@ -1,7 +1,7 @@
 plugins {
     id 'base'
     id 'architectury-plugin' version '3.5-SNAPSHOT'
-    id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
+    id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
     id 'com.gradleup.shadow' version '9.4.3' apply false
     id 'xyz.jpenilla.run-paper' version '3.0.2' apply false
 }
@@ -29,12 +29,12 @@ subprojects {
 
     java {
         withSourcesJar()
-        sourceCompatibility = JavaVersion.VERSION_25
-        targetCompatibility = JavaVersion.VERSION_25
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 25
+        it.options.release = 21
         it.options.encoding = 'UTF-8'
     }
 
@@ -77,7 +77,7 @@ tasks.register('mergedJar', Jar) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     mergedPlatforms.each { name ->
-        def platformJar = project(":$name").tasks.named('shadowJar')
+        def platformJar = project(":$name").tasks.named([fabric: 'universalJar', neoforge: 'remapJar', paper: 'shadowJar'][name])
         dependsOn platformJar
         from({ zipTree(platformJar.get().archiveFile) }) {
             // Architectury's @ExpectPlatform glue differs per loader; Tums doesn't use @ExpectPlatform.

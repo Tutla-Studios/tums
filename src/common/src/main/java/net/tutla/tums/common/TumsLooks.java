@@ -8,7 +8,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.client.resources.model.cuboid.CuboidModel;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 
@@ -155,7 +155,7 @@ final class TumsLooks {
     static void checkModel(JsonObject model, Path file) throws LookException {
         if (model.has("loader")) return; // another mod reads it
         try {
-            CuboidModel.fromStream(new StringReader(model.toString()));
+            BlockModel.fromStream(new StringReader(model.toString()));
         } catch (RuntimeException e) {
             throw new LookException("The game cannot read the model " + file + ": " + reason(e));
         }

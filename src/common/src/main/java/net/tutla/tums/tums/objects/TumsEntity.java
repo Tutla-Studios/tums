@@ -128,7 +128,7 @@ public abstract class TumsEntity extends TumsObject implements EntityProperties 
 
     @Override
     public List<String> getTags() {
-        return new ArrayList<>(main.entityTags());
+        return new ArrayList<>(main.getTags());
     }
 
     @Override

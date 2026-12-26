@@ -3,10 +3,12 @@ package net.tutla.tums.common;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Set;
 import java.util.Collections;
+import net.tutla.tums.common.mixins.EntityTypeAccessor;
+import net.tutla.tums.common.mixins.ItemAccessor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -28,9 +30,6 @@ import net.tutla.tums.Tums;
 import net.tutla.tums.platform.CustomContent;
 import net.tutla.tums.platform.object.Blueprint;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -183,7 +182,7 @@ public final class TumsCustomContent implements CustomContent {
             // the sides of its neighbours can be seen past one that does not fill the whole block, like a fence or one
             // with a model
             if (custom.shaped || !state.isSolidRender()) properties.noOcclusion();
-            Private.copy(BlockBehaviour.Properties.class, "soundType", base.properties(), properties);
+            properties.sound(state.getSoundType());
             Block block = new CustomBlock(properties, state);
             blocks.put(custom.name, block);
             register.accept(custom.id(), block);
@@ -203,22 +202,18 @@ public final class TumsCustomContent implements CustomContent {
         for (Custom custom : of(Blueprint.Kind.ITEM)) {
             ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, custom.id());
             Item item = new Item(new Item.Properties().setId(key));
-            copyComponents(ResourceKey.create(Registries.ITEM, custom.base), key, item.getDescriptionId(),
+            copyComponents(BuiltInRegistries.ITEM.getValue(custom.base), item,
                     pack != null && pack.hasItemLook(custom.name) ? custom.id() : null);
             register.accept(custom.id(), item);
         }
     }
 
-    // What an item does is mostly in its components, which the game only works out once a world loads. This goes
-    // after the item's own, so it replaces them
-    private static void copyComponents(ResourceKey<Item> from, ResourceKey<Item> to, String name, Identifier model) {
-        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.add(to, (components, context, key) -> {
-            for (DataComponentInitializers.Initializer<Item> initializer : Private.initializers(from)) {
-                initializer.run(components, context, from);
-            }
-            components.set(DataComponents.ITEM_NAME, Component.translatable(name));
-            if (model != null) components.set(DataComponents.ITEM_MODEL, model); // or it looks like the other
-        });
+    // What an item does is mostly in its components, which replace the ones it was made with
+    private static void copyComponents(Item from, Item to, Identifier model) {
+        DataComponentMap.Builder components = DataComponentMap.builder().addAll(from.components());
+        components.set(DataComponents.ITEM_NAME, Component.translatable(to.getDescriptionId()));
+        if (model != null) components.set(DataComponents.ITEM_MODEL, model); // or it looks like the other
+        ((ItemAccessor) to).tums$setComponents(components.build());
     }
 
     public void registerEntities(BiConsumer<Identifier, EntityType<?>> register) {
@@ -244,7 +239,8 @@ public final class TumsCustomContent implements CustomContent {
 
     @SuppressWarnings("unchecked")
     private static <T extends LivingEntity> EntityType<T> copyEntity(EntityType<?> base, Identifier id) {
-        EntityType.EntityFactory<T> factory = (EntityType.EntityFactory<T>) Private.get(EntityType.class, "factory", base);
+        EntityTypeAccessor from = (EntityTypeAccessor) base;
+        EntityType.EntityFactory<T> factory = (EntityType.EntityFactory<T>) from.tums$factory();
         EntityType.Builder<T> builder = EntityType.Builder.of(factory, base.getCategory())
                 .clientTrackingRange(base.clientTrackingRange())
                 .updateInterval(base.updateInterval());
@@ -252,10 +248,11 @@ public final class TumsCustomContent implements CustomContent {
         if (!base.isAllowedInPeaceful()) builder.notInPeaceful();
         if (base.canSpawnFarFromPlayer()) builder.canSpawnFarFromPlayer();
         EntityType<T> type = builder.build(ResourceKey.create(Registries.ENTITY_TYPE, id));
-        Private.copy(EntityType.class, "dimensions", base, type); // with where riders sit and names float
-        Private.copy(EntityType.class, "spawnDimensionsScale", base, type);
-        Private.copy(EntityType.class, "immuneTo", base, type);
-        Private.copy(EntityType.class, "lootTable", base, type);
+        EntityTypeAccessor to = (EntityTypeAccessor) type;
+        to.tums$setDimensions(from.tums$dimensions()); // with where riders sit and names float
+        to.tums$setSpawnDimensionsScale(from.tums$spawnDimensionsScale());
+        to.tums$setImmuneTo(from.tums$immuneTo());
+        to.tums$setLootTable(from.tums$lootTable());
         return type;
     }
 
@@ -290,48 +287,6 @@ public final class TumsCustomContent implements CustomContent {
         @Override
         protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
             return List.of(new ItemStack(this));
-        }
-    }
-
-    /** What Minecraft keeps to itself. Its names are not scrambled anymore, so they are the same on every loader */
-    private static final class Private {
-        static Object get(Class<?> in, String field, Object from) {
-            try {
-                return field(in, field).get(from);
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException("This version of Minecraft is not supported", e);
-            }
-        }
-
-        static void copy(Class<?> in, String field, Object from, Object to) {
-            try {
-                field(in, field).set(to, field(in, field).get(from));
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException("This version of Minecraft is not supported", e);
-            }
-        }
-
-        private static Field field(Class<?> in, String name) throws NoSuchFieldException {
-            Field field = in.getDeclaredField(name);
-            field.setAccessible(true);
-            return field;
-        }
-
-        @SuppressWarnings("unchecked")
-        static List<DataComponentInitializers.Initializer<Item>> initializers(ResourceKey<Item> item) {
-            List<DataComponentInitializers.Initializer<Item>> found = new ArrayList<>();
-            try {
-                for (Object entry : (List<?>) get(DataComponentInitializers.class, "initializers", BuiltInRegistries.DATA_COMPONENT_INITIALIZERS)) {
-                    Method key = entry.getClass().getDeclaredMethod("key");
-                    Method initializer = entry.getClass().getDeclaredMethod("initializer");
-                    key.setAccessible(true);
-                    initializer.setAccessible(true);
-                    if (key.invoke(entry).equals(item)) found.add((DataComponentInitializers.Initializer<Item>) initializer.invoke(entry));
-                }
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException("This version of Minecraft is not supported", e);
-            }
-            return found;
         }
     }
 }
