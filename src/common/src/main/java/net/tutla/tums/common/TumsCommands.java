@@ -4,22 +4,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.commands.CommandBox;
-import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.ParseBox;
-import net.minecraft.commands.SuggestionBox;
-import net.minecraft.commands.arguments.StringArgument;
-import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
-import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
-import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +18,6 @@ import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.player.Player;
 import net.tutla.tums.Tums;
-import net.tutla.tums.common.mixins.CommandBoxAccessor;
 import net.tutla.tums.tums.command.CommandRegistry;
 import net.tutla.tums.tusan.MinecraftEnvironment;
 import net.tutla.tums.tusan.Variable;
@@ -76,37 +66,23 @@ public final class TumsCommands {
     }
 
     private static void add(MinecraftServer server) {
-        RootCommandNode<?> parsed = root(server.getCommands().parseBox());
-        CommandDispatcher<CommandSourceStack> own = new CommandDispatcher<>();
+        CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        boolean added = false;
         for (String name : Tums.getCommands().roots(MinecraftEnvironment.SERVER)) {
-            CommandNode<?> there = parsed.getChild(name);
+            CommandNode<?> there = dispatcher.getRoot().getChild(name);
             if (there == null) {
-                own.register(command(name));
+                OURS.add(dispatcher.register(command(name)).getChild(SERVER_WORDS));
+                added = true;
             } else if (!(there.getChild(SERVER_WORDS) instanceof CommandNode<?> words && ours(words))) {
                 Tums.getCommands().taken(name);
             }
         }
-        if (own.getRoot().getChildren().isEmpty()) return;
-        // the game keeps one tree for running commands and one for Tab, both made from the whole tree at once
-        copy(ParseBox.fromFullTree(own), server.getCommands().parseBox());
-        copy(SuggestionBox.fromFullTree(own), server.getCommands().suggestionBox());
+        if (!added) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) server.getCommands().sendCommands(player);
     }
 
     private static boolean ours(CommandNode<?> words) {
         return OURS.stream().anyMatch(one -> one == words);
-    }
-
-    private static RootCommandNode<?> root(CommandBox<?> box) {
-        return ((CommandBoxAccessor) box).tums$dispatcher().getRoot();
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"}) // both are the same kind of box
-    private static void copy(CommandBox<?> from, CommandBox<?> to) {
-        for (CommandNode command : root(from).getChildren()) {
-            OURS.add(command.getChild(SERVER_WORDS));
-            ((RootCommandNode) root(to)).addChild(command);
-        }
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> command(String name) {
@@ -124,13 +100,13 @@ public final class TumsCommands {
 
         @Override
         public MapCodec<? extends PermissionCheck> codec() {
-            return CommandPermissionLevels.LEVEL_GAMEMASTERS.codec(); // only asked for by what writes checks to a file
+            return Commands.LEVEL_GAMEMASTERS.codec(); // only asked for by what writes checks to a file
         }
     }
 
     // there are no permissions by name here
     private static boolean operator(PermissionSet permissions) {
-        return CommandPermissionLevels.LEVEL_GAMEMASTERS.check(permissions);
+        return Commands.LEVEL_GAMEMASTERS.check(permissions);
     }
 
     // ---------------------------------------------------------------- both sides
@@ -147,8 +123,8 @@ public final class TumsCommands {
                                                        BiConsumer<S, Component> fail, Function<S, PermissionSet> permissions) {
         return LiteralArgumentBuilder.<S>literal(name)
                 .executes(context -> run(name, side, context.getSource(), player, fail, permissions))
-                .then(RequiredArgumentBuilder.<S, String>argument(words, StringArgument.greedyString())
-                        .suggests((side == MinecraftEnvironment.SERVER ? new ServerWords(name) : new ClientWords(name)).toBrigadier())
+                .then(RequiredArgumentBuilder.<S, String>argument(words, StringArgumentType.greedyString())
+                        .suggests((context, builder) -> complete(name, side, builder, permissions.apply(context.getSource())))
                         .executes(context -> run(name + " " + StringArgumentType.getString(context, words), side,
                                 context.getSource(), player, fail, permissions)));
     }
@@ -171,28 +147,5 @@ public final class TumsCommands {
         SuggestionsBuilder last = builder.createOffset(builder.getStart() + found.start() - before.length());
         found.options().forEach(last::suggest);
         return last.buildFuture();
-    }
-
-    /** What Tab shows after a command of the server, in the form the game needs to let the client ask the server */
-    private record ServerWords(String name) implements ServerOnlyCustomSuggestion {
-        @Override
-        public CompletableFuture<Suggestions> generate(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
-            return complete(name, MinecraftEnvironment.SERVER, builder, context.getSource().permissions());
-        }
-    }
-
-    /** What Tab shows after a client command. The other kind is not worked out on the client, and nobody sends this one */
-    private record ClientWords(String name) implements SerializableCustomSuggestion {
-        private static final Type<ClientWords> TYPE = SerializableCustomSuggestion.singletonType(new ClientWords(""));
-
-        @Override
-        public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
-            return complete(name, MinecraftEnvironment.CLIENT, builder, PermissionSet.NO_PERMISSIONS);
-        }
-
-        @Override
-        public Type<ClientWords> type() {
-            return TYPE;
-        }
     }
 }

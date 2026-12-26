@@ -12,7 +12,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -146,7 +145,7 @@ public final class TumsServerActions implements ServerActions {
             }
             TumsEvents.giving(() -> {
                 for (int left = count; left > 0; left -= max) {
-                    to.getInventory().placeItemBackInInventory(stack.copyWithCount(Math.min(left, max)), Prediction.SERVER_ONLY);
+                    to.getInventory().placeItemBackInInventory(stack.copyWithCount(Math.min(left, max)));
                 }
             });
         });

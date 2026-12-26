@@ -15,7 +15,7 @@ Tums is a plugin on Spigot and Paper, and other plugins add syntax to it the sam
 1. Put the Tums jar in `libs/`, add it as a `compileOnly` dependency in `build.gradle`, and put the same jar in your server's `plugins` folder:
 ```groovy
 dependencies {
-    compileOnly files("libs/tums-1.2.0-26.4.1.jar")
+    compileOnly files("libs/tums-1.2.0-26.2.jar")
 }
 ```
 2. Depend on it in your `plugin.yml`, so Tums is loaded before your plugin:

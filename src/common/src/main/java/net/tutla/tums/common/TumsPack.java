@@ -10,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PathPackResources;
@@ -41,7 +40,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 /**
  * The resource pack with the names and looks of what scripts add with {@code create custom}. Written to
@@ -418,13 +416,13 @@ public final class TumsPack implements RepositorySource {
         PackLocationInfo location = new PackLocationInfo("tums_custom", Component.literal("Tums scripts"), PackSource.BUILT_IN, Optional.empty());
         Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier() {
             @Override
-            public PackMetadataResources openMetadata(PackLocationInfo info) {
+            public PackResources openPrimary(PackLocationInfo info) {
                 return new PathPackResources(info, root);
             }
 
             @Override
-            public Stream<PackResources> openResources(PackLocationInfo info, Pack.Metadata metadata) {
-                return Stream.of(new PathPackResources(info, root));
+            public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
+                return new PathPackResources(info, root);
             }
         };
         // at the bottom, so any other resource pack can change how these look

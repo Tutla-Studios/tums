@@ -9,10 +9,8 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
@@ -147,7 +145,7 @@ final class TumsClientActions implements ClientActions {
             if (id == null || client.getSoundManager().getSoundEvent(id) == null) {
                 throw new IllegalArgumentException("There is no sound called " + sound);
             }
-            client.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(id)), 1.0F, 1.0F));
+            client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), 1.0F, 1.0F));
         });
     }
 
@@ -226,8 +224,7 @@ final class TumsClientActions implements ClientActions {
     @Override
     public void swing() {
         player(player -> {
-            player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
-            player.connection.send(ServerboundPunchPacket.INSTANCE); // so other players see it
+            player.swing(InteractionHand.MAIN_HAND); // also tells the server, so other players see it
         });
     }
 }

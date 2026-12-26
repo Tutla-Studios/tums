@@ -67,9 +67,9 @@ final class TumsModelRenderer<T extends LivingEntity> extends EntityRenderer<T, 
         if (!state.isInvisible) {
             pose.pushPose();
             pose.scale(state.scale, state.scale, state.scale);
-            pose.rotateDegrees(Axis.YP, 180 - state.bodyRot); // the front of a model is north
+            pose.mulPose(Axis.YP.rotationDegrees(180 - state.bodyRot)); // the front of a model is north
             if (state.deathTime > 0) { // as the game's own
-                pose.rotateDegrees(Axis.ZP, 90 * Math.min(1, Mth.sqrt(Math.max(0, state.deathTime - 1) / 20 * 1.6F)));
+                pose.mulPose(Axis.ZP.rotationDegrees(90 * Math.min(1, Mth.sqrt(Math.max(0, state.deathTime - 1) / 20 * 1.6F))));
             }
             pose.translate(0, 0.5F, 0); // a model is drawn around its middle
             state.shape.submit(pose, collector, state.lightCoords,

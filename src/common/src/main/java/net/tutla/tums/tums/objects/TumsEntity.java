@@ -182,7 +182,7 @@ public abstract class TumsEntity extends TumsObject implements EntityProperties 
     @Override
     public void setVelocity(double x, double y, double z) {
         main.setDeltaMovement(x, y, z);
-        main.syncVelocity = true; // tells the clients, the player's own too
+        main.hurtMarked = true; // tells the clients, the player's own too
     }
 
     @Override
@@ -340,12 +340,12 @@ public abstract class TumsEntity extends TumsObject implements EntityProperties 
 
     @Override
     public Boolean isInvulnerable() {
-        return main.isPermanentlyInvulnerable();
+        return main.isInvulnerable();
     }
 
     @Override
     public void setInvulnerable(boolean invulnerable) {
-        main.setPermanentlyInvulnerable(invulnerable);
+        main.setInvulnerable(invulnerable);
     }
 
     @Override

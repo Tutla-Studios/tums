@@ -183,7 +183,7 @@ public final class TumsCustomContent implements CustomContent {
             // the sides of its neighbours can be seen past one that does not fill the whole block, like a fence or one
             // with a model
             if (custom.shaped || !state.isSolidRender()) properties.noOcclusion();
-            Private.copy(BlockBehaviour.Properties.class, "blockSoundSet", base.properties(), properties);
+            Private.copy(BlockBehaviour.Properties.class, "soundType", base.properties(), properties);
             Block block = new CustomBlock(properties, state);
             blocks.put(custom.name, block);
             register.accept(custom.id(), block);

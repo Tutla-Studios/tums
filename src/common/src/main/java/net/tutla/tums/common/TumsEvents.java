@@ -1,6 +1,5 @@
 package net.tutla.tums.common;
 
-import net.tutla.tums.common.mixins.CommandBoxAccessor;
 import net.tutla.tums.tums.objects.TumsBlock;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.BlockPos;
@@ -142,8 +141,7 @@ public final class TumsEvents {
     public static boolean command(ServerPlayer player, String command) {
         player("PLAYER_COMMAND", player, "event_command", command);
         String name = command.split(" ", 2)[0];
-        CommandBoxAccessor commands = (CommandBoxAccessor) player.level().getServer().getCommands().parseBox();
-        return commands.tums$dispatcher().getRoot().getChild(name) == null
+        return player.level().getServer().getCommands().getDispatcher().getRoot().getChild(name) == null
                 && Tums.getRegister().hasCommand(name);
     }
 

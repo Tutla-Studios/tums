@@ -3,13 +3,11 @@ package net.tutla.tums.common;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SuggestionBox;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.server.permissions.PermissionSet;
 import net.tutla.tums.Tums;
-import net.tutla.tums.common.mixins.CommandBoxAccessor;
 import net.tutla.tums.tusan.MinecraftEnvironment;
 
 import java.util.Set;
@@ -24,8 +22,8 @@ public final class TumsClientCommands {
     private static Set<String> server = Set.of();
 
     /** Takes in the commands of the server, whenever it sends them */
-    public static void serverHas(ClientboundCommandsPacket packet) {
-        server = ((CommandBoxAccessor) SuggestionBox.fromPacket(packet)).tums$dispatcher().getRoot().getChildren().stream()
+    public static void serverHas(RootCommandNode<?> root) {
+        server = root.getChildren().stream()
                 .map(CommandNode::getName).collect(Collectors.toUnmodifiableSet());
     }
 

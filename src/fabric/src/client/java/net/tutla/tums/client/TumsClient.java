@@ -3,9 +3,8 @@ package net.tutla.tums.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.core.Registry;
 import net.minecraft.world.InteractionResult;
 import net.tutla.tums.common.TumsCustomRenderers;
 import net.tutla.tums.common.TumsClientCommands;
@@ -15,7 +14,7 @@ public class TumsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        TumsCustomRenderers.register((id, renderer) -> Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, id, renderer));
+        TumsCustomRenderers.register(EntityRendererRegistry::register);
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) ->
                 TumsClientCommands.add(dispatcher, true, FabricClientCommandSource::sendError));

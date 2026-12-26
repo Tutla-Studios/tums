@@ -4,11 +4,11 @@
   "package": "net.tutla.tums.common.mixins",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "CommandBoxAccessor",
     "ItemEntityMixin",
     "LivingEntityMixin"
   ],
   "client": [
+    "EntityRenderersAccessor",
     "LivingEntityRendererMixin",
     "ServerCommandsMixin"
   ],

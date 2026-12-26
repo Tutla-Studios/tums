@@ -1,11 +1,13 @@
 package net.tutla.tums.common;
 
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.tutla.tums.common.mixins.EntityRenderersAccessor;
 
 import java.util.function.BiConsumer;
 
@@ -18,12 +20,15 @@ public final class TumsCustomRenderers {
 
     private TumsCustomRenderers() {}
 
-    public static void register(BiConsumer<Identifier, EntityRendererProvider<?>> register) {
+    @SuppressWarnings("unchecked") // every custom entity is drawn like the one it is made from, so the two match
+    public static void register(BiConsumer<EntityType<Entity>, EntityRendererProvider<Entity>> register) {
         TumsPack pack = TumsCommon.pack();
         TumsCommon.customContent().entities().forEach((id, base) -> {
             Identifier model = pack.entityModel(id.getPath());
-            register.accept(id, model != null ? shaped(model)
-                    : copy(BuiltInClientRegistries.ENTITY_RENDERER.getValue(base), pack.entityTexture(id.getPath())));
+            EntityRendererProvider<?> made = model != null ? shaped(model)
+                    : copy(EntityRenderersAccessor.tums$providers().get(BuiltInRegistries.ENTITY_TYPE.getValue(base)),
+                    pack.entityTexture(id.getPath()));
+            register.accept((EntityType<Entity>) BuiltInRegistries.ENTITY_TYPE.getValue(id), (EntityRendererProvider<Entity>) made);
         });
     }
 
