@@ -528,6 +528,9 @@ def url(page):
     return f"{base}/{page}"
 
 sidebar = {key: value for key, value in rows("links.tsv")}
+# The wiki shows everything under reference/ as the Tums API Reference, with its
+# own search: see wiki.tutla.net/tutla_wiki/features/api-reference
+sidebar["api"] = {"name": "Tums", "source": "reference/"}
 sidebar["faq"] = {q: a for q, a in rows("faq.tsv")}
 for group, label, page in rows("pages.tsv"):
     node = sidebar
