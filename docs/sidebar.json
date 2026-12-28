@@ -2,10 +2,6 @@
     "github": "https://github.com/TutlaMC/tums",
     "modrinth": "https://modrinth.com/mod/tums",
     "website": "https://tutla.net/tums",
-    "api": {
-        "name": "Tums",
-        "source": "reference/"
-    },
     "faq": {
         "What is Tums?": "Tums is a Minecraft project that simplifies Minecraft development by introducing a simple, user-friendly scripting language based on Tusan.",
         "How do I install Tums?": "Download the latest version from Modrinth, put the .jar file in your mods or plugins folder, and start Minecraft. On Fabric you also need Fabric API.",
